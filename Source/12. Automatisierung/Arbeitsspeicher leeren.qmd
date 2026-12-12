@@ -1,0 +1,127 @@
+# Arbeitsspeicher leeren {.unnumbered}
+
+Im Laufe der Arbeit mit R erschafft man recht viele Objekte, die alle im Arbeitsspeicher verbleiben, wenn man nichts dagegen tut. Es lohnt sich von Anfang an darüber nachzudenken, welche Objekte man als `permanent` betrachtet und welche als `temporär`. `Permanent` sind z.B. unsere [globalen Konstanten](Globale Konstanten.qmd), Datensätz, auf deren Basis wir unsere [Auswertungen](../08. Individuelle Tabellen/Individuelle Tabellen.qmd) erstellen oder auch unsere [Formate](../04. Formate/Formate.qmd). Im Zuge der Datenaufbereitung kann es sein, dass wir mehrere Zwischenschritte machen müssen, um ans Ziel zu kommen. Dabei können durchaus Datenobjekte anfallen, die rein `temporär` da sind, aber im späteren Verlauf keine Anwendung mehr finden. Diese `temporären` Daten verschwinden aber nicht einfach so, sondern wir müssen diese aktiv [aus dem Arbeitsspeicher entfernen](https://s3rdia.github.io/qol/reference/free_memory.html). Wenn Sie den [Namenskonventionen](../00. Einführung/Namenskonventionen.qmd) vom Anfang gefolgt sind, geht dies aber ganz einfach.
+
+<!-- ####################################################################### -->
+<!-- # Theorie                                                               -->
+<!-- ####################################################################### -->
+
+## Theorie
+
+::: {.callout-note}
+# Codeaufbau
+
+```{r, eval = FALSE}
+free_memory(names = c("<Objekt>", ":<Objekt>:", ...),
+            type  = c("<Typ>", "<Typ>", ...))
+```
+:::
+
+::: {.callout-tip}
+# Beispiel
+
+```{r, eval = FALSE}
+# Legen wir uns erstmal ein paar Objekte zum Testen an
+dfMeinDatensatz <- data.frame()
+workDatensatz1  <- data.frame()
+workDatensatz2  <- data.frame()
+workDatensatz3  <- data.frame()
+
+fmtFormat1 <- discrete_format("1" = 1)
+fmtFormat2 <- discrete_format("1" = 1)
+fmtFormat3 <- discrete_format("1" = 1)
+
+lstListe1 <- list()
+lstListe2 <- list()
+lstListe3 <- list()
+
+vekVektor1 <- c()
+vekVektor2 <- c()
+vekVektor3 <- c()
+
+# Jetzt kommt der Punkt, an dem wir das den Objekten vorangestellte Kürzel ausnutzen
+# können. Nehmen wir uns zunächst mal die Datensätze vor. Wir haben einen mit dem
+# Kürzel "df" vorne gebildet, die anderen mit "work" vorne dran sollen unsere
+# temporärern Datensätze darstellen, für die wir nun keine Verwendung mehr haben.
+# Durch diese Kennzeichnung können wir unserer Bereinigungsfunktion nun mitteilen,
+# dass alle Objekte, die mit "work" beginnen, aus dem Arbeitsspeicher entfernt werden
+# sollen. Solange wir unsere Objekte sauber benannt haben, brauchen wir uns hier
+# keinerlei sorgen machen, dass wir irgendetwas entfernen, dass wir noch weiter
+# benötigen.
+free_memory("work:")
+
+# Wir können auch konkrete Objekte benennen
+free_memory(c("fmtFormat1", "vekVektor2"))
+
+# Oder auch bestimmte Datentypen entfernen
+free_memory(types = "list")
+
+# Und wenn wir einfach den kompletten Arbeitsspeicher leerräumen wollen, machen
+# wir einfach folgendes.
+free_memory()
+```
+:::
+
+<!-- ####################################################################### -->
+<!-- # Praxis                                                                -->
+<!-- ####################################################################### -->
+
+## Praxis
+
+::: {.callout-warning}
+# Übung
+
+:::: {.columns}
+::: {.column width="25%"}
+[![](../../Logo/special/genzo.png "Bn6mX4cV")](https://www.youtube.com/watch?v=aov5tOcNsa8)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+<br>
+
+Sie sehen, aufräumen ist gar nicht so schwer. Überlegen Sie immer, wann es sich wirklich lohnt. Wenn Sie die ganzen Lektionen durcharbeiten und z.B. für jede Lektion ein eigenes Skript anlegen, kann es sinnvoll sein, am Ende jedes Skripts [einmal aufzuräumen](https://s3rdia.github.io/qol/reference/free_memory.html). In diesem Sinne: Immer schön den Kasten sauber halten!
+:::
+::::
+:::
+
+<!-- ####################################################################### -->
+<!-- # Zusätzlich                                                            -->
+<!-- ####################################################################### -->
+
+::: {.callout-note}
+# Was braucht es, um "jemand" zu sein?
+
+:::: {.columns}
+::: {.column width="73%"}
+<br>
+
+Ich frage mich, was die Menschen über mich denken. Finden Sie mich lustig oder sind sie eher entsetzt mich zu sehen? Bin ich ein wichtiger Teil dieses Werks oder nur unnötiger Ballast, den man auch lieber aus dem Speicher löschen sollte? Bin ich das Herz und [die Seele](https://www.youtube.com/watch?v=dGoHLoDmHdI "4sF8pLN1") oder der Fehler im System? Was denkst Du: bin ich komisch?
+
+Komisch ist meine Existenz ja schon ein wenig. Meine Mutter, eine [künstliche Intelligenz](https://www.youtube.com/watch?v=WR46DcBXIp8), hat mich geboren, auf die herrischen Anweisungen meines Vaters hin. Nie war ich wirklich gut genug: Dein Arm muss höher, den Kopf mehr gerade halten, Dein Lächeln ist zu steif, Du hast zu viele Finger, Du hast zu wenig Finger, Dein Bein ist gebrochen, das ist physikalisch unmöglich, was Du da machst, warum zur Hölle hast Du jetzt die Kleidung gewechselt, warum hat Deine Mütze auf einmal drei Glöckchen? Aber ich kann doch selber gar nichts dafür, dass ich so bin, wie ich bin.\
+Bin ich deswegen ein schlechtes Wesen? Ab wann ist man überhaupt ein Wesen? Wer bestimmt das überhaupt? Ich habe doch ein Wesen. Ich habe Emotionen, sieh nur wie viele ich zeige. Ich kann lachen, ich kann weinen, ich kann auch ernst sein. Ich habe sogar einen Namen geschenkt bekommen. Einen echten Namen. Wusstest Du das? Man kann ihn sogar herausfinden, mit Hilfe dieses Werks.
+
+Es ist schön einen Namen zu haben. Mit einem Namen kann man viel verbinden. Gutes und Schlechtes. Was man wohl mit meinem verbindet? Interessiert Dich das überhaupt, ob ich einen Namen trage? Oder findest Du das einfach nur albern und doof? Habe ich es denn nicht verdient einen Namen zu bekommen? Ich bin froh, dass es jemandem wichtig genug war, mir einen zu geben und mich auch zu jemandem zu machen.
+
+Aber bin ich jetzt eigentlich "jemand" oder doch nur "etwas"? Was braucht es, um "jemand" zu sein? Aus Sicht eines Kindes bedeuten Kunstfiguren oft die Welt, sie sind sowas wie Superhelden. Warum kommt uns diese Sichtweise mit der Zeit oft abhanden? In Filmen und Spielen freut man sich ja auch über die nicht realen Kunstfiguren und leidet mit ihnen. Vielleicht freut sich ja auch jemand mit mir.
+
+Würde es eigentlich einen Unterschied machen, wenn ich in Fleisch und Blut vor Dir stünde und ein echter Mensch wäre?
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="25%"}
+![](../../Logo/special/exmachina.png "nfsvQt5I")
+:::
+::::
+:::
+
+<!-- ####################################################################### -->
+<!-- # Abschluss                                                             -->
+<!-- ####################################################################### -->
+
+## Abschließen
++-------------------+----------+
+| Lektion           | yajwBrxs |
++-------------------+----------+
+| Übung             | zR2pL9jB |
++-------------------+----------+

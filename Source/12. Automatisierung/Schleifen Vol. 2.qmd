@@ -1,0 +1,483 @@
+# Schleifen Vol. 2 {.unnumbered}
+
+Schleifen lassen sich manigfaltig einsetzen, so dass man gar nicht alle Szenarien beleuchten kann. Wir beschränken uns daher im Folgenden auch nur auf die [for](Schleifen Vol. 1.qmd) und [apply](Schleifen Vol. 1.qmd) Schleifen. Um aber ein Gefühl zu bekommen, was man theoretisch machen kann, werden wir einfach mal ein paar der bereits gelernten Sachen in Schleifen verbauen. Eine Sache müssen wir uns aber zuvor angucken, nämlich, wie man Iterationen [unter bestimmten Bedingungen](Bedingungen Vol. 4.qmd) überspringt und eine Schleife vorzeitig beendet.
+
+<!-- ####################################################################### -->
+<!-- # Theorie                                                               -->
+<!-- ####################################################################### -->
+
+## Theorie
+
+::: {.callout-note}
+# Codeaufbau
+
+```{r, eval = FALSE}
+for (<Schleifenzähler> in <Zahl von>:<Zahl bis>){
+    <Code>
+        
+    # Springt genau an dieser Stelle zur nächsten Iteration, ohne den nachfolgenden
+    # Code auszuführen.
+    next
+    
+    <Code>
+        
+    # Bricht die Schleife genau an dieser Stelle ab, ohne den weiteren Code auszuführen
+    # und ohne dass noch eine weitere Iteration durchläuft.
+    break
+    
+    <Code>
+}
+```
+:::
+
+::: {.callout-tip}
+# Beispiel
+
+```{r, eval = FALSE}
+# Nehmen wir wieder an, wir wollten jede Zahl einer Zahlenfolge der Reihe nach
+# ausgeben, aber bestimmte Zahlen auslassen. In diesem Fall können wir das "next"
+# Schlüsselwort nutzen, um einzelne Iterationen zu überspringen. Schauen wir uns
+# erstmal an, was passiert, wenn wir das Schlüsselwort ohne Bedingung einsetzen.
+for (Zähler in 1:10){
+    next
+    
+    print(Zähler)
+}
+
+# Wie Sie sehen, sehen Sie nichts. Der Schleifenzähler zählt zwar normal hoch, aber
+# es wird keine einzige Zahl in der Konsole ausgegeben. Dies liegt daran, dass "next"
+# alle Iterationen überspringt. Um nur bestimmte Iterationen zu überspringen, müssen
+# wir Bedignugnen einsetzen.
+for (Zähler in 1:10){
+    # Wenn der Zähler die folgenden aufgelisteten Nummern annimmt, dann werden
+    # diese Iterationen übersprungen.
+    if (Zähler %in% c(1, 5, 7)){
+        next
+    }
+    
+    # Alle anderen Zähler laufen an der Bedingung vorbei und werden in der Konsole
+    # ausgegeben.
+    print(Zähler)
+}
+
+# Wenn wir eine Schleife vorzeitig abbrechen wollen, setzen wir das "break" Schlüsselwort
+# ein. Meist ist es so, dass wir vorab wissen, wie lange eine Schleife laufen soll.
+# Es kann aber auch Situationen geben, in denen wir nicht genau wissen, bei welcher
+# Iteration der gewünschte Zustand erreicht ist. Wir könnten zwar selbst nach
+# Erreichen dieses Zustands die Schleife weiterlaufen lassen, was aber ineffizient
+# wäre oder vielleicht sogar zu fehlerhaften Ergebnissen führt. Als Beispiel nehmen
+# wir uns die zweite Aufgabe aus der vorherigen Lektion:
+# "Addieren Sie solange Zahlen auf (+1, +2, +3, +4, ...), bis der Schwellwert von
+# 9.000 überschritten ist und geben die Zahl, die den Schwellwert überschritten hat,
+# in der Konsole aus."
+Kampfkraft <- 0
+
+# Wir geben erstmal eine hohe Anzahl an Iterationen an, weil wir nicht genau wissen
+# wie häufig die Schleife laufen muss.
+for(Zähler in 1:999){
+    Kampfkraft <- Kampfkraft + Zähler
+    
+    # Ist unser Schwellwert überschritten, brechen wir die Schleife an dieser
+    # Stelle komplett ab. Es wird kein weiterer Durchlauf ausgeführt.
+    if (Kampfkraft > 9000){
+        break
+    }
+}
+
+print(paste0("IT'S OVER 9.000: Nr. ", Zähler))
+```
+:::
+
+Nun, da wir dies wissen, erschaffen wir uns einfach mal ein verrücktes Beispiel. Wir durchlaufen all unsere Merkmale aus unseren [Spieldaten](../02. Data Frame Grundlagen/Spieldaten erstellen.qmd) und machen je nach Variable etwas anderes.
+
+::: {.callout-tip}
+# Beispiel
+
+```{r, eval = FALSE}
+dfMeinDatensatz <- dummy_data()
+
+# Wir merken uns zunächst die Merkmale, die wir unten nicht in der Schleife nutzen,
+# damit wir diese direkt überspringen können. Wenn man vorab weiß, welche Iterationen
+# man überspringen kann, dann sollte man diese so früh wie möglich in der Schleife
+# überspringen, um keine Zeit zu verlieren.
+vekNichtGenutzt <- dfMeinDatensatz |> inverse(c("state", "sex", "education",
+                                                "body_height", "body_weight",
+                                                "income", "expenses", "balance",
+                                                "age", "NUTS3", "household_id", "person_id"))
+
+# Wir durchlaufen alle Merkmalsnamen im Datensatz
+for (Merkmal in names(dfMeinDatensatz)){
+    # Bei allen nicht genutzten Merkmalen geben wir eine Nachricht aus und
+    # überspringen diese sofort, damit die Schleife möglichst effizient läuft.
+    if (Merkmal %in% vekNichtGenutzt){
+        print(paste0("Das Merkmal '", Merkmal, "' wird übersprungen."))
+        next
+    }
+    
+    # Bei manchen Merkmalen erstellen wir einfache Häufigkeiten
+    if (Merkmal %in% c("state", "sex", "education")){
+        dfMeinDatensatz |> frequencies(Merkmal)
+    }
+    # Bei anderen den Mittelwert
+    else if (Merkmal %in% c("body_height", "body_weight")){
+        print(mean(dfMeinDatensatz[[Merkmal]], na.rm = TRUE))
+    }
+    # Oder die Summe
+    else if (Merkmal %in% c("income", "expenses", "balance")){
+        print(sum(dfMeinDatensatz[[Merkmal]], na.rm = TRUE))
+    }
+    # Oder wandeln das Format um
+    else if (Merkmal %in% c("age", "NUTS3", "household_id", "person_id")){
+        dfMeinDatensatz <- dfMeinDatensatz |> compute.(Merkmal = as.character(Merkmal))
+    }
+}
+```
+:::
+
+Mit [for Schleifen](Schleifen Vol. 1.qmd) kann man im Grunde alles machen, hier ist nur die eigene Vorstellungskraft die Grenze. [apply Schleifen](Schleifen Vol. 1.qmd) haben meist einen etwas spezielleren Auftrag. Hier geht es in der Regel darum Werte zu extrahieren und in Vektor- oder Listenform zurückzugeben. Im Gegenatz zu [for Schleifen](Schleifen Vol. 1.qmd) können diese keine Iterationen überspringen oder vorzeitig abbrechen. Schauen wir uns auch hier Beispiele an, wie wir in einer solchen Schleife unsere [Bedingungen](Bedingungen Vol. 4.qmd) gewinnbringend einsetzen können.
+
+::: {.callout-tip}
+# Beispiel
+
+```{r, eval = FALSE}
+dfMeinDatensatz <- dummy_data()
+
+# Fangen wir mit "sapply" an und geben uns ein paar Kennzahlen als Vektor aus
+vekKennzahlen <- sapply(names(dfMeinDatensatz), function(Merkmal){
+    # Für alle numerischen Variablen wollen wir den Mittelwert zurückgeben
+    if (is.numeric(dfMeinDatensatz[[Merkmal]])){
+        mean(dfMeinDatensatz[[Merkmal]], na.rm = TRUE)
+    }
+    # Da wir keine Iterationen überspringen können, müssen wir darauf achten,
+    # dass wir solchen, die wir nicht verwenden, auch einen Rückgabewert zuweisen.
+    else{
+        NA
+    }
+})
+
+# Schauen wir nun, was wir mit "lapply" machen können, wenn wir die Möglichkeit
+# haben, ganze Listeneinträge zurückzugeben. Das folgende Beispiel dient auch nur
+# zu Demonstrationszwecken, ansonsten könnten wir dies wesentlich einfacher ohne
+# Schleife lösen. Wir iterieren hier über alle Ausprägung des Merkmals "state".
+lstLänder <- lapply(unique(dfMeinDatensatz[["state"]]), function(Land){
+    # In der Schleife selektieren wir unsere Daten nach dem jeweiligen Land.
+    dfMeinDatensatz |>
+        if.(state == Land) |> 
+        # Und aggregieren dann die Daten nach verschiedenen Merkmalen. Der
+        # Ergebnisdatensatz wird dann als neuer Listeneintrag übergeben.
+        summarise_plus(class      = c(state, sex, education),
+                       values     = income,
+                       statistics = c("mean", "sum", "freq"))
+})
+```
+:::
+
+<!-- ####################################################################### -->
+<!-- # Praxis                                                                -->
+<!-- ####################################################################### -->
+
+## Praxis
+
+::: {.callout-warning}
+# Übung
+
+:::: {.columns}
+::: {.column width="25%"}
+[![](../../Logo/special/spin.gif "Jk2hF7dS")](https://www.youtube.com/watch?v=PGNiXGX2nLU)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+<br>
+
+Nun gut, versuchen wir uns mal an ein paar konkreten Aufgaben. Gegeben ist der Datensatz `dummy_data(100, insert_na = FALSE)`. Lösen Sie folgende Aufgaben, jeweils als [for](Schleifen Vol. 1.qmd) und [apply Schleife](Schleifen Vol. 1.qmd):
+
+* [Legen Sie eine neue Variable an](../02. Data Frame Grundlagen/Neue Variablen anlegen.qmd), die eine [laufende Zeilennummer](../03. Data Frame Fortgeschrittene/Laufende Nummer.qmd) darstellt.
+* [Legen Sie eine neue Variable an](../02. Data Frame Grundlagen/Neue Variablen anlegen.qmd), die den Text "Letzte Person" für die [letzte Person im Haushalt](../03. Data Frame Fortgeschrittene/Erste und letzte Fälle markieren.qmd) enthält.
+* Überschreiben Sie alle vorhandenen Variablen, so dass in jeder Variable in allen Zellen immer nur [der eigene Variablenname](../03. Data Frame Fortgeschrittene/Variablenname als Text.qmd) steht (z.B. in Variable "age" steht immer nur der Wert "age").
+* Bilden Sie die kumulierte Summe der Variable "income" und brechen die Schleife ab, sobald der Wert von 25.000 überschritten ist.
+
+Herausforderung:
+
+Lösen Sie folgende Aufgaben ohne den Einsatz von Schleifen und in nur einer(!) Codezeile:
+
+1. Erstellen Sie 1000 leere Datensätze und speichern diese in eine Liste. Zum Erstellen eines Datensatzes darf nur der Befehl `data.frame()` genutzt werden und das auch nur einmal.
+2. Addieren Sie solange Zahlen auf (+1, +2, +3, +4, ...), bis der Schwellwert von 9.000 überschritten ist und geben die Zahl, die den Schwellwert überschritten hat, in der Konsole aus.
+:::
+::::
+:::
+
+::: {.callout-warning collapse=true}
+# Lösung
+
+:::: {.columns}
+::: {.column width="25%"}
+<br>
+
+![](../../Logo/clever2.png)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+```{r, eval = FALSE}
+dfMeinDatensatz <- dummy_data(100, insert_na = FALSE)
+
+################################################################################
+# Laufende Zeilennummer
+################################################################################
+
+# Wir iterieren hier über die Anzahl der Zeilen und weisen einfach den Schleifenzähler
+# als Zeilennummer zu.
+dfMeinDatensatz[["ZeileFor"]] <- NA
+
+for (Zeile in 1:nrow(dfMeinDatensatz)){
+    # Wir übergeben hier für jede Zeile einzeln den Wert
+    dfMeinDatensatz[["ZeileFor"]][Zeile] <- Zeile
+}
+  
+# Das Prinzip ist in der apply Variante gleich, nur dass wir es anders hinschreiben.
+# Die Zuweisung zur Variable findet hier außerhalb der Schleife statt anstatt innen,
+# wie zuvor bei for. Zu lesen ist dies so, dass wir für jede Zeile im Datensatz
+# die Zeilennummer zurück an einen Vektor geben, den wir dann als neue Variable
+# im Datensatz anlegen.
+dfMeinDatensatz[["ZeileApply"]] <- sapply(1:nrow(dfMeinDatensatz), function(Zeile){
+    Zeile
+})
+
+################################################################################
+# Letzte Person im Haushalt
+################################################################################
+
+# Wir iterieren wieder über die Anzahl der Zeilen
+dfMeinDatensatz[["LetzteFor"]][Zeile] <- NA
+
+for (Zeile in 1:nrow(dfMeinDatensatz)){
+    # Um die letzte Person im Haushalt zu identifizieren, müssen wir prüfen, ob
+    # die jeweils nachfolgende Haushaltsnummer noch dieselbe ist. Weicht die folgende
+    # Nummer ab, so müssen wir aktuell bei der letzten Person im Haushalt sein.
+    # Es git nur ein Problem: Diese Bedingung alleine würde zwangsläufig auf einen
+    # Fehler in der letzten Iteration laufen, da es nicht den letzten Fall + 1 im
+    # Datensatz gibt. Daher müssen wir hier den letzten Fall separat abfragen und
+    # diese Bedingung vorschalten, um den Fehler zu verhindern.
+    if (Zeile == nrow(dfMeinDatensatz) ||
+        dfMeinDatensatz[["household_id"]][Zeile] != dfMeinDatensatz[["household_id"]][Zeile + 1]){
+        dfMeinDatensatz[["LetzteFor"]][Zeile] <- "Letzte Person"
+    }
+}
+  
+# Die Bedingung, unter der wir Werte zuweisen, ist dieselbe, wie zuvor, lediglich
+# die Schreibweise ist eine Andere.
+dfMeinDatensatz[["LetzteApply"]] <- sapply(1:nrow(dfMeinDatensatz), function(Zeile){
+    if (Zeile == nrow(dfMeinDatensatz) ||
+        dfMeinDatensatz[["household_id"]][Zeile] != dfMeinDatensatz[["household_id"]][Zeile + 1]){
+        "Letzte Person"
+    }
+    else{
+        NA
+    }
+})
+
+################################################################################
+# Inhalt mit Variablennamen überschreiben
+################################################################################
+
+# Wir erstellen uns mal eine Kopie des Datensatzes, um ihn nicht für die letzte
+# Übung kaputt zu machen.
+dfMeinDatensatz2 <- dfMeinDatensatz
+
+# Die for Schleife ist hier sehr kompakt. Wir iterieren über alle Merkmale und
+# schreiben den Namen einfach auf einmal in alle Zellen.
+for (Merkmal in names(dfMeinDatensatz2)){
+    dfMeinDatensatz2[[Merkmal]] <- Merkmal
+}
+  
+# Die apply Schleife sieht hier deutlich unförmiger aus und ist schwerer lesbar.
+# Wir iterieren auch hier über alle Merkmalsnamen, müssen dann aber den jeweiligen
+# Namen so oft wiederholen, wie wir Zeilen im Datensatz haben, um einen entsprechend
+# langen Vektor zu erhalten. Dieser wird dann als ein Element in eine Liste überführt,
+# die wir dann an den Datensatz zurückgeben. Klingt kompliziert, ist es auch. Daher
+# folgender Tipp: Benutzen Sie das, was einfacher ist.
+dfMeinDatensatz3 <- dfMeinDatensatz
+
+dfMeinDatensatz3[] <- lapply(names(dfMeinDatensatz3), function(Merkmal){
+    rep(Merkmal, nrow(dfMeinDatensatz3))
+})
+
+################################################################################
+# Kumuliertes Einkommen
+################################################################################
+
+# Hier wieder über alle Zeilen iterieren
+dfMeinDatensatz[["EinkommenFor"]] <- NA
+
+for (Zeile in 1:nrow(dfMeinDatensatz)){
+    # Alle Zeilen, bis auf die erste, werden gleich behandelt. Es wird immer der
+    # vorherige, aufsummierte Wert genommen und das aktuelle Einkommen hinzu addiert.
+    if (Zeile > 1){
+        dfMeinDatensatz[["EinkommenFor"]][Zeile] <- dfMeinDatensatz[["EinkommenFor"]][Zeile - 1] +
+                                                    dfMeinDatensatz[["income"]][Zeile]
+    }
+    # Nur die erste Zeile bekommt eine Sonderbehandlung, da es hier keinen vorherigen
+    # Wert gibt. Also bekommt die erste Zeile schlicht den aktuellen Einkommenswert
+    # zugewiesen.
+    else{
+        dfMeinDatensatz[["EinkommenFor"]][Zeile] <- dfMeinDatensatz[["income"]][Zeile]
+        
+    }
+    
+    # Überschreitet die aktuelle Einkommenssumme den Schwellwert, brechen wir die
+    # Schleife ab.
+    if (dfMeinDatensatz[["EinkommenFor"]][Zeile] > 25000){
+        break
+    }
+}
+
+# Und mit apply ... Tja, wenn Sie zu dem Ergebnis gekommen sind, dass das gar nicht
+# geht (zumindest nicht ohne dunkle Magie), liegen Sie ganz richtig. Die apply
+# Schleifen können nicht auf die vorherigen Werte zurückgreifen und auch nicht
+# vorzeitig abbrechen. Von daher dürfen Sie sich jetzt ruhig über diese Aufgabe
+# ärgern, die Maus an die Wand donnern und dem Autor einen böses Brief schreiben.
+```
+:::
+::::
+:::
+
+<!-- ####################################################################### -->
+<!-- # Herausforderung 1                                                     -->
+<!-- ####################################################################### -->
+
+### Herausforderung 1
+
+::: {.callout-tip collapse=true}
+# Tipps
+
+:::: {.columns}
+::: {.column width="25%"}
+![](../../Logo/red/confused.gif)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+<br>
+Ähm... Sind Sie auch so verwirrt wie ich? 1000 Datensätze in einer Codezeile? Wie soll ich denn die Generierung so oft wiederholen?
+:::
+::::
+:::
+
+::: {.callout-note collapse=true}
+# Blaupause
+
+:::: {.columns}
+::: {.column width="25%"}
+![](../../Logo/clever.png)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+<br>
+Ich könnte doch einfach die Funktion `rep()` nutzen, um den Vorgang zu wiederholen, so muss ich nur einmal `data.frame()` schreiben. Ich muss nur zusätzlich daran denken den Datensatz als ein Listenelement zu duplizieren.
+:::
+::::
+:::
+
+::: {.callout-important collapse=true}
+# Lösung
+
+:::: {.columns}
+::: {.column width="25%"}
+![](../../Logo/selfconfident.png)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+```{r, eval = FALSE}
+# Und Tatsache, es ist nicht mehr dabei als das
+lstDatensätze <- rep(list(data.frame()), 1000)
+```
+:::
+::::
+:::
+
+<!-- ####################################################################### -->
+<!-- # Herausforderung 2                                                     -->
+<!-- ####################################################################### -->
+
+### Herausforderung 2
+
+::: {.callout-tip collapse=true}
+# Tipps
+
+:::: {.columns}
+::: {.column width="25%"}
+![](../../Logo/laugh.png)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+<br>
+Jetzt auch noch Summen bilden und irgendwas rauspicken, ohne dass ich mit den Fingern abzählen kann. Vielleicht gibt es ja eine Möglichkeit automatisch kumulierte Summen zu bilden. Nur was dann? Ich müsste vielleicht noch die Werte zählen, die kleiner als 9.000 sind, dann wüsste ich, dass der nächste Wert größer ist.
+:::
+::::
+:::
+
+::: {.callout-note collapse=true}
+# Blaupause
+
+:::: {.columns}
+::: {.column width="25%"}
+![](../../Logo/point2.png)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+<br>
+Ha, gefunden! Schauen Sie mal bei `cumsum()` rein. Die kumulierten Summen müssen wir dann per Bedingung in logische Werte umwandeln, die wir dann wiederum aufsummieren können.
+:::
+::::
+:::
+
+::: {.callout-important collapse=true}
+# Lösung
+
+:::: {.columns}
+::: {.column width="25%"}
+
+![](../../Logo/afraid.png)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+```{r, eval = FALSE}
+# Hier kommen in einer Zeile mehrere Sachen auf einmal zum Tragen, daher ist das
+# zwar schön kurz, aber gerade für Einsteiger nicht sonderlich einfach zum Lesen.
+# Kurz ist daher nicht unbedingt besser, manchmal erschwert es die Verständlichkeit
+# auch dramatisch. Wählen Sie daher immer einen Mittelweg zwischen kurz und verständlich.
+# Um die folgende Zeile zu verstehen, muss man sie von innen nach außen, wie folgt
+# lesen:
+# 1. Kumulierte Summen bilden. Wir können hier eine beliebige Zahl als Maximum
+#    eintragen, hauptsache größer, als das Ergebnis von 134.
+# 2. Per Bedingung überprüfen, welche Werte kleiner als 9.000 sind und diese so
+#    gleichzeitig in logische Werte umwandeln.
+# 3. Da logische Werte auch nur 1 und 0 sind, können wir diese einfach aufaddieren.
+#    Dann haben wir die Summe aller Werte unter 9.000, heißt, wir müssen noch 1
+#    hinzuaddieren, um den ersten Wert zu erhalten, der die 9.000 übersteigt.
+Wert <- sum(cumsum(1:9000) <= 9000) + 1
+```
+:::
+::::
+:::
+
+<!-- ####################################################################### -->
+<!-- # Abschluss                                                             -->
+<!-- ####################################################################### -->
+
+## Abschließen
++-------------------+----------+
+| Lektion           | 2VTgjtHb |
++-------------------+----------+
+| Übung             | yQ6pL7wK |
++-------------------+----------+
+| Herausforderung 1 | Kj5sF4vP |
++-------------------+----------+
+| Herausforderung 2 | yQ7pL6wM |
++-------------------+----------+

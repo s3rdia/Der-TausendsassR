@@ -1,0 +1,83 @@
+# Anzahl der Variablen und Fälle {.unnumbered}
+
+Die Dimensionen eines Datensatzes zu kennen kann einem dabei helfen einzuordnen, ob z.B. ein Datensatz vollständig ist, ob die gewünschte Anzahl an Fällen nach dem [Filtern](../02. Data Frame Grundlagen/Daten filtern.qmd) übrig bleibt oder ob die gewünschte Anzahl an [Variablen entfernt](../02. Data Frame Grundlagen/Variablen selektieren.qmd) wurde. Um die Dimensionen eines Datensatzes zu ermitteln, können wir uns mit zwei Funktionen behelfen, die die vorhandenen Zeilen und Spalten zählen.
+
+<!-- ####################################################################### -->
+<!-- # Theorie                                                                -->
+<!-- ####################################################################### -->
+
+## Theorie
+
+::: {.callout-note}
+# Codeaufbau
+
+```{r, eval = FALSE}
+<Objekt> <- nrow(<Data Frame>) # Für Zeilen
+<Objekt> <- ncol(<Data Frame>) # Für Spalten
+```
+:::
+
+::: {.callout-tip}
+# Beispiel
+
+```{r, eval = FALSE}
+dfMeinDatensatz <- dummy_data()
+
+Zeilen  <- nrow(dfMeinDatensatz)
+Spalten <- ncol(dfMeinDatensatz)
+```
+:::
+
+Will man einen etwas detaillierteren Überblick gewinnen, kann man sich der Funktion [content_report](https://s3rdia.github.io/qol/reference/content_report.html) bedienen. Diese sagt einem nicht nur, wie viele Zeilen und Spalten ein Datensatz aufweist, sondern gibt auch einen Einblick in die einzelnen Variablen und welche Werte und Formate diese aufweisen.
+
+::: {.callout-tip}
+# Codeaufbau
+
+```{r, eval = FALSE}
+content_report(<Data Frame>)
+```
+:::
+
+::: {.callout-tip}
+# Beispiel
+
+```{r, eval = FALSE}
+dfMeinDatensatz <- dummy_data()
+
+content_report(dfMeinDatensatz)
+```
+:::
+
+<!-- ####################################################################### -->
+<!-- # Praxis                                                                -->
+<!-- ####################################################################### -->
+
+## Praxis
+
+::: {.callout-warning}
+# Übung
+
+:::: {.columns}
+::: {.column width="25%"}
+![](../../Logo/challenge2.png)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+<br>
+
+Generieren Sie unterschiedliche Datensätze, [filtern Sie Werte](../02. Data Frame Grundlagen/Daten filtern.qmd), [entfernen Sie Variablen](../02. Data Frame Grundlagen/Variablen selektieren.qmd) oder [öffnen Sie auch mal reale Daten](../02. Data Frame Grundlagen/Datendateien speichern und öffnen.qmd) und verschaffen sich einen Überblick.
+:::
+::::
+:::
+
+<!-- ####################################################################### -->
+<!-- # Abschluss                                                             -->
+<!-- ####################################################################### -->
+
+## Abschließen
++-------------------+----------+
+| Lektion           | 2SpC0HaT |
++-------------------+----------+
+| Übung             | iTb6vs4D |
++-------------------+----------+

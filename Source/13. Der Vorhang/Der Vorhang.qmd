@@ -1,0 +1,245 @@
+# DER VORHANG {.unnumbered}
+
+![](../../Logo/artwork/applause.png){fig-align="center"}
+
+::: {.callout-important collapse=true}
+# Der Vorhang ist gefallen. Die Show ist vorbei.
+
+![](../../Logo/artwork/curtain.png)
+:::
+
+::: {.callout-important collapse=true}
+# Weißt Du, ...
+
+:::: {.columns}
+::: {.column width="25%"}
+![](../../Logo/sad.png)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+<br>
+
+... was mich an der ganzen Aktion hier ein wenig traurig stimmt? Dass ich Dein [Lachen](https://youtu.be/Fkk9DI-8el4?t=25) oder [Entsetzen](https://www.youtube.com/watch?v=rubKIb7_lFI), wenn Du diese Unterlage zum ersten mal erlebst, nicht mitbekomme.
+:::
+::::
+:::
+
+::: {.callout-important collapse=true}
+# So sieht mein Pokerface aus
+
+![](../../Logo/grimace2.png){fig-align="center"}
+:::
+
+::: {.callout-important collapse=true}
+# Outtakes
+
+![](../../Logo/angry4.png){width=30%}
+[![](../../Logo/boar.png "Lass uns Wildschweine Jagen!"){width=30%}](https://www.youtube.com/watch?v=NbocNM0Legk)
+![](../../Logo/hiding.png){width=30%}
+
+[![](../../Logo/special/louis.png){width=30%}](https://raw.githubusercontent.com/s3rdia/Der-TausendsassR/refs/heads/main/rewards/54RVPoxE2L22.png)
+<span>
+<img src="../../Logo/jesters/treachery.png" alt="treachery" title="Lm9pK4wQ
+
+Heimtücke
+Da habe ich mir doch das hinterlistigste Versteck von allen ausgesucht und mich
+zwischen die ausgemusterten Sachen gezwängt und trotzdem wurde ich gefunden.
+So ein Mist aber auch. Naja, ich hoffe auf dem Weg hierher hat der ein oder
+andere verdeckte Leberhaken gesessen und für große Augen und heruntergelassene
+Kinnladen gesorgt. Erwartbare Sachen sind schließlich langweilig und weniger
+als halb so lustig."style="width:30%;">
+</span>
+[![](../../Logo/special/lestat.png){width=30%}](https://raw.githubusercontent.com/s3rdia/Der-TausendsassR/refs/heads/main/rewards/54RVPoxE2L22.png)
+
+![](../../Logo/pretty please.png){width=30%}
+![](../../Logo/present.png){width=30%}
+![](../../Logo/working4.png){width=30%}
+:::
+
+::: {.callout-important collapse=true}
+# Bonuslektion Vol. 1
+
+:::: {.columns}
+::: {.column width="25%"}
+![](../../Logo/bow.png)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+<br>
+
+Wenn wir wollen können wir auch [schönere Nachrichten](https://s3rdia.github.io/qol/reference/messages.html) in der Konsole ausgeben, als nur die über `print`. Es gibt bereits einige vorgefertigte Nachrichtentypen für Hinweise, Warnungen und Fehler.
+
+::: {.callout-note}
+# Codeaufbau
+
+```{r, eval = FALSE}
+print_message(type = "NOTE"/"WARNING"/"ERROR"/"NEUTRAL",
+              text = "<Text>")
+```
+:::
+
+::: {.callout-tip}
+# Beispiel
+
+```{r, eval = FALSE}
+# Na dann mal los
+print_message("NOTE",    "Dies ist ein Hinweis.")
+print_message("WARNING", "Dies ist eine Warnung")
+print_message("ERROR",   "Dies ist ein Fehler")
+print_message("NEUTRAL", "Dies ist eine neutrale Nachricht")
+```
+:::
+
+Wenn wir unsere eigenen Funktionen schreiben können wir sie mit deutlicheren Start- und Endnachrichten auststatten, Zwischenüberschriften ausgeben oder auch einzelne Schritte mit Zeitstempeln ausgeben. Wenn es sich um komplexere Funktionen handelt, kann es sich lohnen [beschreibende Nachrichten](https://s3rdia.github.io/qol/reference/messages.html) zu integrieren, damit die Funktion praktisch ein wenig mit dem Nutzer spricht und man sehen kann, was gerade passiert. Zwischen der Start- und Endnachricht wird die Zeit gemessen, so dass wir auch noch sehen, wie lange unser Funktionsdurchlauf gebraucht hat.
+
+::: {.callout-note}
+# Codeaufbau
+
+```{r, eval = FALSE}
+print_start_message()
+print_closing(time_threshold = <Sekunden>)
+
+print_headline(text = "<Text>")
+
+print_step(type = "MAJOR"/"MINOR"/"GREY",
+           text = "<Text>")
+```
+:::
+
+::: {.callout-tip}
+# Beispiel
+
+```{r, eval = FALSE}
+# Wir legen uns einfach eine neue Funktion an
+nachrichten <- function(){
+    # Geben die Startnachricht aus
+    print_start_message()
+    
+    # Geben ein paar Zwischenschritte mit Zeitstempeln aus
+    print_step("GREY",  "Dies ist vielleicht ein nicht so erwähnenswerter Schritt")
+    print_step("MAJOR", "Hier kommt ein großer Schritt")
+    print_step("MINOR", "Und ein kleiner hinterher")
+    print_step("MINOR", "Und noch einer")
+    print_step("MINOR", "Und noch einer")
+    
+    # Wenn wir wollen auch mit einer weiteren Überschrift
+    print_headline("Halbzeit")
+    
+    # Und noch ein paar Zwischenschritte
+    print_step("MAJOR", "Hier kommt noch ein großer Schritt")
+    print_step("MINOR", "Und ein kleiner hinterher")
+    print_step("MINOR", "Und noch einer")
+    print_step("MINOR", "Und noch einer")
+    
+    # Und generieren eine Endnachricht wahlweise mit einem "Zeitlimit". Die
+    # Zeit, die am Ende angegeben wird färbt sich von grün über gelb zu rot,
+    # je nachdem, wie lange der Funktionsdurchlauf im Vergleich zum angegebenen
+    # "Zeitlimit" gebraucht hat.
+    print_closing(0.1)
+}
+
+nachrichten()
+```
+:::
+
+Und wem das zu langweilig ist, erschafft einfach seine [eigenen Nachrichtentypen](https://s3rdia.github.io/qol/reference/messages.html).
+
+::: {.callout-note}
+# Codeaufbau
+
+```{r, eval = FALSE}
+?set_up_custom_message
+```
+:::
+
+::: {.callout-tip}
+# Beispiel
+
+```{r, eval = FALSE}
+# Einen eigenen Nachrichtentyp anlegen
+set_up_custom_message(type           = "HOTDOG",
+                      color          = "#B27A01",
+                      ansi_icon      = "\U0001f32d",
+                      text_icon      = "IOI",
+                      ansi_wait_icon = "\U00023f1",
+                      text_wait_icon = "/",
+                      indent         = 1)
+
+# Und direkt in einer Funktion verwursten sozusagen
+hotdog_print <- function(){
+    print_start_message()
+    
+    print_message("HOTDOG", c("Das ist die erste Hotdog Nachricht! Hurra!",
+                              "Und in dieser Version geht sie sogar über mehrere Zeilen."))
+    
+    print_step("HOTDOG", "Oder auch in einer Zeile mit Zeitstempel.")
+    Sys.sleep(0.25)
+    print_step("HOTDOG", "Oder auch in einer Zeile mit Zeitstempel.")
+    Sys.sleep(0.25)
+    print_step("HOTDOG", "Oder auch in einer Zeile mit Zeitstempel.")
+    Sys.sleep(0.25)
+    
+    print_closing()
+}
+
+hotdog_print()
+```
+:::
+
+Wen es interessiert, kann sich auch noch die Nachrichtenhistorie anzeigen lassen. Hat man seine Funktionen detaillierter mit Nachrichten ausgestattet, kann man so nachvollziehen, welchen Weg die Funktion intern genommen hat.
+
+::: {.callout-tip}
+# Beispiel
+
+```{r, eval = FALSE}
+# Lassen Sie diesen Befehl einfach mal laufen, nachdem Sie irgendeine Funktion
+# aus einer der Lektionen haben laufen lassen und schauen sich den Inhalt der
+# Liste an.
+lstNachrichten <- get_message_stack()
+```
+:::
+:::
+::::
+:::
+
+::: {.callout-important collapse=true}
+# Bonuslektion Vol. 2
+
+:::: {.columns}
+::: {.column width="25%"}
+![](../../Logo/picture.png)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+<br>
+
+Wollten Sie schon immer mal ein wenig mehr Farbe in Ihr RStudio bringen? Dann können Sie es mit [build_rstheme](https://s3rdia.github.io/qol/reference/build_rstheme.html) ganz einfach tun. Wenn Sie mal ein eigens erstelltes Theme in Aktion sehen wollen, führen Sie folgenden Code aus und fügen es dann in RStudio über `Tools -> Global Options -> Appearance -> Add` hinzu.
+
+```{r, eval = FALSE}
+build_rstheme(tempdir())
+
+# Schauen Sie sich ansonsten all die verstellbaren Möglichkeiten an und erstellen
+# Ihr eigenes Theme, um Ihnen den Blick auf Ihren Code so angenehm, wie möglich
+# zu gestalten.
+?build_rstheme
+```
+:::
+::::
+:::
+
+::: {.callout-important collapse=true}
+# Lezte Worte
+
+[![](../../Logo/special/whoami.png "2hFeX4Vu"){fig-align="center" width=30%}](https://raw.githubusercontent.com/s3rdia/Der-TausendsassR/refs/heads/main/rewards/51YPCZ0ff2XV.png)
+
+Falls Sie es bis hierhin geschafft haben: Respekt und vielen Dank fürs Lesen! Falls Sie eine Person sind, die Bücher gerne von hinten liest: Seien Sie auch willkommen.
+
+Ich habe keine Ahnung, wie "berühmte letzte Worte" formuliert werden, aber ich versuche es einfach mal so: Mir wurde früher schon mal gesagt, dass ich an manchen Tagen einen Clown gefrühstückt hätte. Wenn dem so ist, dann habe ich ihn wohl jetzt von der Kette gelassen. Das war auch recht schnell mein Plan, weil ich Spaß an der Sache wichtig finde und sich die Unterlage sonst so trocken wie ein Reiskeks gelesen hätte. Manchmal fällt es schwerer die tollste Aufgabe ohne Spaß zu bewältigen, als wenn man die blödeste Aufgabe hat, währenddessen aber mit jemandem rumalbern kann.
+
+Die [Gezeiten](https://www.lovelybooks.de/autor/Jennifer-Fallon/reihe/Gezeitenstern-Saga-in-Reihenfolge-997955239/ "Rt5yH9kL") schienen dann irgendwie günstig zu stehen und es kam igendwann der Punkt, an dem ich dachte "Wenn ich schon versuche [den Vogel abzuschießen](https://youtu.be/Fb7jwlkscRY?t=11 "p7m8eYZ3"), dann wenigstens mit der Bazooka!". Gibt in jedem Fall einen Knall. Mal gucken, ob der an den heran kommt, den ich im Kopf habe.
+
+Betrachten Sie diesen Punkt nicht als das Ende, sondern als [den Beginn von etwas neuem](https://www.youtube.com/shorts/vuJpRaNre8U "j5sQt5IF").
+:::

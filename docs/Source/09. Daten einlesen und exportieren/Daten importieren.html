@@ -1,0 +1,2171 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="de" xml:lang="de"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.9.38">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>Daten importieren – Der TausendsassR</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../">
+<link href="../../Source/04. Formate/Formate.html" rel="next">
+<link href="../../Source/09. Daten einlesen und exportieren/Pfade und Dateien erfassen.html" rel="prev">
+<script src="../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-33269adcf1721b81efc5ea7fcfe7f0ee.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-dark-5a2acb6f4ed5aeb23a104ba421924b87.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-33269adcf1721b81efc5ea7fcfe7f0ee.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../site_libs/bootstrap/bootstrap-084849978f59e5459d88355db7a5825a.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-dark-6543a3a16633bf497acda7ba08891a42.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../site_libs/bootstrap/bootstrap-084849978f59e5459d88355db7a5825a.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "Keine Treffer",
+    "search-matching-documents-text": "Treffer",
+    "search-copy-link-title": "Link in die Suche kopieren",
+    "search-hide-matches-text": "Zusätzliche Treffer verbergen",
+    "search-more-match-text": "weitere Treffer in diesem Dokument",
+    "search-more-matches-text": "weitere Treffer in diesem Dokument",
+    "search-clear-button-title": "Zurücksetzen",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Abbrechen",
+    "search-submit-button-title": "Abschicken",
+    "search-label": "Suchen"
+  }
+}</script>
+<style>
+p { text-align: justify; }
+</style>
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+  const main = document.querySelector("main.content");
+  if (!main) return;
+  const paragraphs = main.querySelectorAll("p");
+  for (const p of paragraphs) {
+    // Skip paragraphs inside the title block, image captions, or callouts
+    if (p.closest("#title-block-header, .quarto-title-block, figcaption, .callout")) continue;
+    // Skip paragraphs that contain only images and no real text
+    if (p.textContent.trim().length > 0) {
+      p.classList.add("dropcap");
+      break; // Stop after styling the very first text paragraph
+    }
+  }
+});
+</script>
+
+
+<link rel="stylesheet" href="../../style.css">
+</head>
+
+<body class="nav-sidebar floating quarto-light"><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+      // Hack to workaround the fact that safari doesn't
+      // properly recolor the scrollbar when toggling (#1455)
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        window.scrollTo(0, 1);
+        setTimeout(() => {
+          window.scrollTo(0, 0);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const queryPrefersDark = window.matchMedia('(prefers-color-scheme: dark)');
+    const darkModeDefault = queryPrefersDark.matches;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    queryPrefersDark.addEventListener("change", e => {
+      if(window.localStorage.getItem("quarto-color-scheme") !== null)
+        return;
+      const alternate = e.matches
+      toggleColorMode(alternate);
+      localAlternateSentinel = e.matches ? 'alternate' : 'default'; // this is used alongside local storage!
+      toggleGiscusIfUsed(alternate, darkModeDefault);
+    });
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Seitenleiste umschalten" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../../Source/09. Daten einlesen und exportieren/Daten einlesen und exportieren.html">DATEN EINLESEN UND EXPORTIEREN</a></li><li class="breadcrumb-item"><a href="../../Source/09. Daten einlesen und exportieren/Daten importieren.html">Daten importieren</a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Seitenleiste umschalten" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Suchen" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="../../">Der TausendsassR</a> 
+        <div class="sidebar-tools-main">
+    <a href="https://github.com/s3rdia/Der-TausendsassR" title="Source Code" class="quarto-navigation-tool px-1" aria-label="Source Code"><i class="bi bi-github"></i></a>
+  <a href="" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Dunkelmodus umschalten"><i class="bi"></i></a>
+</div>
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Suchen"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">MANEGE FREI</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/99. Sonstiges/Vorspiel.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">VORSPIEL</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../../Source/00. Einführung/Einführung.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">EINFÜHRUNG</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="false" aria-label="Abschnitt umschalten">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/00. Einführung/Das wichtigste zuerst.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Das wichtigste zuerst</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/00. Einführung/Von Buchstaben und Sätzen.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Von Buchstaben und Sätzen</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/00. Einführung/Probleme lösbar machen.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Probleme lösbar machen</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/00. Einführung/Wissenswertes.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Wissenswertes</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/00. Einführung/Open Source Charakter.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Open Source Charakter</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/00. Einführung/Credo.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Credo</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/00. Einführung/Projekte strukturieren.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Projekte strukturieren</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/00. Einführung/Lesbarkeit des Codes erhöhen.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Lesbarkeit des Codes erhöhen</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/00. Einführung/Namenskonventionen.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Namenskonventionen</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/00. Einführung/Numerische Werte.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Numerische Werte</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/00. Einführung/Funktionsparameter.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Funktionsparameter</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../../Source/01. Grundlagen/Grundlagen.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">GRUNDLAGEN</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="false" aria-label="Abschnitt umschalten">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/01. Grundlagen/Pakete installieren und laden.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Pakete installieren und laden</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/01. Grundlagen/Ich will ein Spiel spielen.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Ich will ein Spiel spielen</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/01. Grundlagen/Hilfe.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Hilfe</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/01. Grundlagen/Objekttypen.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Objetktypen</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/01. Grundlagen/Operatoren.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Operatoren</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/01. Grundlagen/Kommentare.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Kommentare</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../../Source/02. Data Frame Grundlagen/Data Frame Grundlagen.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">DATA FRAME GRUNDLAGEN</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="false" aria-label="Abschnitt umschalten">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-3" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/02. Data Frame Grundlagen/Leeren Data Frame anlegen.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Leeren Data Frame anlegen</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/02. Data Frame Grundlagen/Mehrere Beobachtungen anlegen.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Mehrere Beobachtungen anlegen</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/02. Data Frame Grundlagen/Neue Variablen anlegen.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Neue Variablen anlegen</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/02. Data Frame Grundlagen/Rechenoperationen.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Rechenoperationen</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/02. Data Frame Grundlagen/Variablentypen umwandeln.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Variablentypen umwandeln</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/02. Data Frame Grundlagen/Spieldaten erstellen.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Spieldaten erstellen</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/02. Data Frame Grundlagen/Variablennamen anzeigen.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Variablennamen anzeigen</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/02. Data Frame Grundlagen/Variablen selektieren.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Variablen selektieren</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/02. Data Frame Grundlagen/Variablen umbenennen.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Variablen umbenennen</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/02. Data Frame Grundlagen/Werte runden.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Werte runden</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/02. Data Frame Grundlagen/Bedingungen Vol. 1.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Bedingungen Vol. 1</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/02. Data Frame Grundlagen/Bedingungen Vol. 2.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Bedingungen Vol. 2</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/02. Data Frame Grundlagen/Daten filtern.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Daten filtern</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/02. Data Frame Grundlagen/Datendateien speichern und öffnen.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Datendateien speichern und öffnen</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../../Source/03. Data Frame Fortgeschrittene/Data Frame Fortgeschrittene.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">DATA FRAME FORTGESCHRITTENE</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="false" aria-label="Abschnitt umschalten">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-4" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/03. Data Frame Fortgeschrittene/Anzahl der Variablen und Fälle.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Anzahl der Variablen und Fälle</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/03. Data Frame Fortgeschrittene/Laufende Nummer.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Laufende Nummer</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/03. Data Frame Fortgeschrittene/Variablen sortieren.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Variablen sortieren</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/03. Data Frame Fortgeschrittene/Werte merken.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Werte merken</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/03. Data Frame Fortgeschrittene/Erste und letzte Fälle markieren.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Erste und letzte Fälle markieren</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/03. Data Frame Fortgeschrittene/Zufallszahlen.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Zufallszahlen</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/03. Data Frame Fortgeschrittene/Variablenname als Text.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Variablenname als Text</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/03. Data Frame Fortgeschrittene/Bedingungen Vol. 3.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Bedingungen Vol. 3</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../../Source/10. Textvariablen/Textvariablen.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">TEXTVARIABLEN</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="false" aria-label="Abschnitt umschalten">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-5" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/10. Textvariablen/Anzahl der Zeichen.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Anzahl der Zeichen</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/10. Textvariablen/Groß- und Kleinschreibung.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Groß- und Kleinschreibung</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/10. Textvariablen/Leerzeichen entfernen.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Leerzeichen entfernen</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/10. Textvariablen/In Zeichenkette suchen.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">In Zeichenkette suchen</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/10. Textvariablen/Suchen und ersetzen.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Suchen und ersetzen</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/10. Textvariablen/Mehrere Variablen als String verbinden.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Mehrere Variablen als String verbinden</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/10. Textvariablen/Teile von Zeichenketten.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Teile von Zeichenketten</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../../Source/09. Daten einlesen und exportieren/Daten einlesen und exportieren.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">DATEN EINLESEN UND EXPORTIEREN</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" role="navigation" aria-expanded="true" aria-label="Abschnitt umschalten">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-6" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/09. Daten einlesen und exportieren/Daten exportieren.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Daten exportieren</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/09. Daten einlesen und exportieren/Export mit Stil.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Export mit Stil</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/09. Daten einlesen und exportieren/Pfade und Dateien erfassen.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Pfade und Dateien erfassen</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/09. Daten einlesen und exportieren/Daten importieren.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text">Daten importieren</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../../Source/04. Formate/Formate.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">FORMATE</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-7" role="navigation" aria-expanded="false" aria-label="Abschnitt umschalten">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-7" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/04. Formate/Formate anlegen.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Formate anlegen</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/04. Formate/Multilabel.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Multilabel</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/04. Formate/Schlüsselbegriffe.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Schlüsselbegriffe</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/04. Formate/Rekodierung.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Rekodierung</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../../Source/05. Daten verarbeiten/Daten verarbeiten.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">DATEN VERARBEITEN</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-8" role="navigation" aria-expanded="false" aria-label="Abschnitt umschalten">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-8" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/05. Daten verarbeiten/Fälle sortieren.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Fälle sortieren</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/05. Daten verarbeiten/Daten aggregieren Vol. 1.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Daten aggregieren Vol. 1</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/05. Daten verarbeiten/Daten aggregieren Vol. 2.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Daten aggregieren Vol. 2</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/05. Daten verarbeiten/Daten transponieren.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Daten transponieren</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../../Source/06. Daten verknüpfen und trennen/Daten verknüpfen und trennen.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">DATEN VERKNÜPFEN UND TRENNEN</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-9" role="navigation" aria-expanded="false" aria-label="Abschnitt umschalten">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-9" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/06. Daten verknüpfen und trennen/Daten stapeln.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Daten stapeln</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/06. Daten verknüpfen und trennen/Daten verknüpfen.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Daten verknüpfen</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/06. Daten verknüpfen und trennen/Daten in mehrere Dateien aufteilen.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Daten in mehrere Dateien aufteilen</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../../Source/07. Einfache Tabellen/Einfache Tabellen.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">EINFACHE TABELLEN</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-10" role="navigation" aria-expanded="false" aria-label="Abschnitt umschalten">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-10" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/07. Einfache Tabellen/Verteilungen.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Verteilungen</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/07. Einfache Tabellen/Einfache Häufigkeiten1.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Einfache Häufigkeiten</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/07. Einfache Tabellen/Kreuztabellen1.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Kreuztabellen</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/07. Einfache Tabellen/Excel Ausgabe1.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Excel Ausgabe</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../../Source/08. Individuelle Tabellen/Individuelle Tabellen.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">INDIVIDUELLE TABELLEN</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-11" role="navigation" aria-expanded="false" aria-label="Abschnitt umschalten">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-11" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/08. Individuelle Tabellen/Einfache Häufigkeiten2.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Einfache Häufigkeiten</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/08. Individuelle Tabellen/Kreuztabellen2.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Kreuztabellen</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/08. Individuelle Tabellen/Prozentuierung Vol. 1.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Prozentuierung Vol. 1</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/08. Individuelle Tabellen/Prozentuierung Vol. 2.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Prozentuierung Vol. 2</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/08. Individuelle Tabellen/Individuelle Berechnungen.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Individuelle Berechnungen</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/08. Individuelle Tabellen/Mehr Übersichtlichkeit.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Mehr Übersichtlichkeit</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/08. Individuelle Tabellen/Heatmaps.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Heatmaps</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/08. Individuelle Tabellen/Excel Ausgabe2.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Excel Ausgabe</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../../Source/11. Grafiken/Grafiken.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">GRAFIKEN</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-12" role="navigation" aria-expanded="false" aria-label="Abschnitt umschalten">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-12" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/11. Grafiken/Diagramme erstellen.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Diagramme erstellen</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/11. Grafiken/Optische Anpassungen.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Optische Anpassungen</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/11. Grafiken/Eigenes Farbschema erstellen.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Eigenes Farbschema erstellen</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/11. Grafiken/Textfelder und Formen.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Textfelder und Formen</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/11. Grafiken/Interaktive Grafiken.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Interatkive Grafiken</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../../Source/12. Automatisierung/Automatisierung.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">AUTOMATISIERUNG</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-13" role="navigation" aria-expanded="false" aria-label="Abschnitt umschalten">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-13" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/12. Automatisierung/Makrovariablen.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Makrovariablen</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/12. Automatisierung/Globale Konstanten.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Globale Konstanten</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/12. Automatisierung/Arbeitsspeicher leeren.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Arbeitsspeicher leeren</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/12. Automatisierung/Bedingungen Vol. 4.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Bedingungen Vol. 4</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/12. Automatisierung/Schleifen Vol. 1.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Schleifen Vol. 1</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/12. Automatisierung/Schleifen Vol. 2.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Schleifen Vol. 2</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/12. Automatisierung/Schleifen Vol. 3.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Schleifen Vol. 3</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/12. Automatisierung/Eigene Funktionen.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Eigene Funktionen</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/12. Automatisierung/Master Datei.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Master Datei</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../../Source/13. Der Vorhang/Der Vorhang.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">DER VORHANG</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-14" role="navigation" aria-expanded="false" aria-label="Abschnitt umschalten">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-14" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/13. Der Vorhang/Der Vorhang2.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">???</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Inhaltsverzeichnis</h2>
+   
+  <ul>
+  <li><a href="#theorie" id="toc-theorie" class="nav-link active" data-scroll-target="#theorie">Theorie</a></li>
+  <li><a href="#praxis" id="toc-praxis" class="nav-link" data-scroll-target="#praxis">Praxis</a></li>
+  <li><a href="#abschließen" id="toc-abschließen" class="nav-link" data-scroll-target="#abschließen">Abschließen</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../../Source/09. Daten einlesen und exportieren/Daten einlesen und exportieren.html">DATEN EINLESEN UND EXPORTIEREN</a></li><li class="breadcrumb-item"><a href="../../Source/09. Daten einlesen und exportieren/Daten importieren.html">Daten importieren</a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title">Daten importieren</h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p>Nachdem wir in den vorherigen Lektionen fleißig <a href="../../Source/09. Daten einlesen und exportieren/Daten exportieren.html">Daten exportiert</a> haben, machen wir uns nun ans <a href="https://s3rdia.github.io/qol/reference/import_export.html">Importieren</a>. Auch hier widmen wir uns wieder CSV und Excel-Dateien. Das Grundprinzip ist ähnlich simpel, wie beim Export, nur umgekehrt: Wir gebe eine Datei zum Einlesen an und speichern das Ergebnis in ein Objekt, damit wir unsere eingelesenen Daten als Datensatz weiterverwenden können. Schauen wir uns zunächst den geradlinigeren CSV import an.</p>
+<!-- ####################################################################### -->
+<!-- # Theorie                                                               -->
+<!-- ####################################################################### -->
+<section id="theorie" class="level2">
+<h2 class="anchored" data-anchor-id="theorie">Theorie</h2>
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Hinweis</span>Codeaufbau
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="sc">&lt;</span>Data Frame<span class="sc">&gt;</span> <span class="er">&lt;</span><span class="sc">-</span> <span class="fu">import_data</span>(<span class="at">infile    =</span> <span class="st">"&lt;Dateipfad&gt;"</span>,</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>                            <span class="at">var_names =</span> <span class="sc">&lt;</span><span class="cn">TRUE</span><span class="sc">/</span><span class="cn">FALSE</span><span class="sc">&gt;</span>)</span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tipp</span>Beispiel
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Wir exportieren zunächst einen Datensatz zum Testen</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="fu">dummy_data</span>(<span class="dv">100</span>) <span class="sc">|&gt;</span> <span class="fu">export_data</span>(<span class="fu">file.path</span>(<span class="fu">tempdir</span>(), <span class="st">"MeineDaten1.csv"</span>))</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Nun importieren wir die Datei wieder und speichern sie in ein Objekt</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>dfMeinDatensatz <span class="ot">&lt;-</span> <span class="fu">import_data</span>(<span class="fu">file.path</span>(<span class="fu">tempdir</span>(), <span class="st">"MeineDaten1.csv"</span>))</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="co"># Für den Fall, dass die gespeicherten Daten keine Variablennamen in der ersten</span></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a><span class="co"># Zeile aufweisen, können wir dies beim Einlesen angeben, um generische Namen</span></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a><span class="co"># zu erhalten.</span></span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a><span class="fu">dummy_data</span>(<span class="dv">50</span>) <span class="sc">|&gt;</span> <span class="fu">export_data</span>(<span class="fu">file.path</span>(<span class="fu">tempdir</span>(), <span class="st">"MeineDaten2.csv"</span>),</span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>                              <span class="at">var_names =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>dfMeinDatensatz2 <span class="ot">&lt;-</span> <span class="fu">import_data</span>(<span class="fu">file.path</span>(<span class="fu">tempdir</span>(), <span class="st">"MeineDaten2.csv"</span>),</span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>                                <span class="at">var_names =</span> <span class="cn">FALSE</span>)</span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+</div>
+<p>Schauen wir uns direkt an, wie wir mehrere CSV-Dateien auf einmal importieren können. Im Grunde geschieht dies genauso einfach, wie mit einer Datei, nur dass wir eine Dateiliste zum <a href="https://s3rdia.github.io/qol/reference/import_export.html">Importieren</a> angeben müssen. Im Ergebnis erhalten wir entweder eine Liste, die mehrere Datensätze enthält, oder wir geben über den Parameter <code>stack_files</code> an, dass alle Daten <a href="../../Source/06. Daten verknüpfen und trennen/Daten stapeln.html">zu einem Datensatz zusammengefügt</a> werden sollen.</p>
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Hinweis</span>Codeaufbau
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="sc">&lt;</span>Data Frame<span class="sc">&gt;</span> <span class="er">&lt;</span><span class="sc">-</span> <span class="fu">import_multi</span>(<span class="at">file_list   =</span> <span class="fu">list</span>(<span class="sc">&lt;</span>Data Frame<span class="sc">&gt;</span> <span class="er">=</span> <span class="st">"&lt;Dateipfad&gt;"</span>,</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>                                                <span class="sc">&lt;</span>Data Frame<span class="sc">&gt;</span> <span class="er">=</span> <span class="st">"&lt;Dateipfad&gt;"</span>,</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>                                                ...),</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>                             <span class="at">stack_files =</span> <span class="sc">&lt;</span><span class="cn">FALSE</span><span class="sc">/</span><span class="cn">TRUE</span><span class="sc">&gt;</span>)</span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tipp</span>Beispiel
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Wir exportieren erst wieder eine paar Daten zum Testen</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>lstMeineCSVDaten <span class="ot">&lt;-</span> <span class="fu">list</span>(<span class="at">MeineDaten1 =</span> <span class="fu">dummy_data</span>(<span class="dv">10</span>),</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>                         <span class="at">MeineDaten2 =</span> <span class="fu">dummy_data</span>(<span class="dv">50</span>),</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>                         <span class="at">MeineDaten3 =</span> <span class="fu">dummy_data</span>(<span class="dv">100</span>))</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a><span class="fu">export_multi</span>(lstMeineCSVDaten, <span class="fu">tempdir</span>(),</span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>             <span class="at">separator =</span> <span class="st">";"</span>)</span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a><span class="co"># Jetzt holen wir uns die Daten auf einmal zurück. Hierzu übergeben wir an den</span></span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a><span class="co"># Import-Befehl eine Liste bestehend aus den gewünschten Namen für die Listeneinträge</span></span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a><span class="co"># sowie den zugehörigen Dateipfaden.</span></span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>lstDatenImport <span class="ot">&lt;-</span> <span class="fu">import_multi</span>(<span class="fu">list</span>(<span class="at">Daten1 =</span> <span class="fu">file.path</span>(<span class="fu">tempdir</span>(), <span class="st">"MeineDaten1.csv"</span>),</span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a>                                    <span class="at">Daten2 =</span> <span class="fu">file.path</span>(<span class="fu">tempdir</span>(), <span class="st">"MeineDaten2.csv"</span>),</span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a>                                    <span class="at">Daten3 =</span> <span class="fu">file.path</span>(<span class="fu">tempdir</span>(), <span class="st">"MeineDaten3.csv"</span>)))</span>
+<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a><span class="co"># Wenn wir keine Liste mit mehreren Datensätzen, sondern nur einen zusammengesetzten</span></span>
+<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a><span class="co"># Datensatz benötigen, dann braucht es nicht mehr, als den Parameter "stack_files"</span></span>
+<span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1"></a><span class="co"># auf TRUE zu setzen.</span></span>
+<span id="cb4-19"><a href="#cb4-19" aria-hidden="true" tabindex="-1"></a>dfDatenImport <span class="ot">&lt;-</span> <span class="fu">import_multi</span>(<span class="fu">list</span>(<span class="at">Daten1 =</span> <span class="fu">file.path</span>(<span class="fu">tempdir</span>(), <span class="st">"MeineDaten1.csv"</span>),</span>
+<span id="cb4-20"><a href="#cb4-20" aria-hidden="true" tabindex="-1"></a>                                   <span class="at">Daten2 =</span> <span class="fu">file.path</span>(<span class="fu">tempdir</span>(), <span class="st">"MeineDaten2.csv"</span>),</span>
+<span id="cb4-21"><a href="#cb4-21" aria-hidden="true" tabindex="-1"></a>                                   <span class="at">Daten3 =</span> <span class="fu">file.path</span>(<span class="fu">tempdir</span>(), <span class="st">"MeineDaten3.csv"</span>)),</span>
+<span id="cb4-22"><a href="#cb4-22" aria-hidden="true" tabindex="-1"></a>                              <span class="at">stack_files =</span> <span class="cn">TRUE</span>)</span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+</div>
+<p>Befassen wir uns nun mit dem <a href="https://s3rdia.github.io/qol/reference/import_export.html">Import</a> von Excel-Dateien. Von der Mechanik her sind diese nicht schwieriger zu importieren, als CSV-Dateien. Der wesentlichste Unterschied liegt anschließend in der Nachbearbeitung, um einen geeigneten Datensatz zu erhalten, denn Excel-Dateien enthalten meist nicht einen fertig aufbereiteten Datensatz, sondern eine <a href="../../Source/07. Einfache Tabellen/Excel Ausgabe1.html">auf manigfaltige Weise formatierte Tabelle</a>. Schauen wir uns den Import an.</p>
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Hinweis</span>Codeaufbau
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="sc">&lt;</span>Data Frame<span class="sc">&gt;</span> <span class="er">&lt;</span><span class="sc">-</span> <span class="fu">import_data</span>(...,</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>                            <span class="at">sheet =</span> <span class="sc">&lt;</span>Nummer<span class="sc">&gt;</span><span class="er">/</span><span class="st">"&lt;Tabellenblatt&gt;"</span>)</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="sc">&lt;</span>Data Frame<span class="sc">&gt;</span> <span class="er">&lt;</span><span class="sc">-</span> <span class="er">&lt;</span>Data Frame<span class="sc">&gt;</span> <span class="er">|&gt;</span> <span class="fu">first_row_as_names</span>()</span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tipp</span>Beispiel
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Wir erstellen uns zunächst eine Excel-Datei mit mehreren Tabellenblättern</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>MeineExcelDatei <span class="ot">&lt;-</span> <span class="fu">list</span>(<span class="at">Tabelle1 =</span> <span class="fu">dummy_data</span>(<span class="dv">10</span>),</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>                        <span class="at">Tabelle2 =</span> <span class="fu">dummy_data</span>(<span class="dv">50</span>),</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>                        <span class="at">Tabelle3 =</span> <span class="fu">dummy_data</span>(<span class="dv">100</span>))</span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a><span class="fu">export_multi</span>(MeineExcelDatei, <span class="fu">tempdir</span>())</span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a><span class="co"># Standardmäßig wird immer das erste Tabellenblatt importiert</span></span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>dfMeinDatensatz <span class="ot">&lt;-</span> <span class="fu">import_data</span>(<span class="fu">file.path</span>(<span class="fu">tempdir</span>(), <span class="st">"MeineExcelDatei.xlsx"</span>))</span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a><span class="co"># Wir können aber auch explizit bestimmte Tabellenblätter einlesen. Entweder über</span></span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a><span class="co"># die Nummer des Tabellenblatts.</span></span>
+<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a>dfNummer2 <span class="ot">&lt;-</span> <span class="fu">import_data</span>(<span class="fu">file.path</span>(<span class="fu">tempdir</span>(), <span class="st">"MeineExcelDatei.xlsx"</span>),</span>
+<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a>                         <span class="at">sheet =</span> <span class="dv">2</span>)</span>
+<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-16"><a href="#cb6-16" aria-hidden="true" tabindex="-1"></a><span class="co"># Oder über den Namen eines Tabellenblatts</span></span>
+<span id="cb6-17"><a href="#cb6-17" aria-hidden="true" tabindex="-1"></a>dfTab3 <span class="ot">&lt;-</span> <span class="fu">import_data</span>(<span class="fu">file.path</span>(<span class="fu">tempdir</span>(), <span class="st">"MeineExcelDatei.xlsx"</span>),</span>
+<span id="cb6-18"><a href="#cb6-18" aria-hidden="true" tabindex="-1"></a>                      <span class="at">sheet =</span> <span class="st">"Tabelle3"</span>)</span>
+<span id="cb6-19"><a href="#cb6-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-20"><a href="#cb6-20" aria-hidden="true" tabindex="-1"></a><span class="co"># Was wir oben eingelesen haben, ist der absolute Idealfall. Oft liegen uns Tabellen</span></span>
+<span id="cb6-21"><a href="#cb6-21" aria-hidden="true" tabindex="-1"></a><span class="co"># in weniger handlicher Form vor. Erschaffen wir uns hier ein Beispiel und greifen</span></span>
+<span id="cb6-22"><a href="#cb6-22" aria-hidden="true" tabindex="-1"></a><span class="co"># damit den Tabellierungskapiteln vor.</span></span>
+<span id="cb6-23"><a href="#cb6-23" aria-hidden="true" tabindex="-1"></a>dfMeinDatensatz <span class="ot">&lt;-</span> <span class="fu">dummy_data</span>()</span>
+<span id="cb6-24"><a href="#cb6-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-25"><a href="#cb6-25" aria-hidden="true" tabindex="-1"></a>dfMeinDatensatz <span class="sc">|&gt;</span> <span class="fu">crosstabs</span>(state, education,</span>
+<span id="cb6-26"><a href="#cb6-26" aria-hidden="true" tabindex="-1"></a>                             <span class="at">output =</span> <span class="st">"excel"</span>,</span>
+<span id="cb6-27"><a href="#cb6-27" aria-hidden="true" tabindex="-1"></a>                             <span class="at">style  =</span> <span class="fu">excel_output_style</span>(<span class="at">save_path =</span> <span class="fu">tempdir</span>(),</span>
+<span id="cb6-28"><a href="#cb6-28" aria-hidden="true" tabindex="-1"></a>                                                         <span class="at">file      =</span> <span class="st">"Kreuztabelle.xlsx"</span>))</span>
+<span id="cb6-29"><a href="#cb6-29" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-30"><a href="#cb6-30" aria-hidden="true" tabindex="-1"></a><span class="co"># Wenn Sie die Datei nun wie bisher einlesen und mit der Excel Ausgabe vergleichen,</span></span>
+<span id="cb6-31"><a href="#cb6-31" aria-hidden="true" tabindex="-1"></a><span class="co"># stellen Sie fest, dass die erste leere Spalte und Zeile verschwunden sind und</span></span>
+<span id="cb6-32"><a href="#cb6-32" aria-hidden="true" tabindex="-1"></a><span class="co"># die Kopfzeile der Tabelle für die Variablennamen genutzt wurde. Die Funktion</span></span>
+<span id="cb6-33"><a href="#cb6-33" aria-hidden="true" tabindex="-1"></a><span class="co"># nimmt uns also prinzipiell ein wenig Arbeit ab.</span></span>
+<span id="cb6-34"><a href="#cb6-34" aria-hidden="true" tabindex="-1"></a>dfKreuz <span class="ot">&lt;-</span> <span class="fu">import_data</span>(<span class="fu">file.path</span>(<span class="fu">tempdir</span>(), <span class="st">"Kreuztabelle.xlsx"</span>))</span>
+<span id="cb6-35"><a href="#cb6-35" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-36"><a href="#cb6-36" aria-hidden="true" tabindex="-1"></a><span class="co"># Allerdings sind auch zwei Variablen nicht so schön benannt und auch die "total"</span></span>
+<span id="cb6-37"><a href="#cb6-37" aria-hidden="true" tabindex="-1"></a><span class="co"># Zeile ganz unten passt nicht zur gewünschten Datensatzform. Hier müssen wir also</span></span>
+<span id="cb6-38"><a href="#cb6-38" aria-hidden="true" tabindex="-1"></a><span class="co"># noch nacharbeiten.</span></span>
+<span id="cb6-39"><a href="#cb6-39" aria-hidden="true" tabindex="-1"></a>dfKreuzFinal <span class="ot">&lt;-</span> dfKreuz <span class="sc">|&gt;</span> </span>
+<span id="cb6-40"><a href="#cb6-40" aria-hidden="true" tabindex="-1"></a>    <span class="fu">rename_multi</span>(<span class="st">"state / education"</span> <span class="ot">=</span> <span class="st">"Land"</span>, <span class="st">"."</span> <span class="ot">=</span> <span class="st">"Missing"</span>) <span class="sc">|&gt;</span> </span>
+<span id="cb6-41"><a href="#cb6-41" aria-hidden="true" tabindex="-1"></a>    <span class="fu">if.</span>(Land <span class="sc">!=</span> <span class="st">"total"</span>) <span class="sc">|&gt;</span> </span>
+<span id="cb6-42"><a href="#cb6-42" aria-hidden="true" tabindex="-1"></a>    <span class="fu">compute.</span>(<span class="at">Land    =</span> <span class="fu">as.integer</span>(Land),</span>
+<span id="cb6-43"><a href="#cb6-43" aria-hidden="true" tabindex="-1"></a>             <span class="at">Missing =</span> <span class="fu">as.integer</span>(Missing))</span>
+<span id="cb6-44"><a href="#cb6-44" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-45"><a href="#cb6-45" aria-hidden="true" tabindex="-1"></a><span class="co"># Sollten Sie mal die Situation haben, dass die erste Zeile, die eingelesen wird</span></span>
+<span id="cb6-46"><a href="#cb6-46" aria-hidden="true" tabindex="-1"></a><span class="co"># nicht die Variablennamen enthält, sondern erst die Zweite, können Sie diese</span></span>
+<span id="cb6-47"><a href="#cb6-47" aria-hidden="true" tabindex="-1"></a><span class="co"># mit einer zusätzlichen Funktion zu den neuen Variablennamen umformen. Erschaffen</span></span>
+<span id="cb6-48"><a href="#cb6-48" aria-hidden="true" tabindex="-1"></a><span class="co"># wir zunächst fiktiv diese Situation.</span></span>
+<span id="cb6-49"><a href="#cb6-49" aria-hidden="true" tabindex="-1"></a>dfVarNamen <span class="ot">&lt;-</span> <span class="fu">import_data</span>(<span class="fu">file.path</span>(<span class="fu">tempdir</span>(), <span class="st">"Kreuztabelle.xlsx"</span>),</span>
+<span id="cb6-50"><a href="#cb6-50" aria-hidden="true" tabindex="-1"></a>                          <span class="at">var_names =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb6-51"><a href="#cb6-51" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-52"><a href="#cb6-52" aria-hidden="true" tabindex="-1"></a><span class="co"># Wenn Sie sich die Daten anschauen, sehen Sie, dass die Merkmale von A bis G</span></span>
+<span id="cb6-53"><a href="#cb6-53" aria-hidden="true" tabindex="-1"></a><span class="co"># benannt sind und die eigentlichen Namen in der ersten Zeile stehen. Diese setzen</span></span>
+<span id="cb6-54"><a href="#cb6-54" aria-hidden="true" tabindex="-1"></a><span class="co"># wir nun als neue Variablennamen ein.</span></span>
+<span id="cb6-55"><a href="#cb6-55" aria-hidden="true" tabindex="-1"></a>dfVarNamenNeu <span class="ot">&lt;-</span> dfVarNamen <span class="sc">|&gt;</span> <span class="fu">first_row_as_names</span>()</span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+</div>
+<p>Solche Situationen werden Ihnen beim <a href="https://s3rdia.github.io/qol/reference/import_export.html">Importieren</a> von Daten häufiger begegnen. Es bleibt nicht aus, dass man die Daten zunächst auf das nötigste reduzieren muss. Wichtig ist, dass Sie nach Möglichkeit versuchen Muster zu erkennen und Tabellen regelbasiert reduzieren, statt feste Zeilen und Spalten einzulesen. Regelbasiert soll heißen:</p>
+<ul>
+<li>Gibt es in den Zeilen bestimmte Schlüsselwörter, anhand denen man bestimmte <a href="../../Source/02. Data Frame Grundlagen/Daten filtern.html">Zeilen entfernen</a> kann?</li>
+<li>Gibt es leere Zeilen, die man entfernen kann?</li>
+<li>Oder den umgekehrten Fall: Gibt es bestimmte Zeilen mit Schlüsselwörtern, die man behalten will und der Rest kann weg?</li>
+<li>Gibt es bestimmte <a href="../../Source/02. Data Frame Grundlagen/Variablen selektieren.html">Spalten, die man sicher entfernen kann</a>?</li>
+</ul>
+<p>Faustformel: Erst <a href="../../Source/02. Data Frame Grundlagen/Daten filtern.html">Zeilen reduzieren</a>, dann <a href="../../Source/02. Data Frame Grundlagen/Variablen selektieren.html">Spalten entfernen</a>. Warum? Weil Sie sonst evtl. ein Merkmal zu früh entfernen, welches ein potentielles Muster zur Zeilenreduktion enthält.</p>
+<p>Die <a href="../../Source/07. Einfache Tabellen/Einfache Tabellen.html">Tabellierungsfunktionen</a> von <a href="https://s3rdia.github.io/qol/">qol</a> haben noch eine besondere Eigenschaft, die wir uns beim Datenimport zunutze machen können. Und zwar wird jede Tabelle mit benannten Regionen versehen. Benannte Regionen sind fest definierte Bereiche innerhalb eines Arbeitsblatts, die anhand des Namens der Region eindeutig angesteuert werden können. Diese Regionen werden beim Tabellieren mit diesem Paket automatisch generiert. Und die <a href="https://s3rdia.github.io/qol/reference/import_export.html">Importfunktion</a> kann sie finden.</p>
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Hinweis</span>Codeaufbau
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="sc">&lt;</span>Data Frame<span class="sc">&gt;</span> <span class="er">&lt;</span><span class="sc">-</span> <span class="fu">import_data</span>(...,</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>                            <span class="at">region =</span> <span class="st">"&lt;Regionsname&gt;"</span>)</span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tipp</span>Beispiel
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Erstellen wir uns zunächst wieder eine Spieltabelle</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>dfMeinDatensatz <span class="ot">&lt;-</span> <span class="fu">dummy_data</span>()</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>dfMeinDatensatz <span class="sc">|&gt;</span> <span class="fu">crosstabs</span>(state, education,</span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>                             <span class="at">titles    =</span> <span class="fu">c</span>(<span class="st">"Titel Nummer 1"</span>,</span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>                                           <span class="st">"Titel Nummer 2"</span>,</span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>                                           <span class="st">"Titel Nummer 3"</span>),</span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>                             <span class="at">footnotes =</span> <span class="fu">c</span>(<span class="st">"Fußnote Nummer 1"</span>,</span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a>                                           <span class="st">"Fußnote Nummer 2"</span>,</span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a>                                           <span class="st">"Fußnote Nummer 3"</span>),</span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a>                             <span class="at">output    =</span> <span class="st">"excel"</span>,</span>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a>                             <span class="at">style     =</span> <span class="fu">excel_output_style</span>(<span class="at">save_path =</span> <span class="fu">tempdir</span>(),</span>
+<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a>                                                            <span class="at">file      =</span> <span class="st">"Kreuztabelle.xlsx"</span>))</span>
+<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a><span class="co"># Und nun lesen wir die verschiedenen Tabellenteile gemäß der definierten Regionen</span></span>
+<span id="cb8-16"><a href="#cb8-16" aria-hidden="true" tabindex="-1"></a><span class="co"># ein. Die Regionsnamen können Sie im Namensmanager in Excel finden.</span></span>
+<span id="cb8-17"><a href="#cb8-17" aria-hidden="true" tabindex="-1"></a>dfTitel      <span class="ot">&lt;-</span> <span class="fu">import_data</span>(<span class="fu">file.path</span>(<span class="fu">tempdir</span>(), <span class="st">"Kreuztabelle.xlsx"</span>), <span class="at">region =</span> <span class="st">"titles"</span>,       <span class="at">var_names =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb8-18"><a href="#cb8-18" aria-hidden="true" tabindex="-1"></a>dfHaupttitel <span class="ot">&lt;-</span> <span class="fu">import_data</span>(<span class="fu">file.path</span>(<span class="fu">tempdir</span>(), <span class="st">"Kreuztabelle.xlsx"</span>), <span class="at">region =</span> <span class="st">"main_title"</span>,   <span class="at">var_names =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb8-19"><a href="#cb8-19" aria-hidden="true" tabindex="-1"></a>dfFußnoten   <span class="ot">&lt;-</span> <span class="fu">import_data</span>(<span class="fu">file.path</span>(<span class="fu">tempdir</span>(), <span class="st">"Kreuztabelle.xlsx"</span>), <span class="at">region =</span> <span class="st">"footnotes"</span>,    <span class="at">var_names =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb8-20"><a href="#cb8-20" aria-hidden="true" tabindex="-1"></a>dfVorspalte  <span class="ot">&lt;-</span> <span class="fu">import_data</span>(<span class="fu">file.path</span>(<span class="fu">tempdir</span>(), <span class="st">"Kreuztabelle.xlsx"</span>), <span class="at">region =</span> <span class="st">"row_headers"</span>,  <span class="at">var_names =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb8-21"><a href="#cb8-21" aria-hidden="true" tabindex="-1"></a>dfKopfzeile  <span class="ot">&lt;-</span> <span class="fu">import_data</span>(<span class="fu">file.path</span>(<span class="fu">tempdir</span>(), <span class="st">"Kreuztabelle.xlsx"</span>), <span class="at">region =</span> <span class="st">"table_header"</span>, <span class="at">var_names =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb8-22"><a href="#cb8-22" aria-hidden="true" tabindex="-1"></a>dfTabelle    <span class="ot">&lt;-</span> <span class="fu">import_data</span>(<span class="fu">file.path</span>(<span class="fu">tempdir</span>(), <span class="st">"Kreuztabelle.xlsx"</span>), <span class="at">region =</span> <span class="st">"table"</span>,        <span class="at">var_names =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb8-23"><a href="#cb8-23" aria-hidden="true" tabindex="-1"></a>dfDaten      <span class="ot">&lt;-</span> <span class="fu">import_data</span>(<span class="fu">file.path</span>(<span class="fu">tempdir</span>(), <span class="st">"Kreuztabelle.xlsx"</span>), <span class="at">region =</span> <span class="st">"data"</span>,         <span class="at">var_names =</span> <span class="cn">FALSE</span>)</span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+</div>
+<p>Dieser <a href="https://s3rdia.github.io/qol/reference/import_export.html">Import</a> funktioniert mit <a href="../../Source/08. Individuelle Tabellen/Individuelle Tabellen.html">jeder Tabelle</a>, die mit <a href="https://s3rdia.github.io/qol/">qol</a> erstellt wird gleich einfach, egal wie komplex die Tabelle ist. Dies bewahrt einen aber natürlich trotzdem nicht vor Nacharbeiten, aber es macht einem das Leben teilweise etwas einfacher.</p>
+<p>Der Import von mehreren Excel-Dateien gleichzeitig funktioniert genauso einfach, wie bei den CSV-Dateien oben. Es gibt hier allerdings noch eine zweite Form des multiplen Imports und zwar gibt es den Fall, dass wir nur eine Excel-Datei einlesen wollen, diese aber mehrere Tabellenblätter beinhaltet.</p>
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Hinweis</span>Codeaufbau
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="sc">&lt;</span>Data Frame<span class="sc">&gt;</span> <span class="er">&lt;</span><span class="sc">-</span> <span class="fu">import_multi</span>(...,</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>                             <span class="at">sheet =</span> <span class="st">"all"</span><span class="sc">/</span><span class="fu">c</span>(<span class="st">"&lt;Tabellenblatt"</span>,</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>                                             <span class="st">"&lt;Tabellenblatt"</span>,</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>                                             ...))</span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tipp</span>Beispiel
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Wir erstellen uns nun eine Excel-Datei mit mehreren Tabellenblättern</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>dfMeinDatensatz <span class="ot">&lt;-</span> <span class="fu">dummy_data</span>()</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>fmtLänder. <span class="ot">&lt;-</span> <span class="fu">discrete_format</span>(</span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Deutschland"</span>            <span class="ot">=</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">16</span>,</span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Schleswig-Holstein"</span>     <span class="ot">=</span> <span class="dv">1</span>,</span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Hamburg"</span>                <span class="ot">=</span> <span class="dv">2</span>,</span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Niedersachsen"</span>          <span class="ot">=</span> <span class="dv">3</span>,</span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Bremen"</span>                 <span class="ot">=</span> <span class="dv">4</span>,</span>
+<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Nordrhein-Westfalen"</span>    <span class="ot">=</span> <span class="dv">5</span>,</span>
+<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Hessen"</span>                 <span class="ot">=</span> <span class="dv">6</span>,</span>
+<span id="cb10-12"><a href="#cb10-12" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Rheinland-Pfalz"</span>        <span class="ot">=</span> <span class="dv">7</span>,</span>
+<span id="cb10-13"><a href="#cb10-13" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Baden-Württemberg"</span>      <span class="ot">=</span> <span class="dv">8</span>,</span>
+<span id="cb10-14"><a href="#cb10-14" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Bayern"</span>                 <span class="ot">=</span> <span class="dv">9</span>,</span>
+<span id="cb10-15"><a href="#cb10-15" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Saarland"</span>               <span class="ot">=</span> <span class="dv">10</span>,</span>
+<span id="cb10-16"><a href="#cb10-16" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Westdeutschland"</span>        <span class="ot">=</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">10</span>,</span>
+<span id="cb10-17"><a href="#cb10-17" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Berlin"</span>                 <span class="ot">=</span> <span class="dv">11</span>,</span>
+<span id="cb10-18"><a href="#cb10-18" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Brandenburg"</span>            <span class="ot">=</span> <span class="dv">12</span>,</span>
+<span id="cb10-19"><a href="#cb10-19" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Mecklenburg-Vorpommern"</span> <span class="ot">=</span> <span class="dv">13</span>,</span>
+<span id="cb10-20"><a href="#cb10-20" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Sachsen"</span>                <span class="ot">=</span> <span class="dv">14</span>,</span>
+<span id="cb10-21"><a href="#cb10-21" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Sachsen-Anhalt"</span>         <span class="ot">=</span> <span class="dv">15</span>,</span>
+<span id="cb10-22"><a href="#cb10-22" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Thüringen"</span>              <span class="ot">=</span> <span class="dv">16</span>,</span>
+<span id="cb10-23"><a href="#cb10-23" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Ostdeutschland"</span>         <span class="ot">=</span> <span class="dv">11</span><span class="sc">:</span><span class="dv">16</span>)</span>
+<span id="cb10-24"><a href="#cb10-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-25"><a href="#cb10-25" aria-hidden="true" tabindex="-1"></a>dfMeinDatensatz <span class="sc">|&gt;</span> <span class="fu">crosstabs</span>(income_class, education,</span>
+<span id="cb10-26"><a href="#cb10-26" aria-hidden="true" tabindex="-1"></a>                             <span class="at">by      =</span> state,</span>
+<span id="cb10-27"><a href="#cb10-27" aria-hidden="true" tabindex="-1"></a>                             <span class="at">formats =</span> <span class="fu">list</span>(<span class="at">state =</span> fmtLänder.),</span>
+<span id="cb10-28"><a href="#cb10-28" aria-hidden="true" tabindex="-1"></a>                             <span class="at">output  =</span> <span class="st">"excel"</span>,</span>
+<span id="cb10-29"><a href="#cb10-29" aria-hidden="true" tabindex="-1"></a>                             <span class="at">style   =</span> <span class="fu">excel_output_style</span>(<span class="at">save_path =</span> <span class="fu">tempdir</span>(),</span>
+<span id="cb10-30"><a href="#cb10-30" aria-hidden="true" tabindex="-1"></a>                                                          <span class="at">file      =</span> <span class="st">"MehrereBlätter.xlsx"</span>))</span>
+<span id="cb10-31"><a href="#cb10-31" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-32"><a href="#cb10-32" aria-hidden="true" tabindex="-1"></a><span class="co"># Wir können nun alle Tabellenblätter auf einmal einlesen, indem wir einfach nur</span></span>
+<span id="cb10-33"><a href="#cb10-33" aria-hidden="true" tabindex="-1"></a><span class="co"># die einzulesende Datei angeben.</span></span>
+<span id="cb10-34"><a href="#cb10-34" aria-hidden="true" tabindex="-1"></a>lstBlätter <span class="ot">&lt;-</span> <span class="fu">import_multi</span>(<span class="fu">file.path</span>(<span class="fu">tempdir</span>(), <span class="st">"MehrereBlätter.xlsx"</span>))</span>
+<span id="cb10-35"><a href="#cb10-35" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-36"><a href="#cb10-36" aria-hidden="true" tabindex="-1"></a><span class="co"># Wir können auch nur bestimmte Tabellenblätter einlesen, indem wir einen Vektor</span></span>
+<span id="cb10-37"><a href="#cb10-37" aria-hidden="true" tabindex="-1"></a><span class="co"># mit den Namen der Tabellenblätter an den "sheet" Parameter übergeben.</span></span>
+<span id="cb10-38"><a href="#cb10-38" aria-hidden="true" tabindex="-1"></a>lstBlätterAuswahl <span class="ot">&lt;-</span> <span class="fu">import_multi</span>(<span class="fu">file.path</span>(<span class="fu">tempdir</span>(), <span class="st">"MehrereBlätter.xlsx"</span>),</span>
+<span id="cb10-39"><a href="#cb10-39" aria-hidden="true" tabindex="-1"></a>                                  <span class="at">sheet =</span> <span class="fu">c</span>(<span class="st">"sum1"</span>, <span class="st">"sum10"</span>, <span class="st">"sum15"</span>))</span>
+<span id="cb10-40"><a href="#cb10-40" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-41"><a href="#cb10-41" aria-hidden="true" tabindex="-1"></a><span class="co"># Auch hier können wir die eingelesenen Daten direkt in einem Datensatz zusammenfügen.</span></span>
+<span id="cb10-42"><a href="#cb10-42" aria-hidden="true" tabindex="-1"></a><span class="co"># Achten Sie hier vorab darauf, dass die eingelesenen Tabellen strukturgleich sind.</span></span>
+<span id="cb10-43"><a href="#cb10-43" aria-hidden="true" tabindex="-1"></a>dfBlätter <span class="ot">&lt;-</span> <span class="fu">import_multi</span>(<span class="fu">file.path</span>(<span class="fu">tempdir</span>(), <span class="st">"MehrereBlätter.xlsx"</span>),</span>
+<span id="cb10-44"><a href="#cb10-44" aria-hidden="true" tabindex="-1"></a>                          <span class="at">stack_files =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb10-45"><a href="#cb10-45" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-46"><a href="#cb10-46" aria-hidden="true" tabindex="-1"></a><span class="co"># Wenn Sie sich den letzten Datensatz ansehen, fällt Ihnen direkt auf: Hier gibt es</span></span>
+<span id="cb10-47"><a href="#cb10-47" aria-hidden="true" tabindex="-1"></a><span class="co"># etwas zum Nachbearbeiten. Also, bringen wir die Daten noch ein wenig in Form.</span></span>
+<span id="cb10-48"><a href="#cb10-48" aria-hidden="true" tabindex="-1"></a>dfBlätterFinal <span class="ot">&lt;-</span> dfBlätter <span class="sc">|&gt;</span> </span>
+<span id="cb10-49"><a href="#cb10-49" aria-hidden="true" tabindex="-1"></a>    <span class="fu">rename_multi</span>(<span class="st">"income_class / education"</span> <span class="ot">=</span> <span class="st">"Einkommen"</span>, <span class="st">"."</span> <span class="ot">=</span> <span class="st">"Missing"</span>) <span class="sc">|&gt;</span> </span>
+<span id="cb10-50"><a href="#cb10-50" aria-hidden="true" tabindex="-1"></a>    <span class="fu">if.</span>(<span class="st">' Einkommen not in (".", "total") '</span>) <span class="sc">|&gt;</span> </span>
+<span id="cb10-51"><a href="#cb10-51" aria-hidden="true" tabindex="-1"></a>    <span class="fu">dropp</span>(<span class="st">"state:"</span>, <span class="st">"Missing"</span>) <span class="sc">|&gt;</span> </span>
+<span id="cb10-52"><a href="#cb10-52" aria-hidden="true" tabindex="-1"></a>    <span class="fu">compute.</span>(<span class="at">Region =</span> <span class="fu">rep</span>(<span class="fu">unique</span>(fmtLänder.[[<span class="st">"label"</span>]]), <span class="at">each =</span> <span class="fu">length</span>(<span class="fu">unique</span>(Einkommen))))</span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+</div>
+<!-- ####################################################################### -->
+<!-- # Praxis                                                                -->
+<!-- ####################################################################### -->
+</section>
+<section id="praxis" class="level2">
+<h2 class="anchored" data-anchor-id="praxis">Praxis</h2>
+<div class="callout callout-style-default callout-warning no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warnung</span>Übung
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<div class="columns">
+<div class="column" style="width:25%;">
+<p><img src="../../Logo/challenge.png" class="img-fluid"></p>
+</div><div class="column" style="width:2%;">
+
+</div><div class="column" style="width:73%;">
+<p><br></p>
+<p>Die Beste Übung in Sachen Import ist, dass Sie sich selbstständig verschiedene CSV oder Excel-Dateien zur Hand nehmen und versuchen diese einzulesen. Es gibt so viele <a href="../../Source/08. Individuelle Tabellen/Individuelle Tabellen.html">individuelle</a> Möglichkeiten, wie Tabellen dargestellt werden können, das kann hier gar nicht annähernd abgebildet werden.</p>
+<p>Das Einlesen von Tabellen ist aber eine schöne Übung, um Programmierlogik zu üben. Wir stellen uns daher hier ein paar kleinen Übungen, um uns auch die konkreten Lösungsmöglichkeiten anzusehen. Im Folgenden werden Beispieltabellen erstellt, die von Ihnen wieder eingelesen und in eine ordentliche, weiterverarbeitbare Datensatzform gebracht werden sollen. Sie können sich natürlich das Leben einfach machen und die benannten Regionen zum Einlesen ausnutzen, probieren Sie aber mal die Tabellen ohne diese Hilfestellung einzulesen und Regeln zu entwickeln. Ziel ist es, die Merkmale sprechend zu benennen – die konkreten Bezeichnungen sind Ihnen überlassen – und alle überflüssigen Zeilen und Spalten zu entfernen. Folgende Tabellen sollen eingelesen werden:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Hinweis: Speichern Sie sich die Excel-Dateien, die unten erzeugt werden, an einem</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="co">#          Ort ab, an dem Sie sie finden und öffnen können. Tragen sie also anstatt</span></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a><span class="co">#          "tempdir()" einen Pfad ein (z.B. "C:/MeinOrdner") den Sie leicht erreichen</span></span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a><span class="co">#          können. Es ist wichtig erstmal eine Vorstellung von der Tabelle zu bekommen,</span></span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a><span class="co">#          bevor man versucht sie einzulesen.</span></span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>dfMeinDatensatz <span class="ot">&lt;-</span> <span class="fu">dummy_data</span>()</span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a>fmtGeschlecht. <span class="ot">&lt;-</span> <span class="fu">discrete_format</span>(</span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Männer"</span>   <span class="ot">=</span> <span class="dv">1</span>,</span>
+<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Frauen"</span>   <span class="ot">=</span> <span class="dv">2</span>,</span>
+<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a>    <span class="st">"KANN WEG"</span> <span class="ot">=</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>)</span>
+<span id="cb11-12"><a href="#cb11-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-13"><a href="#cb11-13" aria-hidden="true" tabindex="-1"></a>fmtAlter. <span class="ot">&lt;-</span> <span class="fu">discrete_format</span>(</span>
+<span id="cb11-14"><a href="#cb11-14" aria-hidden="true" tabindex="-1"></a>    <span class="st">"NICHT BENÖTIGT"</span>  <span class="ot">=</span> <span class="dv">00</span><span class="sc">:</span><span class="dv">100</span>,</span>
+<span id="cb11-15"><a href="#cb11-15" aria-hidden="true" tabindex="-1"></a>    <span class="st">"unter 18"</span>        <span class="ot">=</span> <span class="dv">00</span><span class="sc">:</span><span class="dv">17</span>,</span>
+<span id="cb11-16"><a href="#cb11-16" aria-hidden="true" tabindex="-1"></a>    <span class="st">"18 bis unter 25"</span> <span class="ot">=</span> <span class="dv">18</span><span class="sc">:</span><span class="dv">24</span>,</span>
+<span id="cb11-17"><a href="#cb11-17" aria-hidden="true" tabindex="-1"></a>    <span class="st">"25 bis unter 35"</span> <span class="ot">=</span> <span class="dv">25</span><span class="sc">:</span><span class="dv">34</span>,</span>
+<span id="cb11-18"><a href="#cb11-18" aria-hidden="true" tabindex="-1"></a>    <span class="st">"35 bis unter 55"</span> <span class="ot">=</span> <span class="dv">35</span><span class="sc">:</span><span class="dv">54</span>,</span>
+<span id="cb11-19"><a href="#cb11-19" aria-hidden="true" tabindex="-1"></a>    <span class="st">"55 bis unter 65"</span> <span class="ot">=</span> <span class="dv">55</span><span class="sc">:</span><span class="dv">64</span>,</span>
+<span id="cb11-20"><a href="#cb11-20" aria-hidden="true" tabindex="-1"></a>    <span class="st">"65 und mehr"</span>     <span class="ot">=</span> <span class="dv">65</span><span class="sc">:</span><span class="dv">100</span>)</span>
+<span id="cb11-21"><a href="#cb11-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-22"><a href="#cb11-22" aria-hidden="true" tabindex="-1"></a><span class="fu">set_labels</span>(<span class="at">sex   =</span> <span class="st">""</span>,</span>
+<span id="cb11-23"><a href="#cb11-23" aria-hidden="true" tabindex="-1"></a>           <span class="at">age   =</span> <span class="st">""</span>,</span>
+<span id="cb11-24"><a href="#cb11-24" aria-hidden="true" tabindex="-1"></a>           <span class="at">state =</span> <span class="st">""</span>)</span>
+<span id="cb11-25"><a href="#cb11-25" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-26"><a href="#cb11-26" aria-hidden="true" tabindex="-1"></a><span class="co"># Aufgabe 1</span></span>
+<span id="cb11-27"><a href="#cb11-27" aria-hidden="true" tabindex="-1"></a><span class="fu">set_titles</span>(<span class="st">"Dies ist Überschrift Nummer 1"</span>,</span>
+<span id="cb11-28"><a href="#cb11-28" aria-hidden="true" tabindex="-1"></a>           <span class="st">"Dies ist Überschrift Nummer 2"</span>,</span>
+<span id="cb11-29"><a href="#cb11-29" aria-hidden="true" tabindex="-1"></a>           <span class="st">"Dies ist Überschrift Nummer 3"</span>)</span>
+<span id="cb11-30"><a href="#cb11-30" aria-hidden="true" tabindex="-1"></a><span class="fu">set_footnotes</span>(<span class="st">"Dies ist Fußnote Nummer 1"</span>,</span>
+<span id="cb11-31"><a href="#cb11-31" aria-hidden="true" tabindex="-1"></a>              <span class="st">"Dies ist Fußnote Nummer 2"</span>,</span>
+<span id="cb11-32"><a href="#cb11-32" aria-hidden="true" tabindex="-1"></a>              <span class="st">"Dies ist Fußnote Nummer 3"</span>)</span>
+<span id="cb11-33"><a href="#cb11-33" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-34"><a href="#cb11-34" aria-hidden="true" tabindex="-1"></a>dfMeinDatensatz <span class="sc">|&gt;</span></span>
+<span id="cb11-35"><a href="#cb11-35" aria-hidden="true" tabindex="-1"></a>    <span class="fu">any_table</span>(<span class="at">rows    =</span> <span class="st">"age"</span>,</span>
+<span id="cb11-36"><a href="#cb11-36" aria-hidden="true" tabindex="-1"></a>              <span class="at">formats =</span> <span class="fu">list</span>(<span class="at">age =</span> fmtAlter.),</span>
+<span id="cb11-37"><a href="#cb11-37" aria-hidden="true" tabindex="-1"></a>              <span class="at">style   =</span> <span class="fu">excel_output_style</span>(<span class="at">save_path =</span> <span class="fu">tempdir</span>(),</span>
+<span id="cb11-38"><a href="#cb11-38" aria-hidden="true" tabindex="-1"></a>                                           <span class="at">file      =</span> <span class="st">"Aufgabe1.xlsx"</span>),</span>
+<span id="cb11-39"><a href="#cb11-39" aria-hidden="true" tabindex="-1"></a>              <span class="at">na.rm   =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb11-40"><a href="#cb11-40" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-41"><a href="#cb11-41" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-42"><a href="#cb11-42" aria-hidden="true" tabindex="-1"></a><span class="co"># Aufgabe 2</span></span>
+<span id="cb11-43"><a href="#cb11-43" aria-hidden="true" tabindex="-1"></a><span class="fu">set_titles</span>(<span class="st">"Dies ist Überschrift Nummer 1"</span>,</span>
+<span id="cb11-44"><a href="#cb11-44" aria-hidden="true" tabindex="-1"></a>           <span class="st">"Und hier noch eine"</span>)</span>
+<span id="cb11-45"><a href="#cb11-45" aria-hidden="true" tabindex="-1"></a><span class="fu">set_footnotes</span>(<span class="st">"Das ist eine Fußnote"</span>,</span>
+<span id="cb11-46"><a href="#cb11-46" aria-hidden="true" tabindex="-1"></a>              <span class="st">"Eine weitere folgt zugleich"</span>)</span>
+<span id="cb11-47"><a href="#cb11-47" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-48"><a href="#cb11-48" aria-hidden="true" tabindex="-1"></a>dfMeinDatensatz <span class="sc">|&gt;</span></span>
+<span id="cb11-49"><a href="#cb11-49" aria-hidden="true" tabindex="-1"></a>    <span class="fu">any_table</span>(<span class="at">rows       =</span> <span class="st">"sex"</span>,</span>
+<span id="cb11-50"><a href="#cb11-50" aria-hidden="true" tabindex="-1"></a>              <span class="at">weight     =</span> weight,</span>
+<span id="cb11-51"><a href="#cb11-51" aria-hidden="true" tabindex="-1"></a>              <span class="at">statistics =</span> <span class="fu">c</span>(<span class="st">"pct_group"</span>, <span class="st">"sum"</span>, <span class="st">"freq"</span>),</span>
+<span id="cb11-52"><a href="#cb11-52" aria-hidden="true" tabindex="-1"></a>              <span class="at">formats    =</span> <span class="fu">list</span>(<span class="at">sex =</span> fmtGeschlecht.),</span>
+<span id="cb11-53"><a href="#cb11-53" aria-hidden="true" tabindex="-1"></a>              <span class="at">style      =</span> <span class="fu">excel_output_style</span>(<span class="at">save_path =</span> <span class="fu">tempdir</span>(),</span>
+<span id="cb11-54"><a href="#cb11-54" aria-hidden="true" tabindex="-1"></a>                                              <span class="at">file      =</span> <span class="st">"Aufgabe2.xlsx"</span>),</span>
+<span id="cb11-55"><a href="#cb11-55" aria-hidden="true" tabindex="-1"></a>              <span class="at">na.rm      =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb11-56"><a href="#cb11-56" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-57"><a href="#cb11-57" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-58"><a href="#cb11-58" aria-hidden="true" tabindex="-1"></a><span class="co"># Aufgabe 3</span></span>
+<span id="cb11-59"><a href="#cb11-59" aria-hidden="true" tabindex="-1"></a>dfMeinDatensatz <span class="sc">|&gt;</span></span>
+<span id="cb11-60"><a href="#cb11-60" aria-hidden="true" tabindex="-1"></a>    <span class="fu">any_table</span>(<span class="at">rows    =</span> <span class="st">"age"</span>,</span>
+<span id="cb11-61"><a href="#cb11-61" aria-hidden="true" tabindex="-1"></a>              <span class="at">columns =</span> <span class="st">"sex"</span>,</span>
+<span id="cb11-62"><a href="#cb11-62" aria-hidden="true" tabindex="-1"></a>              <span class="at">formats =</span> <span class="fu">list</span>(<span class="at">age =</span> fmtAlter.,</span>
+<span id="cb11-63"><a href="#cb11-63" aria-hidden="true" tabindex="-1"></a>                             <span class="at">sex =</span> fmtGeschlecht.),</span>
+<span id="cb11-64"><a href="#cb11-64" aria-hidden="true" tabindex="-1"></a>              <span class="at">style   =</span> <span class="fu">excel_output_style</span>(<span class="at">save_path =</span> <span class="fu">tempdir</span>(),</span>
+<span id="cb11-65"><a href="#cb11-65" aria-hidden="true" tabindex="-1"></a>                                           <span class="at">file      =</span> <span class="st">"Aufgabe3.xlsx"</span>),</span>
+<span id="cb11-66"><a href="#cb11-66" aria-hidden="true" tabindex="-1"></a>              <span class="at">na.rm   =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb11-67"><a href="#cb11-67" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-68"><a href="#cb11-68" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-69"><a href="#cb11-69" aria-hidden="true" tabindex="-1"></a><span class="co"># Aufgabe 4</span></span>
+<span id="cb11-70"><a href="#cb11-70" aria-hidden="true" tabindex="-1"></a><span class="fu">set_titles</span>(<span class="cn">NULL</span>)</span>
+<span id="cb11-71"><a href="#cb11-71" aria-hidden="true" tabindex="-1"></a><span class="fu">set_footnotes</span>(<span class="cn">NULL</span>)</span>
+<span id="cb11-72"><a href="#cb11-72" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-73"><a href="#cb11-73" aria-hidden="true" tabindex="-1"></a>dfMeinDatensatz <span class="sc">|&gt;</span></span>
+<span id="cb11-74"><a href="#cb11-74" aria-hidden="true" tabindex="-1"></a>    <span class="fu">any_table</span>(<span class="at">rows    =</span> <span class="st">"state"</span>,</span>
+<span id="cb11-75"><a href="#cb11-75" aria-hidden="true" tabindex="-1"></a>              <span class="at">columns =</span> <span class="st">"sex"</span>,</span>
+<span id="cb11-76"><a href="#cb11-76" aria-hidden="true" tabindex="-1"></a>              <span class="at">by      =</span> <span class="st">"age"</span>,</span>
+<span id="cb11-77"><a href="#cb11-77" aria-hidden="true" tabindex="-1"></a>              <span class="at">formats =</span> <span class="fu">list</span>(<span class="at">age =</span> fmtAlter.),</span>
+<span id="cb11-78"><a href="#cb11-78" aria-hidden="true" tabindex="-1"></a>              <span class="at">style   =</span> <span class="fu">excel_output_style</span>(<span class="at">save_path =</span> <span class="fu">tempdir</span>(),</span>
+<span id="cb11-79"><a href="#cb11-79" aria-hidden="true" tabindex="-1"></a>                                           <span class="at">file      =</span> <span class="st">"Aufgabe4.xlsx"</span>,</span>
+<span id="cb11-80"><a href="#cb11-80" aria-hidden="true" tabindex="-1"></a>                                           <span class="at">by_as_subheaders =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb11-81"><a href="#cb11-81" aria-hidden="true" tabindex="-1"></a>              <span class="at">na.rm   =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb11-82"><a href="#cb11-82" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-83"><a href="#cb11-83" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-84"><a href="#cb11-84" aria-hidden="true" tabindex="-1"></a><span class="co"># Aufgabe 5</span></span>
+<span id="cb11-85"><a href="#cb11-85" aria-hidden="true" tabindex="-1"></a><span class="fu">set_titles</span>(<span class="st">"Dies ist Überschrift Nummer 1"</span>,</span>
+<span id="cb11-86"><a href="#cb11-86" aria-hidden="true" tabindex="-1"></a>           <span class="st">"Und hier noch eine"</span>)</span>
+<span id="cb11-87"><a href="#cb11-87" aria-hidden="true" tabindex="-1"></a><span class="fu">set_footnotes</span>(<span class="st">"Das ist eine Fußnote"</span>,</span>
+<span id="cb11-88"><a href="#cb11-88" aria-hidden="true" tabindex="-1"></a>              <span class="st">"Eine weitere folgt zugleich"</span>)</span>
+<span id="cb11-89"><a href="#cb11-89" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-90"><a href="#cb11-90" aria-hidden="true" tabindex="-1"></a>dfMeinDatensatz <span class="sc">|&gt;</span></span>
+<span id="cb11-91"><a href="#cb11-91" aria-hidden="true" tabindex="-1"></a>    <span class="fu">any_table</span>(<span class="at">rows       =</span> <span class="st">"state"</span>,</span>
+<span id="cb11-92"><a href="#cb11-92" aria-hidden="true" tabindex="-1"></a>              <span class="at">columns    =</span> <span class="st">"sex"</span>,</span>
+<span id="cb11-93"><a href="#cb11-93" aria-hidden="true" tabindex="-1"></a>              <span class="at">by         =</span> <span class="st">"age"</span>,</span>
+<span id="cb11-94"><a href="#cb11-94" aria-hidden="true" tabindex="-1"></a>              <span class="at">formats    =</span> <span class="fu">list</span>(<span class="at">age =</span> fmtAlter.),</span>
+<span id="cb11-95"><a href="#cb11-95" aria-hidden="true" tabindex="-1"></a>              <span class="at">style      =</span> <span class="fu">excel_output_style</span>(<span class="at">save_path =</span> <span class="fu">tempdir</span>(),</span>
+<span id="cb11-96"><a href="#cb11-96" aria-hidden="true" tabindex="-1"></a>                                              <span class="at">file      =</span> <span class="st">"Aufgabe5.xlsx"</span>),</span>
+<span id="cb11-97"><a href="#cb11-97" aria-hidden="true" tabindex="-1"></a>              <span class="at">print_miss =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb11-98"><a href="#cb11-98" aria-hidden="true" tabindex="-1"></a>              <span class="at">na.rm      =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb11-99"><a href="#cb11-99" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-100"><a href="#cb11-100" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-101"><a href="#cb11-101" aria-hidden="true" tabindex="-1"></a><span class="fu">set_titles</span>(<span class="cn">NULL</span>)</span>
+<span id="cb11-102"><a href="#cb11-102" aria-hidden="true" tabindex="-1"></a><span class="fu">set_footnotes</span>(<span class="cn">NULL</span>)</span>
+<span id="cb11-103"><a href="#cb11-103" aria-hidden="true" tabindex="-1"></a><span class="fu">reset_style_options</span>()</span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-warning no-icon callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-12-contents" aria-controls="callout-12" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warnung</span>Lösung
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-12" class="callout-12-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<div class="columns">
+<div class="column" style="width:25%;">
+<p><br></p>
+<p><img src="../../Logo/open arms.png" class="img-fluid"></p>
+</div><div class="column" style="width:2%;">
+
+</div><div class="column" style="width:73%;">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="do">################################################################################</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="co"># Aufgabe 1</span></span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a><span class="do">################################################################################</span></span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a><span class="co"># Wir stellen schon direkt bei dieser Aufgabe fest, dass selbst bei einer einfachen</span></span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a><span class="co"># Häufigkeit einige Dinge, wie z.B. die Überschriften und Fußnoten im Weg sein können.</span></span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a><span class="co"># Diese könnten wir einfach entfernen, indem wir alle Zeilen entfernen, die in Spalte</span></span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a><span class="co"># C einen fehlenden Wert aufweisen. Anschließend bliebe noch eine nicht benötigte</span></span>
+<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a><span class="co"># Zeile, die wir anhand des Textes ebenfalls leicht entfernen könnten. Es gibt aber</span></span>
+<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a><span class="co"># noch ein weiteres Muster, dass wir uns zunutze machen können. Und zwar die</span></span>
+<span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a><span class="co"># Merkmalsausprägungen selber. Das Wort "unter" kommt in fast allen Ausprägungen vor,</span></span>
+<span id="cb12-12"><a href="#cb12-12" aria-hidden="true" tabindex="-1"></a><span class="co"># wir müssen nur die letzte Ausprägung mit "und mehr" noch dazu nehmen. Anschließend</span></span>
+<span id="cb12-13"><a href="#cb12-13" aria-hidden="true" tabindex="-1"></a><span class="co"># vergeben wir noch sprechende Merkmalsnamen und konvertieren Zahlen in ein numerisches</span></span>
+<span id="cb12-14"><a href="#cb12-14" aria-hidden="true" tabindex="-1"></a><span class="co"># Format.</span></span>
+<span id="cb12-15"><a href="#cb12-15" aria-hidden="true" tabindex="-1"></a>dfAufgabe1 <span class="ot">&lt;-</span> <span class="fu">import_data</span>(<span class="fu">file.path</span>(<span class="fu">tempdir</span>(), <span class="st">"Aufgabe1.xlsx"</span>), <span class="at">var_names =</span> <span class="cn">FALSE</span>) <span class="sc">|&gt;</span> </span>
+<span id="cb12-16"><a href="#cb12-16" aria-hidden="true" tabindex="-1"></a>    <span class="fu">if.</span>(<span class="st">' B == ":unter:" or B == ":und mehr" '</span>) <span class="sc">|&gt;</span> </span>
+<span id="cb12-17"><a href="#cb12-17" aria-hidden="true" tabindex="-1"></a>    <span class="fu">rename_multi</span>(<span class="st">"B"</span> <span class="ot">=</span> <span class="st">"Alter"</span>, <span class="st">"C"</span> <span class="ot">=</span> <span class="st">"Anzahl"</span>) <span class="sc">|&gt;</span> </span>
+<span id="cb12-18"><a href="#cb12-18" aria-hidden="true" tabindex="-1"></a>    <span class="fu">compute.</span>(<span class="at">Anzahl =</span> <span class="fu">as.integer</span>(Anzahl))</span>
+<span id="cb12-19"><a href="#cb12-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-20"><a href="#cb12-20" aria-hidden="true" tabindex="-1"></a><span class="do">################################################################################</span></span>
+<span id="cb12-21"><a href="#cb12-21" aria-hidden="true" tabindex="-1"></a><span class="co"># Aufgabe 2</span></span>
+<span id="cb12-22"><a href="#cb12-22" aria-hidden="true" tabindex="-1"></a><span class="do">################################################################################</span></span>
+<span id="cb12-23"><a href="#cb12-23" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-24"><a href="#cb12-24" aria-hidden="true" tabindex="-1"></a><span class="co"># Diesmal nutzen wir den Weg, den wir oben vernachlässigt haben, denn wir können</span></span>
+<span id="cb12-25"><a href="#cb12-25" aria-hidden="true" tabindex="-1"></a><span class="co"># so im Anschluss die übrige erste Zeile direkt als Variablennamen einsetzen.</span></span>
+<span id="cb12-26"><a href="#cb12-26" aria-hidden="true" tabindex="-1"></a>dfAufgabe2 <span class="ot">&lt;-</span> <span class="fu">import_data</span>(<span class="fu">file.path</span>(<span class="fu">tempdir</span>(), <span class="st">"Aufgabe2.xlsx"</span>), <span class="at">var_names =</span> <span class="cn">FALSE</span>) <span class="sc">|&gt;</span> </span>
+<span id="cb12-27"><a href="#cb12-27" aria-hidden="true" tabindex="-1"></a>    <span class="fu">if.</span>(<span class="st">' C != . and B != "KANN WEG" '</span>) <span class="sc">|&gt;</span> </span>
+<span id="cb12-28"><a href="#cb12-28" aria-hidden="true" tabindex="-1"></a>    <span class="fu">first_row_as_names</span>() <span class="sc">|&gt;</span> </span>
+<span id="cb12-29"><a href="#cb12-29" aria-hidden="true" tabindex="-1"></a>    <span class="fu">compute.</span>(<span class="at">pct  =</span> <span class="fu">as.numeric</span>(pct),</span>
+<span id="cb12-30"><a href="#cb12-30" aria-hidden="true" tabindex="-1"></a>             <span class="at">sum  =</span> <span class="fu">as.numeric</span>(sum),</span>
+<span id="cb12-31"><a href="#cb12-31" aria-hidden="true" tabindex="-1"></a>             <span class="at">freq =</span> <span class="fu">as.integer</span>(freq))</span>
+<span id="cb12-32"><a href="#cb12-32" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-33"><a href="#cb12-33" aria-hidden="true" tabindex="-1"></a><span class="do">################################################################################</span></span>
+<span id="cb12-34"><a href="#cb12-34" aria-hidden="true" tabindex="-1"></a><span class="co"># Aufgabe 3</span></span>
+<span id="cb12-35"><a href="#cb12-35" aria-hidden="true" tabindex="-1"></a><span class="do">################################################################################</span></span>
+<span id="cb12-36"><a href="#cb12-36" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-37"><a href="#cb12-37" aria-hidden="true" tabindex="-1"></a><span class="co"># Hier können wir direkt wieder dieselbe Technik, wie aus Aufgabe 1 anwenden, um</span></span>
+<span id="cb12-38"><a href="#cb12-38" aria-hidden="true" tabindex="-1"></a><span class="co"># die gewünschten Zeilen zu selektieren. Wir behalten aber zusätzlich die Zeile</span></span>
+<span id="cb12-39"><a href="#cb12-39" aria-hidden="true" tabindex="-1"></a><span class="co"># in der "age" steht, da wir diese wieder als neue Variablennamen einsetzen können.</span></span>
+<span id="cb12-40"><a href="#cb12-40" aria-hidden="true" tabindex="-1"></a><span class="co"># Anschließend müssen wir nur noch die überflüssige Spalte entfernen.</span></span>
+<span id="cb12-41"><a href="#cb12-41" aria-hidden="true" tabindex="-1"></a>dfAufgabe3 <span class="ot">&lt;-</span> <span class="fu">import_data</span>(<span class="fu">file.path</span>(<span class="fu">tempdir</span>(), <span class="st">"Aufgabe3.xlsx"</span>), <span class="at">var_names =</span> <span class="cn">FALSE</span>) <span class="sc">|&gt;</span> </span>
+<span id="cb12-42"><a href="#cb12-42" aria-hidden="true" tabindex="-1"></a>    <span class="fu">if.</span>(<span class="st">' B == ":unter:" or B == ":und mehr" or B == "age" '</span>) <span class="sc">|&gt;</span> </span>
+<span id="cb12-43"><a href="#cb12-43" aria-hidden="true" tabindex="-1"></a>    <span class="fu">first_row_as_names</span>() <span class="sc">|&gt;</span> </span>
+<span id="cb12-44"><a href="#cb12-44" aria-hidden="true" tabindex="-1"></a>    <span class="fu">dropp</span>(<span class="st">"KANN WEG"</span>) <span class="sc">|&gt;</span> </span>
+<span id="cb12-45"><a href="#cb12-45" aria-hidden="true" tabindex="-1"></a>    <span class="fu">compute.</span>(Männer <span class="ot">=</span> <span class="fu">as.integer</span>(Männer),</span>
+<span id="cb12-46"><a href="#cb12-46" aria-hidden="true" tabindex="-1"></a>             <span class="at">Frauen =</span> <span class="fu">as.integer</span>(Frauen))</span>
+<span id="cb12-47"><a href="#cb12-47" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-48"><a href="#cb12-48" aria-hidden="true" tabindex="-1"></a><span class="do">################################################################################</span></span>
+<span id="cb12-49"><a href="#cb12-49" aria-hidden="true" tabindex="-1"></a><span class="co"># Aufgabe 4</span></span>
+<span id="cb12-50"><a href="#cb12-50" aria-hidden="true" tabindex="-1"></a><span class="do">################################################################################</span></span>
+<span id="cb12-51"><a href="#cb12-51" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-52"><a href="#cb12-52" aria-hidden="true" tabindex="-1"></a><span class="co"># Diese Aufgabe ist schon deutlich komplexer, da wir uns hier erstmal überlegen</span></span>
+<span id="cb12-53"><a href="#cb12-53" aria-hidden="true" tabindex="-1"></a><span class="co"># müssen, wie wir die Altersangaben auf die ganzen restlichen Zeilen übertragen</span></span>
+<span id="cb12-54"><a href="#cb12-54" aria-hidden="true" tabindex="-1"></a><span class="co"># können, damit unser Datensatz in jeder Zeile eine eindeutige Merkmalskombination</span></span>
+<span id="cb12-55"><a href="#cb12-55" aria-hidden="true" tabindex="-1"></a><span class="co"># aufweist. Um dies zu erreichen, können wir die sprechenden Texte zunächst in einer</span></span>
+<span id="cb12-56"><a href="#cb12-56" aria-hidden="true" tabindex="-1"></a><span class="co"># separaten Variable isolieren und anschließend über unsere "retain" Funktion die</span></span>
+<span id="cb12-57"><a href="#cb12-57" aria-hidden="true" tabindex="-1"></a><span class="co"># Angaben auf weitere Zellen übertragen.</span></span>
+<span id="cb12-58"><a href="#cb12-58" aria-hidden="true" tabindex="-1"></a><span class="co"># Um die Länderschlüssel zu selektieren bedienen wir uns eines kleinen Hacks: Wir</span></span>
+<span id="cb12-59"><a href="#cb12-59" aria-hidden="true" tabindex="-1"></a><span class="co"># wandeln die Variable in eine numerische um, wodurch alle Texte zu fehlenden Werten</span></span>
+<span id="cb12-60"><a href="#cb12-60" aria-hidden="true" tabindex="-1"></a><span class="co"># werden, was die Selektion deutlich vereinfacht. Manchmal muss man auch einfach</span></span>
+<span id="cb12-61"><a href="#cb12-61" aria-hidden="true" tabindex="-1"></a><span class="co"># pragmatisch denken. Anschließend können wir dann wieder nur die benötigten</span></span>
+<span id="cb12-62"><a href="#cb12-62" aria-hidden="true" tabindex="-1"></a><span class="co"># Ausprägungen und Spalten selektieren.</span></span>
+<span id="cb12-63"><a href="#cb12-63" aria-hidden="true" tabindex="-1"></a>dfAufgabe4 <span class="ot">&lt;-</span> <span class="fu">import_data</span>(<span class="fu">file.path</span>(<span class="fu">tempdir</span>(), <span class="st">"Aufgabe4.xlsx"</span>), <span class="at">var_names =</span> <span class="cn">FALSE</span>) <span class="sc">|&gt;</span> </span>
+<span id="cb12-64"><a href="#cb12-64" aria-hidden="true" tabindex="-1"></a>    <span class="fu">if.</span>(B <span class="sc">==</span> <span class="st">" "</span>, <span class="at">Alter =</span> C) <span class="sc">|&gt;</span> </span>
+<span id="cb12-65"><a href="#cb12-65" aria-hidden="true" tabindex="-1"></a>    <span class="fu">compute.</span>(<span class="at">Alter  =</span> <span class="fu">retain_value</span>(Alter),</span>
+<span id="cb12-66"><a href="#cb12-66" aria-hidden="true" tabindex="-1"></a>             <span class="at">Land   =</span> <span class="fu">as.integer</span>(B),</span>
+<span id="cb12-67"><a href="#cb12-67" aria-hidden="true" tabindex="-1"></a>             Männer <span class="ot">=</span> <span class="fu">as.integer</span>(C),</span>
+<span id="cb12-68"><a href="#cb12-68" aria-hidden="true" tabindex="-1"></a>             <span class="at">Frauen =</span> <span class="fu">as.integer</span>(D)) <span class="sc">|&gt;</span> </span>
+<span id="cb12-69"><a href="#cb12-69" aria-hidden="true" tabindex="-1"></a>    <span class="fu">if.</span>(<span class="st">' Land != . and Alter != "NICHT BENÖTIGT" '</span>) <span class="sc">|&gt;</span> </span>
+<span id="cb12-70"><a href="#cb12-70" aria-hidden="true" tabindex="-1"></a>    <span class="fu">dropp</span>(B<span class="sc">:</span>D)</span>
+<span id="cb12-71"><a href="#cb12-71" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-72"><a href="#cb12-72" aria-hidden="true" tabindex="-1"></a><span class="do">################################################################################</span></span>
+<span id="cb12-73"><a href="#cb12-73" aria-hidden="true" tabindex="-1"></a><span class="co"># Aufgabe 5</span></span>
+<span id="cb12-74"><a href="#cb12-74" aria-hidden="true" tabindex="-1"></a><span class="do">################################################################################</span></span>
+<span id="cb12-75"><a href="#cb12-75" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-76"><a href="#cb12-76" aria-hidden="true" tabindex="-1"></a><span class="co"># Hier finden wir zunächst eine Excel-Datei mit mehreren Tabellenblättern vor. Wir</span></span>
+<span id="cb12-77"><a href="#cb12-77" aria-hidden="true" tabindex="-1"></a><span class="co"># müssen also den Multi-Import nutzen. Anschließend ist die Situation aber recht</span></span>
+<span id="cb12-78"><a href="#cb12-78" aria-hidden="true" tabindex="-1"></a><span class="co"># ähnlich zur vorherigen Aufgabe. Wir müssen die Altersangaben nur ein wenig anders</span></span>
+<span id="cb12-79"><a href="#cb12-79" aria-hidden="true" tabindex="-1"></a><span class="co"># selektieren und die Texte kürzen. Hierzu können wir einen Substring benutzen.</span></span>
+<span id="cb12-80"><a href="#cb12-80" aria-hidden="true" tabindex="-1"></a><span class="co"># Der Text "age = " steht stets voran und ist immer gleich lang. Wir brauchen also</span></span>
+<span id="cb12-81"><a href="#cb12-81" aria-hidden="true" tabindex="-1"></a><span class="co"># einfach nur die Zeichen zählen und den richtigen Startpunkt setzen, um die Texte</span></span>
+<span id="cb12-82"><a href="#cb12-82" aria-hidden="true" tabindex="-1"></a><span class="co"># danach zu erfassen.</span></span>
+<span id="cb12-83"><a href="#cb12-83" aria-hidden="true" tabindex="-1"></a>dfAufgabe5 <span class="ot">&lt;-</span> <span class="fu">import_multi</span>(<span class="fu">file.path</span>(<span class="fu">tempdir</span>(), <span class="st">"Aufgabe5.xlsx"</span>),</span>
+<span id="cb12-84"><a href="#cb12-84" aria-hidden="true" tabindex="-1"></a>                           <span class="at">var_names   =</span> <span class="cn">FALSE</span>,</span>
+<span id="cb12-85"><a href="#cb12-85" aria-hidden="true" tabindex="-1"></a>                           <span class="at">stack_files =</span> <span class="cn">TRUE</span>) <span class="sc">|&gt;</span> </span>
+<span id="cb12-86"><a href="#cb12-86" aria-hidden="true" tabindex="-1"></a>    <span class="fu">if.</span>(B <span class="sc">==</span> <span class="st">"age:"</span>, <span class="at">Alter =</span> <span class="fu">sub_string</span>(B, <span class="at">from =</span> <span class="dv">7</span>)) <span class="sc">|&gt;</span> </span>
+<span id="cb12-87"><a href="#cb12-87" aria-hidden="true" tabindex="-1"></a>    <span class="fu">compute.</span>(<span class="at">Alter  =</span> <span class="fu">retain_value</span>(Alter),</span>
+<span id="cb12-88"><a href="#cb12-88" aria-hidden="true" tabindex="-1"></a>             <span class="at">Land   =</span> <span class="fu">as.integer</span>(B),</span>
+<span id="cb12-89"><a href="#cb12-89" aria-hidden="true" tabindex="-1"></a>             Männer <span class="ot">=</span> <span class="fu">as.integer</span>(C),</span>
+<span id="cb12-90"><a href="#cb12-90" aria-hidden="true" tabindex="-1"></a>             <span class="at">Frauen =</span> <span class="fu">as.integer</span>(D)) <span class="sc">|&gt;</span> </span>
+<span id="cb12-91"><a href="#cb12-91" aria-hidden="true" tabindex="-1"></a>    <span class="fu">if.</span>(<span class="st">' Land != . and Alter != "NICHT BENÖTIGT" '</span>) <span class="sc">|&gt;</span> </span>
+<span id="cb12-92"><a href="#cb12-92" aria-hidden="true" tabindex="-1"></a>    <span class="fu">dropp</span>(B<span class="sc">:</span>D)</span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- ####################################################################### -->
+<!-- # Zusätzlich                                                            -->
+<!-- ####################################################################### -->
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Hinweis</span>Schnell und einfach viele Dateien importieren
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<div class="columns">
+<div class="column" style="width:73%;">
+<p><br></p>
+<p>Stellen Sie sich vor, Sie haben ganz viele Dateien zum Einlesen in einem Ordner liegen. Nun wollen Sie aber nicht mehrfach den Dateipfad und die individuellen Dateinamen aufschreiben. Hier kommt uns die Funktion <a href="https://s3rdia.github.io/qol/reference/libname.html">libname</a> zu Hilfe, mit der wir alle Dateien in einem Ordner abgreifen können.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Wir exportieren erst wieder eine paar Daten zum Testen</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>lstMeineCSVDaten <span class="ot">&lt;-</span> <span class="fu">list</span>(<span class="at">MeineDaten1 =</span> <span class="fu">dummy_data</span>(<span class="dv">10</span>),</span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>                         <span class="at">MeineDaten2 =</span> <span class="fu">dummy_data</span>(<span class="dv">50</span>),</span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>                         <span class="at">MeineDaten3 =</span> <span class="fu">dummy_data</span>(<span class="dv">100</span>))</span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a><span class="fu">export_multi</span>(lstMeineCSVDaten, <span class="fu">tempdir</span>(),</span>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a>             <span class="at">separator =</span> <span class="st">";"</span>)</span>
+<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a><span class="co"># Nun holen wir uns die Dateinamen und Pfade zurück</span></span>
+<span id="cb13-10"><a href="#cb13-10" aria-hidden="true" tabindex="-1"></a>vekDateien <span class="ot">&lt;-</span> <span class="fu">libname</span>(<span class="fu">tempdir</span>(), <span class="at">get_files =</span> <span class="cn">TRUE</span>, <span class="at">extensions =</span> <span class="st">"csv"</span>)</span>
+<span id="cb13-11"><a href="#cb13-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-12"><a href="#cb13-12" aria-hidden="true" tabindex="-1"></a><span class="co"># Und dann importieren wir die Daten</span></span>
+<span id="cb13-13"><a href="#cb13-13" aria-hidden="true" tabindex="-1"></a>dfLibnameImport <span class="ot">&lt;-</span> <span class="fu">import_multi</span>(vekDateien, <span class="at">stack_files =</span> <span class="cn">TRUE</span>)</span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Sie sehen: Alle Dateien aus einem Ordner einlesen ist nur zwei Zeilen entfernt. Egal, ob es drei, hundert oder unendlich viele sind.</p>
+</div><div class="column" style="width:2%;">
+
+</div><div class="column" style="width:25%;">
+<p><img src="../../Logo/coffee.png" class="img-fluid"></p>
+</div>
+</div>
+</div>
+</div>
+<!-- ####################################################################### -->
+<!-- # Abschluss                                                             -->
+<!-- ####################################################################### -->
+</section>
+<section id="abschließen" class="level2">
+<h2 class="anchored" data-anchor-id="abschließen">Abschließen</h2>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 27%">
+<col style="width: 15%">
+</colgroup>
+<tbody>
+<tr class="odd">
+<td>Lektion</td>
+<td>8iKChEkO</td>
+</tr>
+<tr class="even">
+<td>Übung</td>
+<td>zR4pL9jD</td>
+</tr>
+</tbody>
+</table>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const a = window.document.createElement('a');
+      a.classList.add('top-right');
+      a.classList.add('quarto-color-scheme-toggle');
+      a.href = "";
+      a.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      a.appendChild(i);
+      window.document.body.appendChild(a);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Kopiert");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Kopiert");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+      <a href="../../Source/09. Daten einlesen und exportieren/Pfade und Dateien erfassen.html" class="pagination-link" aria-label="Pfade und Dateien erfassen">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text">Pfade und Dateien erfassen</span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="../../Source/04. Formate/Formate.html" class="pagination-link" aria-label="FORMATE">
+        <span class="nav-page-text">FORMATE</span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

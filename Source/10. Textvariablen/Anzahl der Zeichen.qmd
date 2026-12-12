@@ -1,0 +1,85 @@
+# Anzahl der Zeichen {.unnumbered}
+
+Um die Anzahl der Zeichen einer Textvariable oder auch die Anzahl der Stellen einer numerischen Variable zu ermitteln, können wir uns einer der Basisfunktionen bedienen, die direkt beides auf einmal abdeckt.
+
+Die Länge eines Textes zu kennen kann dann nützlich werden, wenn man z.B. einen bestimmten Textteil vom Ende des Textes abschneiden will. Hat man unterschiedlich lange Texte in seiner Variable, so kann man nicht mit einem festen Wert für die Länge operieren, sondern muss individuell die Anzahl der Zeichen ermitteln, was einem die Funktion `nchar` abnimmt.
+
+Dies tut sie genauso bei numerischen Werten. Finden wir z.B. numerische Werte, die stellvertretend für eine regionale Ebene stehen, von unterschiedlicher Länge in einem Merkmal vor, so könnten diese für unterschiedliche regionale Ebenen stehen. Je nach Länge der Nummer befindet man sich dann auf einer höheren oder niedrigeren Ebene. Was ist, wenn man nun aber nur eine bestimmte Ebene betrachten will und die anderen nicht benötigt? Anhand der Länge der Zahl könnte man dies herausbekommen. Schauen wir uns an, wie es funktioniert.
+
+<!-- ####################################################################### -->
+<!-- # Theorie                                                               -->
+<!-- ####################################################################### -->
+
+## Theorie
+
+::: {.callout-note}
+# Codeaufbau
+
+```{r, eval = FALSE}
+<Data Frame>[["<Variable>"]] <- nchar(<Data Frame>[["<Variable>"]])
+
+# Oder innerhalb von "compute."
+<Data Frame> <- <Data Frame> |> compute.(<Variable> = nchar(<Variable>))
+```
+:::
+
+::: {.callout-tip}
+# Beispiel
+
+```{r, eval = FALSE}
+dfMeinDatensatz <- dummy_data()
+
+# Wir zählen zunächst die Anzahl der Zeichen in einer Textvariable. Hierzu übergeben
+# wir einfach den Variablennamen mit dem zugehörigen Datensatz an die Funktion
+# "nchar" und speichern das Ergebnis in eine neue Variable. Wenn Sie sich nun den
+# Datensatz angucken stellen Sie fest, dass je nach Länge des Wortes in "education"
+# ein unterschiedlicher Wert in unserer Variable zur Längenabmessung steht.
+dfMeinDatensatz[["LängeQuali"]] <- nchar(dfMeinDatensatz[["education"]])
+
+# Wenn wir dies schnell überprüfen wollen, können wir uns auch einer Kreuztabelle
+# zunutze machen.
+dfMeinDatensatz |> crosstabs(education, LängeQuali)
+
+# Bezüglich der numerischen Werte testen wir den Befehl einmal anhand der
+# Haushaltsnummer. Diese kann in unserem Datensatz (je nach Anzahl der Fälle) ein
+# bis mehrere Stellen aufweisen.
+dfMeinDatensatz[["LängeHHNr"]] <- nchar(dfMeinDatensatz[["household_id"]])
+
+# Schauen wir uns auch hier einmal das Ergebnis an
+dfMeinDatensatz |> crosstabs(household_id, LängeHHNr)
+```
+:::
+
+<!-- ####################################################################### -->
+<!-- # Praxis                                                                -->
+<!-- ####################################################################### -->
+
+## Praxis
+
+::: {.callout-warning}
+# Übung
+
+:::: {.columns}
+::: {.column width="25%"}
+![](../../Logo/counting.png)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+<br>
+
+Nun denn, nehmen Sie eigene Datensätze zur Hand und zählen fleißig die Anzahl der Stellen von verschiedenen Merkmalen.
+:::
+::::
+:::
+
+<!-- ####################################################################### -->
+<!-- # Abschluss                                                             -->
+<!-- ####################################################################### -->
+
+## Abschließen
++-------------------+----------+
+| Lektion           | ib8aQbkC |
++-------------------+----------+
+| Übung             | d0REP8ia |
++-------------------+----------+

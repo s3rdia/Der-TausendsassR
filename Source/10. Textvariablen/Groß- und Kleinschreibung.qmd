@@ -1,0 +1,115 @@
+# Groß- und Kleinschreibung {.unnumbered}
+
+Wenn es darum geht Texte zu überprüfen, z.B. im Hinblick darauf, ob ein bestimmter Wert existiert, dann ist eine Abfrage nach dem Schema `wenn Variable == "Text"` in der Regel alles andere als erschöpfend. Warum? Weil `"Text" != "text" != "TEXT" != "TeXt"`. Auch wenn das Wort an sich gleich ist, reicht ein abweichendes Zeichen in der Groß- und Kleinschreibung aus, damit die Abfrage ungültig wird. Was also tun? Ganz einfach: Wir fragen die Texte ausschließlich in Groß- oder Kleinbuchstaben ab.
+
+<!-- ####################################################################### -->
+<!-- # Theorie                                                               -->
+<!-- ####################################################################### -->
+
+## Theorie
+
+::: {.callout-note}
+# Codeaufbau
+
+```{r, eval = FALSE}
+<Data Frame>[["<Variable>"]] <- tolower(<Data Frame>[["<Variable>"]])
+<Data Frame>[["<Variable>"]] <- toupper(<Data Frame>[["<Variable>"]])
+
+# Oder innerhalb von "compute."
+<Data Frame> <- <Data Frame> |> compute.(<Variable> = tolower(<Variable>),
+                                         <Variable> = toupper(<Variable>))
+```
+:::
+
+::: {.callout-tip}
+# Beispiel
+
+```{r, eval = FALSE}
+dfMeinDatensatz <- data.frame(Text      =         c("Text", "text", "TEXT", "TeXt"),
+                              TextKlein = tolower(c("Text", "text", "TEXT", "TeXt")),
+                              TextGroß  = toupper(c("Text", "text", "TEXT", "TeXt")))
+
+# Probieren wir zunächst die Abfragen ohne Hilfsfunktion aus
+dfMeinDatensatz[["Abfrage1"]] <- dfMeinDatensatz |> ifelse_multi(" Text == 'Text' " = 1, else. = 0)
+dfMeinDatensatz[["Abfrage2"]] <- dfMeinDatensatz |> ifelse_multi(" Text == 'text' " = 1, else. = 0)
+dfMeinDatensatz[["Abfrage3"]] <- dfMeinDatensatz |> ifelse_multi(" Text == 'TEXT' " = 1, else. = 0)
+
+# Sie werden sehen, dass pro Abfrage jeweils nur einmal der Wert 1 vergeben wird.
+# Wenn wir nun aber unsere Abfragen mit den beiden oben stehenden Funktionen
+# bestücken, können wir alle Texte, unabhängig von ihrer Schreibweise, erfassen.
+dfMeinDatensatz[["Abfrage4"]] <- dfMeinDatensatz |> ifelse_multi(" tolower(Text) == 'text' " = 1, else. = 0)
+dfMeinDatensatz[["Abfrage5"]] <- dfMeinDatensatz |> ifelse_multi(" toupper(Text) == 'TEXT' " = 1, else. = 0)
+
+# Übersetzt also: Wenn, was auch immer in der Variable steht, temporär klein bzw.
+# GROß geschrieben wäre, folgendem entsprechend geschriebenem Text entspricht,
+# dann weise einen Wert zu. Das Originalmerkmal bleibt dabei unberührt.
+```
+:::
+
+<!-- ####################################################################### -->
+<!-- # Praxis                                                                -->
+<!-- ####################################################################### -->
+
+## Praxis
+
+::: {.callout-warning}
+# Übung
+
+:::: {.columns}
+::: {.column width="25%"}
+![](../../Logo/challenge.png)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+<br>
+
+Suchen Sie sich verschiedene Textvariablen heraus und testen die Funktionen aus. Vielleicht haben Sie in Ihren Daten Glück und die Texte sind generell in ihrer Schreibweise vereinheitlicht. Auf der sicheren Seite sind Sie in jedem Fall, wenn Sie die Texte in komplett kleiner oder großer Schreibweise abprüfen.
+:::
+::::
+:::
+
+<!-- ####################################################################### -->
+<!-- # Zusätzlich                                                            -->
+<!-- ####################################################################### -->
+
+::: {.callout-note}
+# Der unsichtbare Feind
+
+:::: {.columns}
+::: {.column width="73%"}
+<br>
+
+Es gibt ein Zeichen, egal, ob groß oder klein, welches sich komplett unbeeindruckt von unseren Tricks zeigt. Es hat das Potenzial dafür zu sorgen, dass wir an unserem eigenen Verstand zweifeln, weil auf einmal gilt:
+
+```{r, eval = FALSE}
+tolower("Text") != text 
+toupper("Text") !=  TEXT
+
+# Mit Anführungszeichen wir es deutlicher, was abgefragt wird
+tolower("Text") != "text "
+toupper("Text") != " TEXT"
+```
+
+Das Problem an der Sache: In der Datenansicht sieht man das zusätzliche Leerzeichen nicht, es wird aber als vollwertiges Zeichen gezählt. "Text" hat eine Länge von 4, mit Leerzeichen aber eine Länge von 5 und somit sind beide Werte ungleich, obwohl sie im ersten Moment optisch gleich aussehen.
+
+Zweifeln Sie in solchen Momenten nicht zu stark an sich selbst oder Ihrem verstand, sondern nutzen zusätzlich die Funktion, die wir uns in der nächsten Lektion ansehen und [gehen den lästigen Leerzeichen an den Kragen](Leerzeichen entfernen.qmd).
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="25%"}
+![](../../Logo/angry2.png)
+:::
+::::
+:::
+
+<!-- ####################################################################### -->
+<!-- # Abschluss                                                             -->
+<!-- ####################################################################### -->
+
+## Abschließen
++-------------------+----------+
+| Lektion           | FRFd5x64 |
++-------------------+----------+
+| Übung             | y6S1WkFz |
++-------------------+----------+

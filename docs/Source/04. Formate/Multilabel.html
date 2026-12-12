@@ -1,0 +1,2209 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="de" xml:lang="de"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.9.38">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>Multilabel – Der TausendsassR</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../">
+<link href="../../Source/04. Formate/Schlüsselbegriffe.html" rel="next">
+<link href="../../Source/04. Formate/Formate anlegen.html" rel="prev">
+<script src="../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-33269adcf1721b81efc5ea7fcfe7f0ee.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-dark-5a2acb6f4ed5aeb23a104ba421924b87.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-33269adcf1721b81efc5ea7fcfe7f0ee.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../site_libs/bootstrap/bootstrap-084849978f59e5459d88355db7a5825a.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-dark-6543a3a16633bf497acda7ba08891a42.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../site_libs/bootstrap/bootstrap-084849978f59e5459d88355db7a5825a.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "Keine Treffer",
+    "search-matching-documents-text": "Treffer",
+    "search-copy-link-title": "Link in die Suche kopieren",
+    "search-hide-matches-text": "Zusätzliche Treffer verbergen",
+    "search-more-match-text": "weitere Treffer in diesem Dokument",
+    "search-more-matches-text": "weitere Treffer in diesem Dokument",
+    "search-clear-button-title": "Zurücksetzen",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Abbrechen",
+    "search-submit-button-title": "Abschicken",
+    "search-label": "Suchen"
+  }
+}</script>
+<style>
+p { text-align: justify; }
+</style>
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+  const main = document.querySelector("main.content");
+  if (!main) return;
+  const paragraphs = main.querySelectorAll("p");
+  for (const p of paragraphs) {
+    // Skip paragraphs inside the title block, image captions, or callouts
+    if (p.closest("#title-block-header, .quarto-title-block, figcaption, .callout")) continue;
+    // Skip paragraphs that contain only images and no real text
+    if (p.textContent.trim().length > 0) {
+      p.classList.add("dropcap");
+      break; // Stop after styling the very first text paragraph
+    }
+  }
+});
+</script>
+
+
+<link rel="stylesheet" href="../../style.css">
+</head>
+
+<body class="nav-sidebar floating quarto-light"><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+      // Hack to workaround the fact that safari doesn't
+      // properly recolor the scrollbar when toggling (#1455)
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        window.scrollTo(0, 1);
+        setTimeout(() => {
+          window.scrollTo(0, 0);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const queryPrefersDark = window.matchMedia('(prefers-color-scheme: dark)');
+    const darkModeDefault = queryPrefersDark.matches;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    queryPrefersDark.addEventListener("change", e => {
+      if(window.localStorage.getItem("quarto-color-scheme") !== null)
+        return;
+      const alternate = e.matches
+      toggleColorMode(alternate);
+      localAlternateSentinel = e.matches ? 'alternate' : 'default'; // this is used alongside local storage!
+      toggleGiscusIfUsed(alternate, darkModeDefault);
+    });
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Seitenleiste umschalten" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../../Source/04. Formate/Formate.html">FORMATE</a></li><li class="breadcrumb-item"><a href="../../Source/04. Formate/Multilabel.html">Multilabel</a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Seitenleiste umschalten" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Suchen" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="../../">Der TausendsassR</a> 
+        <div class="sidebar-tools-main">
+    <a href="https://github.com/s3rdia/Der-TausendsassR" title="Source Code" class="quarto-navigation-tool px-1" aria-label="Source Code"><i class="bi bi-github"></i></a>
+  <a href="" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Dunkelmodus umschalten"><i class="bi"></i></a>
+</div>
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Suchen"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">MANEGE FREI</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/99. Sonstiges/Vorspiel.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">VORSPIEL</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../../Source/00. Einführung/Einführung.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">EINFÜHRUNG</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="false" aria-label="Abschnitt umschalten">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/00. Einführung/Das wichtigste zuerst.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Das wichtigste zuerst</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/00. Einführung/Von Buchstaben und Sätzen.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Von Buchstaben und Sätzen</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/00. Einführung/Probleme lösbar machen.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Probleme lösbar machen</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/00. Einführung/Wissenswertes.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Wissenswertes</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/00. Einführung/Open Source Charakter.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Open Source Charakter</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/00. Einführung/Credo.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Credo</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/00. Einführung/Projekte strukturieren.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Projekte strukturieren</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/00. Einführung/Lesbarkeit des Codes erhöhen.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Lesbarkeit des Codes erhöhen</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/00. Einführung/Namenskonventionen.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Namenskonventionen</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/00. Einführung/Numerische Werte.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Numerische Werte</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/00. Einführung/Funktionsparameter.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Funktionsparameter</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../../Source/01. Grundlagen/Grundlagen.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">GRUNDLAGEN</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="false" aria-label="Abschnitt umschalten">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/01. Grundlagen/Pakete installieren und laden.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Pakete installieren und laden</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/01. Grundlagen/Ich will ein Spiel spielen.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Ich will ein Spiel spielen</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/01. Grundlagen/Hilfe.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Hilfe</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/01. Grundlagen/Objekttypen.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Objetktypen</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/01. Grundlagen/Operatoren.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Operatoren</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/01. Grundlagen/Kommentare.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Kommentare</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../../Source/02. Data Frame Grundlagen/Data Frame Grundlagen.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">DATA FRAME GRUNDLAGEN</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="false" aria-label="Abschnitt umschalten">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-3" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/02. Data Frame Grundlagen/Leeren Data Frame anlegen.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Leeren Data Frame anlegen</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/02. Data Frame Grundlagen/Mehrere Beobachtungen anlegen.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Mehrere Beobachtungen anlegen</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/02. Data Frame Grundlagen/Neue Variablen anlegen.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Neue Variablen anlegen</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/02. Data Frame Grundlagen/Rechenoperationen.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Rechenoperationen</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/02. Data Frame Grundlagen/Variablentypen umwandeln.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Variablentypen umwandeln</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/02. Data Frame Grundlagen/Spieldaten erstellen.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Spieldaten erstellen</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/02. Data Frame Grundlagen/Variablennamen anzeigen.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Variablennamen anzeigen</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/02. Data Frame Grundlagen/Variablen selektieren.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Variablen selektieren</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/02. Data Frame Grundlagen/Variablen umbenennen.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Variablen umbenennen</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/02. Data Frame Grundlagen/Werte runden.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Werte runden</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/02. Data Frame Grundlagen/Bedingungen Vol. 1.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Bedingungen Vol. 1</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/02. Data Frame Grundlagen/Bedingungen Vol. 2.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Bedingungen Vol. 2</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/02. Data Frame Grundlagen/Daten filtern.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Daten filtern</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/02. Data Frame Grundlagen/Datendateien speichern und öffnen.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Datendateien speichern und öffnen</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../../Source/03. Data Frame Fortgeschrittene/Data Frame Fortgeschrittene.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">DATA FRAME FORTGESCHRITTENE</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="false" aria-label="Abschnitt umschalten">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-4" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/03. Data Frame Fortgeschrittene/Anzahl der Variablen und Fälle.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Anzahl der Variablen und Fälle</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/03. Data Frame Fortgeschrittene/Laufende Nummer.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Laufende Nummer</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/03. Data Frame Fortgeschrittene/Variablen sortieren.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Variablen sortieren</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/03. Data Frame Fortgeschrittene/Werte merken.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Werte merken</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/03. Data Frame Fortgeschrittene/Erste und letzte Fälle markieren.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Erste und letzte Fälle markieren</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/03. Data Frame Fortgeschrittene/Zufallszahlen.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Zufallszahlen</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/03. Data Frame Fortgeschrittene/Variablenname als Text.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Variablenname als Text</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/03. Data Frame Fortgeschrittene/Bedingungen Vol. 3.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Bedingungen Vol. 3</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../../Source/10. Textvariablen/Textvariablen.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">TEXTVARIABLEN</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="false" aria-label="Abschnitt umschalten">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-5" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/10. Textvariablen/Anzahl der Zeichen.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Anzahl der Zeichen</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/10. Textvariablen/Groß- und Kleinschreibung.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Groß- und Kleinschreibung</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/10. Textvariablen/Leerzeichen entfernen.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Leerzeichen entfernen</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/10. Textvariablen/In Zeichenkette suchen.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">In Zeichenkette suchen</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/10. Textvariablen/Suchen und ersetzen.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Suchen und ersetzen</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/10. Textvariablen/Mehrere Variablen als String verbinden.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Mehrere Variablen als String verbinden</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/10. Textvariablen/Teile von Zeichenketten.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Teile von Zeichenketten</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../../Source/09. Daten einlesen und exportieren/Daten einlesen und exportieren.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">DATEN EINLESEN UND EXPORTIEREN</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" role="navigation" aria-expanded="false" aria-label="Abschnitt umschalten">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-6" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/09. Daten einlesen und exportieren/Daten exportieren.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Daten exportieren</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/09. Daten einlesen und exportieren/Export mit Stil.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Export mit Stil</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/09. Daten einlesen und exportieren/Pfade und Dateien erfassen.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Pfade und Dateien erfassen</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/09. Daten einlesen und exportieren/Daten importieren.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Daten importieren</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../../Source/04. Formate/Formate.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">FORMATE</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-7" role="navigation" aria-expanded="true" aria-label="Abschnitt umschalten">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-7" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/04. Formate/Formate anlegen.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Formate anlegen</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/04. Formate/Multilabel.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text">Multilabel</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/04. Formate/Schlüsselbegriffe.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Schlüsselbegriffe</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/04. Formate/Rekodierung.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Rekodierung</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../../Source/05. Daten verarbeiten/Daten verarbeiten.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">DATEN VERARBEITEN</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-8" role="navigation" aria-expanded="false" aria-label="Abschnitt umschalten">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-8" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/05. Daten verarbeiten/Fälle sortieren.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Fälle sortieren</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/05. Daten verarbeiten/Daten aggregieren Vol. 1.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Daten aggregieren Vol. 1</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/05. Daten verarbeiten/Daten aggregieren Vol. 2.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Daten aggregieren Vol. 2</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/05. Daten verarbeiten/Daten transponieren.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Daten transponieren</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../../Source/06. Daten verknüpfen und trennen/Daten verknüpfen und trennen.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">DATEN VERKNÜPFEN UND TRENNEN</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-9" role="navigation" aria-expanded="false" aria-label="Abschnitt umschalten">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-9" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/06. Daten verknüpfen und trennen/Daten stapeln.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Daten stapeln</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/06. Daten verknüpfen und trennen/Daten verknüpfen.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Daten verknüpfen</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/06. Daten verknüpfen und trennen/Daten in mehrere Dateien aufteilen.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Daten in mehrere Dateien aufteilen</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../../Source/07. Einfache Tabellen/Einfache Tabellen.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">EINFACHE TABELLEN</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-10" role="navigation" aria-expanded="false" aria-label="Abschnitt umschalten">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-10" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/07. Einfache Tabellen/Verteilungen.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Verteilungen</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/07. Einfache Tabellen/Einfache Häufigkeiten1.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Einfache Häufigkeiten</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/07. Einfache Tabellen/Kreuztabellen1.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Kreuztabellen</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/07. Einfache Tabellen/Excel Ausgabe1.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Excel Ausgabe</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../../Source/08. Individuelle Tabellen/Individuelle Tabellen.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">INDIVIDUELLE TABELLEN</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-11" role="navigation" aria-expanded="false" aria-label="Abschnitt umschalten">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-11" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/08. Individuelle Tabellen/Einfache Häufigkeiten2.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Einfache Häufigkeiten</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/08. Individuelle Tabellen/Kreuztabellen2.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Kreuztabellen</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/08. Individuelle Tabellen/Prozentuierung Vol. 1.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Prozentuierung Vol. 1</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/08. Individuelle Tabellen/Prozentuierung Vol. 2.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Prozentuierung Vol. 2</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/08. Individuelle Tabellen/Individuelle Berechnungen.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Individuelle Berechnungen</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/08. Individuelle Tabellen/Mehr Übersichtlichkeit.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Mehr Übersichtlichkeit</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/08. Individuelle Tabellen/Heatmaps.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Heatmaps</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/08. Individuelle Tabellen/Excel Ausgabe2.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Excel Ausgabe</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../../Source/11. Grafiken/Grafiken.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">GRAFIKEN</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-12" role="navigation" aria-expanded="false" aria-label="Abschnitt umschalten">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-12" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/11. Grafiken/Diagramme erstellen.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Diagramme erstellen</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/11. Grafiken/Optische Anpassungen.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Optische Anpassungen</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/11. Grafiken/Eigenes Farbschema erstellen.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Eigenes Farbschema erstellen</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/11. Grafiken/Textfelder und Formen.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Textfelder und Formen</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/11. Grafiken/Interaktive Grafiken.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Interatkive Grafiken</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../../Source/12. Automatisierung/Automatisierung.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">AUTOMATISIERUNG</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-13" role="navigation" aria-expanded="false" aria-label="Abschnitt umschalten">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-13" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/12. Automatisierung/Makrovariablen.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Makrovariablen</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/12. Automatisierung/Globale Konstanten.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Globale Konstanten</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/12. Automatisierung/Arbeitsspeicher leeren.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Arbeitsspeicher leeren</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/12. Automatisierung/Bedingungen Vol. 4.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Bedingungen Vol. 4</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/12. Automatisierung/Schleifen Vol. 1.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Schleifen Vol. 1</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/12. Automatisierung/Schleifen Vol. 2.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Schleifen Vol. 2</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/12. Automatisierung/Schleifen Vol. 3.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Schleifen Vol. 3</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/12. Automatisierung/Eigene Funktionen.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Eigene Funktionen</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/12. Automatisierung/Master Datei.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Master Datei</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../../Source/13. Der Vorhang/Der Vorhang.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">DER VORHANG</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-14" role="navigation" aria-expanded="false" aria-label="Abschnitt umschalten">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-14" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/13. Der Vorhang/Der Vorhang2.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">???</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Inhaltsverzeichnis</h2>
+   
+  <ul>
+  <li><a href="#theorie" id="toc-theorie" class="nav-link active" data-scroll-target="#theorie">Theorie</a></li>
+  <li><a href="#praxis" id="toc-praxis" class="nav-link" data-scroll-target="#praxis">Praxis</a></li>
+  <li><a href="#abschließen" id="toc-abschließen" class="nav-link" data-scroll-target="#abschließen">Abschließen</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../../Source/04. Formate/Formate.html">FORMATE</a></li><li class="breadcrumb-item"><a href="../../Source/04. Formate/Multilabel.html">Multilabel</a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title">Multilabel</h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p>Vielleicht kennen Sie die Situation, dass Sie z.B. Werte für bestimmte Altersgruppen berechnen wollen, aber auch gerne den Insgesamt Wert hätten. Solche zusammengefassten Größen sind immer wichtig, weil sie in der Regel die Werte darstellen, die sich mit bereits vorhandenen Ergebnissen abgleichen lassen. Wie geht man also vor? Im Datensatz selber kann man schließlich nur die eine oder andere Variante haben, sprich Altersgruppen oder eben insgesamt. In jedem Fall müsste man mindestens zwei separate Auswertungen erstellen, was lästig ist.</p>
+<p>Um dies zu vereinfachen und alles in einer Auswertung zu erstellen, können wir sogenannte <a href="https://s3rdia.github.io/qol/reference/formats.html">Multilabel-Formate</a> erstellen. Diese Formate ermöglichen es, mehrere Ausprägungen in einem Datensatz mehreren Zielkategorien zuzuordnen. Das tolle daran ist: Sie wissen bereits, wie es funktioniert! Schreiben Sie es einfach hin.</p>
+<!-- ####################################################################### -->
+<!-- # Theorie                                                               -->
+<!-- ####################################################################### -->
+<section id="theorie" class="level2">
+<h2 class="anchored" data-anchor-id="theorie">Theorie</h2>
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Hinweis</span>Codeaufbau
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Sie schreiben alles genauso hin, wie in der vorherigen Lektion und geben</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="co"># einfach die Originalwerte mehrfach an. Auch hier bestimmt wieder die Reihenfolge</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="co"># der Zielwerte die dargestellte Reihenfolge im Ergebnis. Wollen Sie "Insgesamt"</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="co"># oben stehen haben, schreiben Sie es oben hin. Wollen Sie es unten stehen haben,</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="co"># schreiben Sie es unten hin.</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="sc">&lt;</span>Formatname<span class="sc">&gt;</span> <span class="er">&lt;</span><span class="sc">-</span> <span class="fu">discrete_format</span>(<span class="st">"&lt;Zielwert&gt;"</span> <span class="ot">=</span> <span class="er">&lt;</span>Originalwert1<span class="sc">&gt;</span><span class="er">:&lt;</span>Originalwert9<span class="sc">&gt;</span>,</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>                                <span class="st">"&lt;Zielwert&gt;"</span> <span class="ot">=</span> <span class="er">&lt;</span>Originalwert1<span class="sc">&gt;</span>,</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>                                <span class="st">"&lt;Zielwert&gt;"</span> <span class="ot">=</span> <span class="er">&lt;</span>Originalwert2<span class="sc">&gt;</span>,</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>                                <span class="st">"&lt;Zielwert&gt;"</span> <span class="ot">=</span> <span class="er">&lt;</span>Originalwert3<span class="sc">&gt;</span>,</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>                                <span class="st">"&lt;Zielwert&gt;"</span> <span class="ot">=</span> <span class="fu">c</span>(<span class="sc">&lt;</span>Originalwert1<span class="sc">&gt;</span>, <span class="sc">&lt;</span>Originalwert3<span class="sc">&gt;</span>),</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>                                ...</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>                                <span class="st">"&lt;Zielwert&gt;"</span> <span class="ot">=</span> <span class="er">&lt;</span>Originalwert9<span class="sc">&gt;</span>)</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a><span class="sc">&lt;</span>Formatname<span class="sc">&gt;</span> <span class="er">&lt;</span><span class="sc">-</span> <span class="fu">interval_format</span>(<span class="st">"&lt;Zielwert&gt;"</span> <span class="ot">=</span> <span class="er">&lt;</span>Originalwert1<span class="sc">&gt;</span><span class="er">:&lt;</span>Originalwert9<span class="sc">&gt;</span>,</span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>                                <span class="st">"&lt;Zielwert&gt;"</span> <span class="ot">=</span> <span class="er">&lt;</span>Originalwert1<span class="sc">&gt;</span><span class="er">:&lt;</span>Originalwert2<span class="sc">&gt;</span>,</span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>                                <span class="st">"&lt;Zielwert&gt;"</span> <span class="ot">=</span> <span class="er">&lt;</span>Originalwert2<span class="sc">&gt;</span><span class="er">:&lt;</span>Originalwert3<span class="sc">&gt;</span>,</span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>                                <span class="st">"&lt;Zielwert&gt;"</span> <span class="ot">=</span> <span class="er">&lt;</span>Originalwert3<span class="sc">&gt;</span><span class="er">:&lt;</span>Originalwert4<span class="sc">&gt;</span>,</span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>                                <span class="st">"&lt;Zielwert&gt;"</span> <span class="ot">=</span> <span class="er">&lt;</span>Originalwert1<span class="sc">&gt;</span><span class="er">:&lt;</span>Originalwert4<span class="sc">&gt;</span>,</span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>                                ...</span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>                                <span class="st">"&lt;Zielwert&gt;"</span> <span class="ot">=</span> <span class="er">&lt;</span>Originalwert8<span class="sc">&gt;</span><span class="er">:&lt;</span>Originalwert9<span class="sc">&gt;</span>)</span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tipp</span>Beispiel
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Original numerische Werte in Texte umformen</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>fmtGeschlecht. <span class="ot">&lt;-</span> <span class="fu">discrete_format</span>(</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Insgesamt"</span> <span class="ot">=</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>,</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Männer"</span>    <span class="ot">=</span> <span class="dv">1</span>,</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Frauen"</span>    <span class="ot">=</span> <span class="dv">2</span>)</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="co"># Original numerische Werte in andere numerische Werte umformen</span></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>fmtGeschlecht2. <span class="ot">&lt;-</span> <span class="fu">discrete_format</span>(</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>    <span class="st">"4"</span> <span class="ot">=</span> <span class="dv">1</span>,</span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>    <span class="st">"3"</span> <span class="ot">=</span> <span class="dv">2</span>,</span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>    <span class="st">"5"</span> <span class="ot">=</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>)</span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a><span class="co"># Original Texte in andere Texte umformen</span></span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>fmtQualifikation. <span class="ot">&lt;-</span> <span class="fu">discrete_format</span>(</span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Insgesamt"</span>          <span class="ot">=</span> <span class="fu">c</span>(<span class="st">"low"</span>, <span class="st">"middle"</span>, <span class="st">"high"</span>),</span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Geringqualifiziert"</span> <span class="ot">=</span> <span class="st">"low"</span>,</span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Qualifiziert"</span>       <span class="ot">=</span> <span class="st">"middle"</span>,</span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Hochqualifiziert"</span>   <span class="ot">=</span> <span class="st">"high"</span>)</span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a><span class="co"># Original Texte in numerische Werte umformen</span></span>
+<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a>fmtQualifikation2. <span class="ot">&lt;-</span> <span class="fu">discrete_format</span>(</span>
+<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a>    <span class="st">"1"</span> <span class="ot">=</span> <span class="st">"low"</span>,</span>
+<span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a>    <span class="st">"2"</span> <span class="ot">=</span> <span class="st">"middle"</span>,</span>
+<span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1"></a>    <span class="st">"3"</span> <span class="ot">=</span> <span class="st">"high"</span>,</span>
+<span id="cb2-25"><a href="#cb2-25" aria-hidden="true" tabindex="-1"></a>    <span class="st">"9"</span> <span class="ot">=</span> <span class="fu">c</span>(<span class="st">"low"</span>, <span class="st">"middle"</span>, <span class="st">"high"</span>))</span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+</div>
+<!-- ####################################################################### -->
+<!-- # Praxis                                                                -->
+<!-- ####################################################################### -->
+</section>
+<section id="praxis" class="level2">
+<h2 class="anchored" data-anchor-id="praxis">Praxis</h2>
+<div class="callout callout-style-default callout-warning no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warnung</span>Übung
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<div class="columns">
+<div class="column" style="width:25%;">
+<p><img src="../../Logo/challenge2.png" class="img-fluid"></p>
+</div><div class="column" style="width:2%;">
+
+</div><div class="column" style="width:73%;">
+<p><br></p>
+<p>Halten wir uns nicht lange mit der Theorie auf sondern gehen direkt ran an den Speck. Erstellen Sie ein Format, …</p>
+<ul>
+<li>… mit dem die 16 Bundesländer Deutschlands gelabelt werden können. Zusätzlich soll die Ausprägungen “Deutschland” sowie “Westdeutschland” und “Ostdeutschland” berücksichtigt werden.</li>
+<li>… welches das spitze Einkommen in wenig (0 bis unter 1000), mittel (1000 bis unter 2000) und viel (2000 bis unter 99999) einteilt und zusätzlich eine “Insgesamt” Kategorie enthält.</li>
+<li>… welches in der Lage ist, aus den NUTS3 Schlüsseln alle regionalen Ebenen auf einmal zu bilden, sprich: Deutschland, Bundesländer, Regierungsbezirke/Statistische Regionen, kreisfreie Städte und Kreise.</li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-warning no-icon callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-4-contents" aria-controls="callout-4" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warnung</span>Lösung
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-4" class="callout-4-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<div class="columns">
+<div class="column" style="width:25%;">
+<p><br></p>
+<p><img src="../../Logo/open arms.png" class="img-fluid"></p>
+</div><div class="column" style="width:2%;">
+
+</div><div class="column" style="width:73%;">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>dfMeinDatensatz <span class="ot">&lt;-</span> <span class="fu">dummy_data</span>()</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="do">################################################################################</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Bundesländer labeln</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="do">################################################################################</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a><span class="co"># Eigentlich müsste man erstmal herausfinden, welches Land welches ist. Hier sei</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a><span class="co"># einfach gesagt, dass die Länder gemäß ihrem amtlichen Schlüssel sortiert sind.</span></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>fmtLänder. <span class="ot">&lt;-</span> <span class="fu">discrete_format</span>(</span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Deutschland"</span>            <span class="ot">=</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">16</span>,</span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Schleswig-Holstein"</span>     <span class="ot">=</span> <span class="dv">1</span>,</span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Hamburg"</span>                <span class="ot">=</span> <span class="dv">2</span>,</span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Niedersachsen"</span>          <span class="ot">=</span> <span class="dv">3</span>,</span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Bremen"</span>                 <span class="ot">=</span> <span class="dv">4</span>,</span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Nordrhein-Westfalen"</span>    <span class="ot">=</span> <span class="dv">5</span>,</span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Hessen"</span>                 <span class="ot">=</span> <span class="dv">6</span>,</span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Rheinland-Pfalz"</span>        <span class="ot">=</span> <span class="dv">7</span>,</span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Baden-Württemberg"</span>      <span class="ot">=</span> <span class="dv">8</span>,</span>
+<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Bayern"</span>                 <span class="ot">=</span> <span class="dv">9</span>,</span>
+<span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Saarland"</span>               <span class="ot">=</span> <span class="dv">10</span>,</span>
+<span id="cb3-21"><a href="#cb3-21" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Westdeutschland"</span>        <span class="ot">=</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">10</span>,</span>
+<span id="cb3-22"><a href="#cb3-22" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Berlin"</span>                 <span class="ot">=</span> <span class="dv">11</span>,</span>
+<span id="cb3-23"><a href="#cb3-23" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Brandenburg"</span>            <span class="ot">=</span> <span class="dv">12</span>,</span>
+<span id="cb3-24"><a href="#cb3-24" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Mecklenburg-Vorpommern"</span> <span class="ot">=</span> <span class="dv">13</span>,</span>
+<span id="cb3-25"><a href="#cb3-25" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Sachsen"</span>                <span class="ot">=</span> <span class="dv">14</span>,</span>
+<span id="cb3-26"><a href="#cb3-26" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Sachsen-Anhalt"</span>         <span class="ot">=</span> <span class="dv">15</span>,</span>
+<span id="cb3-27"><a href="#cb3-27" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Thüringen"</span>              <span class="ot">=</span> <span class="dv">16</span>,</span>
+<span id="cb3-28"><a href="#cb3-28" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Ostdeutschland"</span>         <span class="ot">=</span> <span class="dv">11</span><span class="sc">:</span><span class="dv">16</span>)</span>
+<span id="cb3-29"><a href="#cb3-29" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-30"><a href="#cb3-30" aria-hidden="true" tabindex="-1"></a><span class="co"># Multilabels werden exakt gleich angewendet, wie die normalen Formate</span></span>
+<span id="cb3-31"><a href="#cb3-31" aria-hidden="true" tabindex="-1"></a>dfMeinDatensatz <span class="sc">|&gt;</span> <span class="fu">frequencies</span>(state, <span class="at">formats =</span> <span class="fu">list</span>(<span class="at">state =</span> fmtLänder.))</span>
+<span id="cb3-32"><a href="#cb3-32" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-33"><a href="#cb3-33" aria-hidden="true" tabindex="-1"></a><span class="co"># Formate werden nur temporär für die Tabellenausgabe angewendet, die Originaldaten</span></span>
+<span id="cb3-34"><a href="#cb3-34" aria-hidden="true" tabindex="-1"></a><span class="co"># verbleiben im Ursprungszustand.</span></span>
+<span id="cb3-35"><a href="#cb3-35" aria-hidden="true" tabindex="-1"></a>dfMeinDatensatz <span class="sc">|&gt;</span> <span class="fu">frequencies</span>(state)</span>
+<span id="cb3-36"><a href="#cb3-36" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-37"><a href="#cb3-37" aria-hidden="true" tabindex="-1"></a><span class="do">################################################################################</span></span>
+<span id="cb3-38"><a href="#cb3-38" aria-hidden="true" tabindex="-1"></a><span class="co"># Spitzes Einkommen</span></span>
+<span id="cb3-39"><a href="#cb3-39" aria-hidden="true" tabindex="-1"></a><span class="do">################################################################################</span></span>
+<span id="cb3-40"><a href="#cb3-40" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-41"><a href="#cb3-41" aria-hidden="true" tabindex="-1"></a><span class="co"># Bei Intervallformaten funktioniert die Ergänzung genaus einfach</span></span>
+<span id="cb3-42"><a href="#cb3-42" aria-hidden="true" tabindex="-1"></a>fmtEinkommenSpitz. <span class="ot">&lt;-</span> <span class="fu">interval_format</span>(  </span>
+<span id="cb3-43"><a href="#cb3-43" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Insgesamt"</span> <span class="ot">=</span> <span class="dv">0000</span><span class="sc">:</span><span class="dv">99999</span>,</span>
+<span id="cb3-44"><a href="#cb3-44" aria-hidden="true" tabindex="-1"></a>    <span class="st">"wenig"</span>     <span class="ot">=</span> <span class="dv">0000</span><span class="sc">:</span><span class="dv">1000</span>,  </span>
+<span id="cb3-45"><a href="#cb3-45" aria-hidden="true" tabindex="-1"></a>    <span class="st">"mittel"</span>    <span class="ot">=</span> <span class="dv">1000</span><span class="sc">:</span><span class="dv">2000</span>,  </span>
+<span id="cb3-46"><a href="#cb3-46" aria-hidden="true" tabindex="-1"></a>    <span class="st">"viel"</span>      <span class="ot">=</span> <span class="dv">2000</span><span class="sc">:</span><span class="dv">99999</span>)</span>
+<span id="cb3-47"><a href="#cb3-47" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-48"><a href="#cb3-48" aria-hidden="true" tabindex="-1"></a><span class="co"># Und auch hier gucken wir uns das Ergebnis an</span></span>
+<span id="cb3-49"><a href="#cb3-49" aria-hidden="true" tabindex="-1"></a>dfMeinDatensatz <span class="sc">|&gt;</span> <span class="fu">frequencies</span>(income, <span class="at">formats =</span> <span class="fu">list</span>(<span class="at">income =</span> fmtEinkommenSpitz.))</span>
+<span id="cb3-50"><a href="#cb3-50" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-51"><a href="#cb3-51" aria-hidden="true" tabindex="-1"></a><span class="do">################################################################################</span></span>
+<span id="cb3-52"><a href="#cb3-52" aria-hidden="true" tabindex="-1"></a><span class="co"># NUTS3 Regionen</span></span>
+<span id="cb3-53"><a href="#cb3-53" aria-hidden="true" tabindex="-1"></a><span class="do">################################################################################</span></span>
+<span id="cb3-54"><a href="#cb3-54" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-55"><a href="#cb3-55" aria-hidden="true" tabindex="-1"></a><span class="co"># Vielleicht glauben Sie, dass ich mit dieser Aufgabe scherze, aber weit gefehlt!</span></span>
+<span id="cb3-56"><a href="#cb3-56" aria-hidden="true" tabindex="-1"></a><span class="co"># Wenn Sie dieses Format erstellen, kann Sie so schnell nichts mehr schocken, was</span></span>
+<span id="cb3-57"><a href="#cb3-57" aria-hidden="true" tabindex="-1"></a><span class="co"># das angeht.</span></span>
+<span id="cb3-58"><a href="#cb3-58" aria-hidden="true" tabindex="-1"></a>fmtNUTS3. <span class="ot">&lt;-</span> <span class="fu">discrete_format</span>(</span>
+<span id="cb3-59"><a href="#cb3-59" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Deutschland"</span>                                        <span class="ot">=</span> <span class="dv">01001</span><span class="sc">:</span><span class="dv">16077</span>,</span>
+<span id="cb3-60"><a href="#cb3-60" aria-hidden="true" tabindex="-1"></a>    <span class="st">" Schleswig-Holstein"</span>                                <span class="ot">=</span> <span class="dv">01001</span><span class="sc">:</span><span class="dv">01062</span>,</span>
+<span id="cb3-61"><a href="#cb3-61" aria-hidden="true" tabindex="-1"></a>    <span class="st">"   Flensburg, Stadt"</span>                                <span class="ot">=</span> <span class="dv">01001</span>,</span>
+<span id="cb3-62"><a href="#cb3-62" aria-hidden="true" tabindex="-1"></a>    <span class="st">"   Kiel, Landeshauptstadt"</span>                          <span class="ot">=</span> <span class="dv">01002</span>,</span>
+<span id="cb3-63"><a href="#cb3-63" aria-hidden="true" tabindex="-1"></a>    <span class="st">"   Lübeck, Hansestadt"</span>                              <span class="ot">=</span> <span class="dv">01003</span>,</span>
+<span id="cb3-64"><a href="#cb3-64" aria-hidden="true" tabindex="-1"></a>    <span class="st">"   Neumünster, Stadt"</span>                               <span class="ot">=</span> <span class="dv">01004</span>,</span>
+<span id="cb3-65"><a href="#cb3-65" aria-hidden="true" tabindex="-1"></a>    <span class="st">"   Dithmarschen, Landkreis"</span>                         <span class="ot">=</span> <span class="dv">01051</span>,</span>
+<span id="cb3-66"><a href="#cb3-66" aria-hidden="true" tabindex="-1"></a>    <span class="st">"   Herzogtum Lauenburg, Landkreis"</span>                  <span class="ot">=</span> <span class="dv">01053</span>,</span>
+<span id="cb3-67"><a href="#cb3-67" aria-hidden="true" tabindex="-1"></a>    <span class="st">"   Nordfriesland, Landkreis"</span>                        <span class="ot">=</span> <span class="dv">01054</span>,</span>
+<span id="cb3-68"><a href="#cb3-68" aria-hidden="true" tabindex="-1"></a>    <span class="st">"   Ostholstein, Landkreis"</span>                          <span class="ot">=</span> <span class="dv">01055</span>,</span>
+<span id="cb3-69"><a href="#cb3-69" aria-hidden="true" tabindex="-1"></a>    <span class="st">"   Pinneberg, Landkreis"</span>                            <span class="ot">=</span> <span class="dv">01056</span>,</span>
+<span id="cb3-70"><a href="#cb3-70" aria-hidden="true" tabindex="-1"></a>    <span class="st">"   Plön, Landkreis"</span>                                 <span class="ot">=</span> <span class="dv">01057</span>,</span>
+<span id="cb3-71"><a href="#cb3-71" aria-hidden="true" tabindex="-1"></a>    <span class="st">"   Rendsburg-Eckernförde, Landkreis"</span>                <span class="ot">=</span> <span class="dv">01058</span>,</span>
+<span id="cb3-72"><a href="#cb3-72" aria-hidden="true" tabindex="-1"></a>    <span class="st">"   Schleswig-Flensburg, Landkreis"</span>                  <span class="ot">=</span> <span class="dv">01059</span>,</span>
+<span id="cb3-73"><a href="#cb3-73" aria-hidden="true" tabindex="-1"></a>    <span class="st">"   Segeberg, Landkreis"</span>                             <span class="ot">=</span> <span class="dv">01060</span>,</span>
+<span id="cb3-74"><a href="#cb3-74" aria-hidden="true" tabindex="-1"></a>    <span class="st">"   Steinburg, Landkreis"</span>                            <span class="ot">=</span> <span class="dv">01061</span>,</span>
+<span id="cb3-75"><a href="#cb3-75" aria-hidden="true" tabindex="-1"></a>    <span class="st">"   Stormarn, Landkreis"</span>                             <span class="ot">=</span> <span class="dv">01062</span>,</span>
+<span id="cb3-76"><a href="#cb3-76" aria-hidden="true" tabindex="-1"></a>    <span class="st">" Hamburg"</span>                                           <span class="ot">=</span> <span class="dv">02000</span>,</span>
+<span id="cb3-77"><a href="#cb3-77" aria-hidden="true" tabindex="-1"></a>    <span class="st">"   Hamburg, Freie und Hansestadt"</span>                   <span class="ot">=</span> <span class="dv">02000</span>,</span>
+<span id="cb3-78"><a href="#cb3-78" aria-hidden="true" tabindex="-1"></a>    <span class="st">" Niedersachsen"</span>                                     <span class="ot">=</span> <span class="dv">03101</span><span class="sc">:</span><span class="dv">03462</span>,</span>
+<span id="cb3-79"><a href="#cb3-79" aria-hidden="true" tabindex="-1"></a>    <span class="st">"   Statistische Region Braunschweig"</span>                <span class="ot">=</span> <span class="dv">03101</span><span class="sc">:</span><span class="dv">03158</span>,</span>
+<span id="cb3-80"><a href="#cb3-80" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Braunschweig, Stadt"</span>                           <span class="ot">=</span> <span class="dv">03101</span>,</span>
+<span id="cb3-81"><a href="#cb3-81" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Salzgitter, Stadt"</span>                             <span class="ot">=</span> <span class="dv">03102</span>,</span>
+<span id="cb3-82"><a href="#cb3-82" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Wolfsburg, Stadt"</span>                              <span class="ot">=</span> <span class="dv">03103</span>,</span>
+<span id="cb3-83"><a href="#cb3-83" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Gifhorn, Landkreis"</span>                            <span class="ot">=</span> <span class="dv">03151</span>,</span>
+<span id="cb3-84"><a href="#cb3-84" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Goslar, Landkreis"</span>                             <span class="ot">=</span> <span class="dv">03153</span>,</span>
+<span id="cb3-85"><a href="#cb3-85" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Göttingen, Landkreis"</span>                          <span class="ot">=</span> <span class="dv">03159</span>,</span>
+<span id="cb3-86"><a href="#cb3-86" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Helmstedt, Landkreis"</span>                          <span class="ot">=</span> <span class="dv">03154</span>,</span>
+<span id="cb3-87"><a href="#cb3-87" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Northeim, Landkreis"</span>                           <span class="ot">=</span> <span class="dv">03155</span>,</span>
+<span id="cb3-88"><a href="#cb3-88" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Peine, Landkreis"</span>                              <span class="ot">=</span> <span class="dv">03157</span>,</span>
+<span id="cb3-89"><a href="#cb3-89" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Wolfenbüttel, Landkreis"</span>                       <span class="ot">=</span> <span class="dv">03158</span>,</span>
+<span id="cb3-90"><a href="#cb3-90" aria-hidden="true" tabindex="-1"></a>    <span class="st">"   Statistische Region Hannover"</span>                    <span class="ot">=</span> <span class="dv">03241</span><span class="sc">:</span><span class="dv">03257</span>,</span>
+<span id="cb3-91"><a href="#cb3-91" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Region Hannover"</span>                               <span class="ot">=</span> <span class="dv">03241</span>,</span>
+<span id="cb3-92"><a href="#cb3-92" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Diepholz, Landkreis"</span>                           <span class="ot">=</span> <span class="dv">03251</span>,</span>
+<span id="cb3-93"><a href="#cb3-93" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Hameln-Pyrmont, Landkreis"</span>                     <span class="ot">=</span> <span class="dv">03252</span>,</span>
+<span id="cb3-94"><a href="#cb3-94" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Hildesheim, Landkreis"</span>                         <span class="ot">=</span> <span class="dv">03254</span>,</span>
+<span id="cb3-95"><a href="#cb3-95" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Holzminden, Landkreis"</span>                         <span class="ot">=</span> <span class="dv">03255</span>,</span>
+<span id="cb3-96"><a href="#cb3-96" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Nienburg (Weser), Landkreis"</span>                   <span class="ot">=</span> <span class="dv">03256</span>,</span>
+<span id="cb3-97"><a href="#cb3-97" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Schaumburg, Landkreis"</span>                         <span class="ot">=</span> <span class="dv">03257</span>,</span>
+<span id="cb3-98"><a href="#cb3-98" aria-hidden="true" tabindex="-1"></a>    <span class="st">"   Statistische Region Lüneburg"</span>                    <span class="ot">=</span> <span class="dv">03351</span><span class="sc">:</span><span class="dv">03361</span>,</span>
+<span id="cb3-99"><a href="#cb3-99" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Celle, Landkreis"</span>                              <span class="ot">=</span> <span class="dv">03351</span>,</span>
+<span id="cb3-100"><a href="#cb3-100" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Cuxhaven, Landkreis"</span>                           <span class="ot">=</span> <span class="dv">03352</span>,</span>
+<span id="cb3-101"><a href="#cb3-101" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Harburg, Landkreis"</span>                            <span class="ot">=</span> <span class="dv">03353</span>,</span>
+<span id="cb3-102"><a href="#cb3-102" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Lüchow-Dannenberg, Landkreis"</span>                  <span class="ot">=</span> <span class="dv">03354</span>,</span>
+<span id="cb3-103"><a href="#cb3-103" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Lüneburg, Landkreis"</span>                           <span class="ot">=</span> <span class="dv">03355</span>,</span>
+<span id="cb3-104"><a href="#cb3-104" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Osterholz, Landkreis"</span>                          <span class="ot">=</span> <span class="dv">03356</span>,</span>
+<span id="cb3-105"><a href="#cb3-105" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Rotenburg (Wümme), Landkreis"</span>                  <span class="ot">=</span> <span class="dv">03357</span>,</span>
+<span id="cb3-106"><a href="#cb3-106" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Heidekreis, Landkreis"</span>                         <span class="ot">=</span> <span class="dv">03358</span>,</span>
+<span id="cb3-107"><a href="#cb3-107" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Stade, Landkreis"</span>                              <span class="ot">=</span> <span class="dv">03359</span>,</span>
+<span id="cb3-108"><a href="#cb3-108" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Uelzen, Landkreis"</span>                             <span class="ot">=</span> <span class="dv">03360</span>,</span>
+<span id="cb3-109"><a href="#cb3-109" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Verden, Landkreis"</span>                             <span class="ot">=</span> <span class="dv">03361</span>,</span>
+<span id="cb3-110"><a href="#cb3-110" aria-hidden="true" tabindex="-1"></a>    <span class="st">"   Statistische Region Weser-Ems"</span>                   <span class="ot">=</span> <span class="dv">03401</span><span class="sc">:</span><span class="dv">03462</span>,</span>
+<span id="cb3-111"><a href="#cb3-111" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Delmenhorst, Stadt"</span>                            <span class="ot">=</span> <span class="dv">03401</span>,</span>
+<span id="cb3-112"><a href="#cb3-112" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Emden, Stadt"</span>                                  <span class="ot">=</span> <span class="dv">03402</span>,</span>
+<span id="cb3-113"><a href="#cb3-113" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Oldenburg (Oldenb), Stadt"</span>                     <span class="ot">=</span> <span class="dv">03403</span>,</span>
+<span id="cb3-114"><a href="#cb3-114" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Osnabrück, Stadt"</span>                              <span class="ot">=</span> <span class="dv">03404</span>,</span>
+<span id="cb3-115"><a href="#cb3-115" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Wilhelmshaven, Stadt"</span>                          <span class="ot">=</span> <span class="dv">03405</span>,</span>
+<span id="cb3-116"><a href="#cb3-116" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Ammerland, Landkreis"</span>                          <span class="ot">=</span> <span class="dv">03451</span>,</span>
+<span id="cb3-117"><a href="#cb3-117" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Aurich, Landkreis"</span>                             <span class="ot">=</span> <span class="dv">03452</span>,</span>
+<span id="cb3-118"><a href="#cb3-118" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Cloppenburg, Landkreis"</span>                        <span class="ot">=</span> <span class="dv">03453</span>,</span>
+<span id="cb3-119"><a href="#cb3-119" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Emsland, Landkreis"</span>                            <span class="ot">=</span> <span class="dv">03454</span>,</span>
+<span id="cb3-120"><a href="#cb3-120" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Friesland, Landkreis"</span>                          <span class="ot">=</span> <span class="dv">03455</span>,</span>
+<span id="cb3-121"><a href="#cb3-121" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Grafschaft Bentheim, Landkreis"</span>                <span class="ot">=</span> <span class="dv">03456</span>,</span>
+<span id="cb3-122"><a href="#cb3-122" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Leer, Landkreis"</span>                               <span class="ot">=</span> <span class="dv">03457</span>,</span>
+<span id="cb3-123"><a href="#cb3-123" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Oldenburg, Landkreis"</span>                          <span class="ot">=</span> <span class="dv">03458</span>,</span>
+<span id="cb3-124"><a href="#cb3-124" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Osnabrück, Landkreis"</span>                          <span class="ot">=</span> <span class="dv">03459</span>,</span>
+<span id="cb3-125"><a href="#cb3-125" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Vechta, Landkreis"</span>                             <span class="ot">=</span> <span class="dv">03460</span>,</span>
+<span id="cb3-126"><a href="#cb3-126" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Wesermarsch, Landkreis"</span>                        <span class="ot">=</span> <span class="dv">03461</span>,</span>
+<span id="cb3-127"><a href="#cb3-127" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Wittmund, Landkreis"</span>                           <span class="ot">=</span> <span class="dv">03462</span>,</span>
+<span id="cb3-128"><a href="#cb3-128" aria-hidden="true" tabindex="-1"></a>    <span class="st">" Bremen"</span>                                            <span class="ot">=</span> <span class="dv">04011</span><span class="sc">:</span><span class="dv">04012</span>,</span>
+<span id="cb3-129"><a href="#cb3-129" aria-hidden="true" tabindex="-1"></a>    <span class="st">"   Bremen, Stadt"</span>                                   <span class="ot">=</span> <span class="dv">04011</span>,</span>
+<span id="cb3-130"><a href="#cb3-130" aria-hidden="true" tabindex="-1"></a>    <span class="st">"   Bremerhaven, Stadt"</span>                              <span class="ot">=</span> <span class="dv">04012</span>,</span>
+<span id="cb3-131"><a href="#cb3-131" aria-hidden="true" tabindex="-1"></a>    <span class="st">" Nordrhein-Westfalen"</span>                               <span class="ot">=</span> <span class="dv">05111</span><span class="sc">:</span><span class="dv">05978</span>,</span>
+<span id="cb3-132"><a href="#cb3-132" aria-hidden="true" tabindex="-1"></a>    <span class="st">"   Regierungsbezirk Düsseldorf"</span>                     <span class="ot">=</span> <span class="dv">05111</span><span class="sc">:</span><span class="dv">05166</span>,</span>
+<span id="cb3-133"><a href="#cb3-133" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Düsseldorf, Stadt"</span>                             <span class="ot">=</span> <span class="dv">05111</span>,</span>
+<span id="cb3-134"><a href="#cb3-134" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Duisburg, Stadt"</span>                               <span class="ot">=</span> <span class="dv">05112</span>,</span>
+<span id="cb3-135"><a href="#cb3-135" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Essen, Stadt"</span>                                  <span class="ot">=</span> <span class="dv">05113</span>,</span>
+<span id="cb3-136"><a href="#cb3-136" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Krefeld, Stadt"</span>                                <span class="ot">=</span> <span class="dv">05114</span>,</span>
+<span id="cb3-137"><a href="#cb3-137" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Mönchengladbach, Stadt"</span>                        <span class="ot">=</span> <span class="dv">05116</span>,</span>
+<span id="cb3-138"><a href="#cb3-138" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Mülheim an der Ruhr, Stadt"</span>                    <span class="ot">=</span> <span class="dv">05117</span>,</span>
+<span id="cb3-139"><a href="#cb3-139" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Oberhausen, Stadt"</span>                             <span class="ot">=</span> <span class="dv">05119</span>,</span>
+<span id="cb3-140"><a href="#cb3-140" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Remscheid, Stadt"</span>                              <span class="ot">=</span> <span class="dv">05120</span>,</span>
+<span id="cb3-141"><a href="#cb3-141" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Solingen, Stadt"</span>                               <span class="ot">=</span> <span class="dv">05122</span>,</span>
+<span id="cb3-142"><a href="#cb3-142" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Wuppertal, Stadt"</span>                              <span class="ot">=</span> <span class="dv">05124</span>,</span>
+<span id="cb3-143"><a href="#cb3-143" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Kleve, Kreis"</span>                                  <span class="ot">=</span> <span class="dv">05154</span>,</span>
+<span id="cb3-144"><a href="#cb3-144" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Mettmann, Kreis"</span>                               <span class="ot">=</span> <span class="dv">05158</span>,</span>
+<span id="cb3-145"><a href="#cb3-145" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Rhein-Kreis Neuss"</span>                             <span class="ot">=</span> <span class="dv">05162</span>,</span>
+<span id="cb3-146"><a href="#cb3-146" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Viersen, Kreis"</span>                                <span class="ot">=</span> <span class="dv">05166</span>,</span>
+<span id="cb3-147"><a href="#cb3-147" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Wesel, Kreis"</span>                                  <span class="ot">=</span> <span class="dv">05170</span>,</span>
+<span id="cb3-148"><a href="#cb3-148" aria-hidden="true" tabindex="-1"></a>    <span class="st">"   Regierungsbezirk Köln"</span>                           <span class="ot">=</span> <span class="dv">05314</span><span class="sc">:</span><span class="dv">05382</span>,</span>
+<span id="cb3-149"><a href="#cb3-149" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Bonn, Stadt"</span>                                   <span class="ot">=</span> <span class="dv">05314</span>,</span>
+<span id="cb3-150"><a href="#cb3-150" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Köln, Stadt"</span>                                   <span class="ot">=</span> <span class="dv">05315</span>,</span>
+<span id="cb3-151"><a href="#cb3-151" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Leverkusen, Stadt"</span>                             <span class="ot">=</span> <span class="dv">05316</span>,</span>
+<span id="cb3-152"><a href="#cb3-152" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Städteregion Aachen"</span>                           <span class="ot">=</span> <span class="dv">05334</span>,</span>
+<span id="cb3-153"><a href="#cb3-153" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Düren, Kreis"</span>                                  <span class="ot">=</span> <span class="dv">05358</span>,</span>
+<span id="cb3-154"><a href="#cb3-154" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Rhein-Erft-Kreis"</span>                              <span class="ot">=</span> <span class="dv">05362</span>,</span>
+<span id="cb3-155"><a href="#cb3-155" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Euskirchen, Kreis"</span>                             <span class="ot">=</span> <span class="dv">05366</span>,</span>
+<span id="cb3-156"><a href="#cb3-156" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Heinsberg, Kreis"</span>                              <span class="ot">=</span> <span class="dv">05370</span>,</span>
+<span id="cb3-157"><a href="#cb3-157" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Oberbergischer Kreis"</span>                          <span class="ot">=</span> <span class="dv">05374</span>,</span>
+<span id="cb3-158"><a href="#cb3-158" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Rheinisch-Bergischer Kreis"</span>                    <span class="ot">=</span> <span class="dv">05378</span>,</span>
+<span id="cb3-159"><a href="#cb3-159" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Rhein-Sieg-Kreis"</span>                              <span class="ot">=</span> <span class="dv">05382</span>,</span>
+<span id="cb3-160"><a href="#cb3-160" aria-hidden="true" tabindex="-1"></a>    <span class="st">"   Regierungsbezirk Münster"</span>                        <span class="ot">=</span> <span class="dv">05512</span><span class="sc">:</span><span class="dv">05570</span>,</span>
+<span id="cb3-161"><a href="#cb3-161" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Bottrop, Stadt"</span>                                <span class="ot">=</span> <span class="dv">05512</span>,</span>
+<span id="cb3-162"><a href="#cb3-162" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Gelsenkirchen, Stadt"</span>                          <span class="ot">=</span> <span class="dv">05513</span>,</span>
+<span id="cb3-163"><a href="#cb3-163" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Münster, Stadt"</span>                                <span class="ot">=</span> <span class="dv">05515</span>,</span>
+<span id="cb3-164"><a href="#cb3-164" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Borken, Kreis"</span>                                 <span class="ot">=</span> <span class="dv">05554</span>,</span>
+<span id="cb3-165"><a href="#cb3-165" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Coesfeld, Kreis"</span>                               <span class="ot">=</span> <span class="dv">05558</span>,</span>
+<span id="cb3-166"><a href="#cb3-166" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Recklinghausen, Kreis"</span>                         <span class="ot">=</span> <span class="dv">05562</span>,</span>
+<span id="cb3-167"><a href="#cb3-167" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Steinfurt, Kreis"</span>                              <span class="ot">=</span> <span class="dv">05566</span>,</span>
+<span id="cb3-168"><a href="#cb3-168" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Warendorf, Kreis"</span>                              <span class="ot">=</span> <span class="dv">05570</span>,</span>
+<span id="cb3-169"><a href="#cb3-169" aria-hidden="true" tabindex="-1"></a>    <span class="st">"   Regierungsbezirk Detmold"</span>                        <span class="ot">=</span> <span class="dv">05711</span><span class="sc">:</span><span class="dv">05774</span>,</span>
+<span id="cb3-170"><a href="#cb3-170" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Bielefeld, Stadt"</span>                              <span class="ot">=</span> <span class="dv">05711</span>,</span>
+<span id="cb3-171"><a href="#cb3-171" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Gütersloh, Kreis"</span>                              <span class="ot">=</span> <span class="dv">05754</span>,</span>
+<span id="cb3-172"><a href="#cb3-172" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Herford, Kreis"</span>                                <span class="ot">=</span> <span class="dv">05758</span>,</span>
+<span id="cb3-173"><a href="#cb3-173" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Höxter, Kreis"</span>                                 <span class="ot">=</span> <span class="dv">05762</span>,</span>
+<span id="cb3-174"><a href="#cb3-174" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Lippe, Kreis"</span>                                  <span class="ot">=</span> <span class="dv">05766</span>,</span>
+<span id="cb3-175"><a href="#cb3-175" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Minden-Lübbecke, Kreis"</span>                        <span class="ot">=</span> <span class="dv">05770</span>,</span>
+<span id="cb3-176"><a href="#cb3-176" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Paderborn, Kreis"</span>                              <span class="ot">=</span> <span class="dv">05774</span>,</span>
+<span id="cb3-177"><a href="#cb3-177" aria-hidden="true" tabindex="-1"></a>    <span class="st">"   Regierungsbezirk Arnsberg"</span>                       <span class="ot">=</span> <span class="dv">05911</span><span class="sc">:</span><span class="dv">05978</span>,</span>
+<span id="cb3-178"><a href="#cb3-178" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Bochum, Stadt"</span>                                 <span class="ot">=</span> <span class="dv">05911</span>,</span>
+<span id="cb3-179"><a href="#cb3-179" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Dortmund, Stadt"</span>                               <span class="ot">=</span> <span class="dv">05913</span>,</span>
+<span id="cb3-180"><a href="#cb3-180" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Hagen, Stadt"</span>                                  <span class="ot">=</span> <span class="dv">05914</span>,</span>
+<span id="cb3-181"><a href="#cb3-181" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Hamm, Stadt"</span>                                   <span class="ot">=</span> <span class="dv">05915</span>,</span>
+<span id="cb3-182"><a href="#cb3-182" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Herne, Stadt"</span>                                  <span class="ot">=</span> <span class="dv">05916</span>,</span>
+<span id="cb3-183"><a href="#cb3-183" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Ennepe-Ruhr-Kreis"</span>                             <span class="ot">=</span> <span class="dv">05954</span>,</span>
+<span id="cb3-184"><a href="#cb3-184" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Hochsauerlandkreis"</span>                            <span class="ot">=</span> <span class="dv">05958</span>,</span>
+<span id="cb3-185"><a href="#cb3-185" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Märkischer Kreis"</span>                              <span class="ot">=</span> <span class="dv">05962</span>,</span>
+<span id="cb3-186"><a href="#cb3-186" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Olpe, Kreis"</span>                                   <span class="ot">=</span> <span class="dv">05966</span>,</span>
+<span id="cb3-187"><a href="#cb3-187" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Siegen-Wittgenstein, Kreis"</span>                    <span class="ot">=</span> <span class="dv">05970</span>,</span>
+<span id="cb3-188"><a href="#cb3-188" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Soest, Kreis"</span>                                  <span class="ot">=</span> <span class="dv">05974</span>,</span>
+<span id="cb3-189"><a href="#cb3-189" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Unna, Kreis"</span>                                   <span class="ot">=</span> <span class="dv">05978</span>,</span>
+<span id="cb3-190"><a href="#cb3-190" aria-hidden="true" tabindex="-1"></a>    <span class="st">" Hessen"</span>                                            <span class="ot">=</span> <span class="dv">06411</span><span class="sc">:</span><span class="dv">06636</span>,</span>
+<span id="cb3-191"><a href="#cb3-191" aria-hidden="true" tabindex="-1"></a>    <span class="st">"   Regierungsbezirk Darmstadt"</span>                      <span class="ot">=</span> <span class="dv">06411</span><span class="sc">:</span><span class="dv">06440</span>,</span>
+<span id="cb3-192"><a href="#cb3-192" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Darmstadt, Stadt"</span>                              <span class="ot">=</span> <span class="dv">06411</span>,</span>
+<span id="cb3-193"><a href="#cb3-193" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Frankfurt am Main, Stadt"</span>                      <span class="ot">=</span> <span class="dv">06412</span>,</span>
+<span id="cb3-194"><a href="#cb3-194" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Offenbach am Main, Stadt"</span>                      <span class="ot">=</span> <span class="dv">06413</span>,</span>
+<span id="cb3-195"><a href="#cb3-195" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Wiesbaden, Landeshauptstadt"</span>                   <span class="ot">=</span> <span class="dv">06414</span>,</span>
+<span id="cb3-196"><a href="#cb3-196" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Bergstraße, Landkreis"</span>                         <span class="ot">=</span> <span class="dv">06431</span>,</span>
+<span id="cb3-197"><a href="#cb3-197" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Darmstadt-Dieburg, Landkreis"</span>                  <span class="ot">=</span> <span class="dv">06432</span>,</span>
+<span id="cb3-198"><a href="#cb3-198" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Groß-Gerau, Landkreis"</span>                         <span class="ot">=</span> <span class="dv">06433</span>,</span>
+<span id="cb3-199"><a href="#cb3-199" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Hochtaunuskreis"</span>                               <span class="ot">=</span> <span class="dv">06434</span>,</span>
+<span id="cb3-200"><a href="#cb3-200" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Main-Kinzig-Kreis"</span>                             <span class="ot">=</span> <span class="dv">06435</span>,</span>
+<span id="cb3-201"><a href="#cb3-201" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Main-Taunus-Kreis"</span>                             <span class="ot">=</span> <span class="dv">06436</span>,</span>
+<span id="cb3-202"><a href="#cb3-202" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Odenwaldkreis"</span>                                 <span class="ot">=</span> <span class="dv">06437</span>,</span>
+<span id="cb3-203"><a href="#cb3-203" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Offenbach, Landkreis"</span>                          <span class="ot">=</span> <span class="dv">06438</span>,</span>
+<span id="cb3-204"><a href="#cb3-204" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Rheingau-Taunus-Kreis"</span>                         <span class="ot">=</span> <span class="dv">06439</span>,</span>
+<span id="cb3-205"><a href="#cb3-205" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Wetteraukreis"</span>                                 <span class="ot">=</span> <span class="dv">06440</span>,</span>
+<span id="cb3-206"><a href="#cb3-206" aria-hidden="true" tabindex="-1"></a>    <span class="st">"   Regierungsbezirk Gießen"</span>                         <span class="ot">=</span> <span class="dv">06531</span><span class="sc">:</span><span class="dv">06535</span>,</span>
+<span id="cb3-207"><a href="#cb3-207" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Gießen, Landkreis"</span>                             <span class="ot">=</span> <span class="dv">06531</span>,</span>
+<span id="cb3-208"><a href="#cb3-208" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Lahn-Dill-Kreis"</span>                               <span class="ot">=</span> <span class="dv">06532</span>,</span>
+<span id="cb3-209"><a href="#cb3-209" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Limburg-Weilburg, Landkreis"</span>                   <span class="ot">=</span> <span class="dv">06533</span>,</span>
+<span id="cb3-210"><a href="#cb3-210" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Marburg-Biedenkopf, Landkreis"</span>                 <span class="ot">=</span> <span class="dv">06534</span>,</span>
+<span id="cb3-211"><a href="#cb3-211" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Vogelsbergkreis"</span>                               <span class="ot">=</span> <span class="dv">06535</span>,</span>
+<span id="cb3-212"><a href="#cb3-212" aria-hidden="true" tabindex="-1"></a>    <span class="st">"   Regierungsbezirk Kassel"</span>                         <span class="ot">=</span> <span class="dv">06611</span><span class="sc">:</span><span class="dv">06636</span>,</span>
+<span id="cb3-213"><a href="#cb3-213" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Kassel, Stadt"</span>                                 <span class="ot">=</span> <span class="dv">06611</span>,</span>
+<span id="cb3-214"><a href="#cb3-214" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Fulda, Landkreis"</span>                              <span class="ot">=</span> <span class="dv">06631</span>,</span>
+<span id="cb3-215"><a href="#cb3-215" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Hersfeld-Rotenburg, Landkreis"</span>                 <span class="ot">=</span> <span class="dv">06632</span>,</span>
+<span id="cb3-216"><a href="#cb3-216" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Kassel, Landkreis"</span>                             <span class="ot">=</span> <span class="dv">06633</span>,</span>
+<span id="cb3-217"><a href="#cb3-217" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Schwalm-Eder-Kreis"</span>                            <span class="ot">=</span> <span class="dv">06634</span>,</span>
+<span id="cb3-218"><a href="#cb3-218" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Waldeck-Frankenberg, Landkreis"</span>                <span class="ot">=</span> <span class="dv">06635</span>,</span>
+<span id="cb3-219"><a href="#cb3-219" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Werra-Meißner-Kreis"</span>                           <span class="ot">=</span> <span class="dv">06636</span>,</span>
+<span id="cb3-220"><a href="#cb3-220" aria-hidden="true" tabindex="-1"></a>    <span class="st">" Rheinland-Pfalz"</span>                                   <span class="ot">=</span> <span class="dv">07111</span><span class="sc">:</span><span class="dv">07340</span>,</span>
+<span id="cb3-221"><a href="#cb3-221" aria-hidden="true" tabindex="-1"></a>    <span class="st">"   Ehemaliger Regierungsbezirk Koblenz"</span>             <span class="ot">=</span> <span class="dv">07111</span><span class="sc">:</span><span class="dv">07143</span>,</span>
+<span id="cb3-222"><a href="#cb3-222" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Koblenz, Stadt"</span>                                <span class="ot">=</span> <span class="dv">07111</span>,</span>
+<span id="cb3-223"><a href="#cb3-223" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Ahrweiler, Landkreis"</span>                          <span class="ot">=</span> <span class="dv">07131</span>,</span>
+<span id="cb3-224"><a href="#cb3-224" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Altenkirchen (Westerwald), Landkreis"</span>          <span class="ot">=</span> <span class="dv">07132</span>,</span>
+<span id="cb3-225"><a href="#cb3-225" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Bad Kreuznach, Landkreis"</span>                      <span class="ot">=</span> <span class="dv">07133</span>,</span>
+<span id="cb3-226"><a href="#cb3-226" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Birkenfeld, Landkreis"</span>                         <span class="ot">=</span> <span class="dv">07134</span>,</span>
+<span id="cb3-227"><a href="#cb3-227" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Cochem-Zell, Landkreis"</span>                        <span class="ot">=</span> <span class="dv">07135</span>,</span>
+<span id="cb3-228"><a href="#cb3-228" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Mayen-Koblenz, Landkreis"</span>                      <span class="ot">=</span> <span class="dv">07137</span>,</span>
+<span id="cb3-229"><a href="#cb3-229" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Neuwied, Landkreis"</span>                            <span class="ot">=</span> <span class="dv">07138</span>,</span>
+<span id="cb3-230"><a href="#cb3-230" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Rhein-Hunsrück-Kreis"</span>                          <span class="ot">=</span> <span class="dv">07140</span>,</span>
+<span id="cb3-231"><a href="#cb3-231" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Rhein-Lahn-Kreis"</span>                              <span class="ot">=</span> <span class="dv">07141</span>,</span>
+<span id="cb3-232"><a href="#cb3-232" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Westerwaldkreis"</span>                               <span class="ot">=</span> <span class="dv">07143</span>,</span>
+<span id="cb3-233"><a href="#cb3-233" aria-hidden="true" tabindex="-1"></a>    <span class="st">"   Ehemaliger Regierungsbezirk Trier"</span>               <span class="ot">=</span> <span class="dv">07211</span><span class="sc">:</span><span class="dv">07235</span>,</span>
+<span id="cb3-234"><a href="#cb3-234" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Trier, Stadt"</span>                                  <span class="ot">=</span> <span class="dv">07211</span>,</span>
+<span id="cb3-235"><a href="#cb3-235" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Bernkastel-Wittlich, Landkreis"</span>                <span class="ot">=</span> <span class="dv">07231</span>,</span>
+<span id="cb3-236"><a href="#cb3-236" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Eifelkreis Bitburg-Prüm"</span>                       <span class="ot">=</span> <span class="dv">07232</span>,</span>
+<span id="cb3-237"><a href="#cb3-237" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Vulkaneifel, Landkreis"</span>                        <span class="ot">=</span> <span class="dv">07233</span>,</span>
+<span id="cb3-238"><a href="#cb3-238" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Trier-Saarburg, Landkreis"</span>                     <span class="ot">=</span> <span class="dv">07235</span>,</span>
+<span id="cb3-239"><a href="#cb3-239" aria-hidden="true" tabindex="-1"></a>    <span class="st">"   Ehemaliger Regierungsbezirk Rheinhessen-Pfalz"</span>   <span class="ot">=</span> <span class="dv">07311</span><span class="sc">:</span><span class="dv">07340</span>,</span>
+<span id="cb3-240"><a href="#cb3-240" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Frankenthal (Pfalz), Stadt"</span>                    <span class="ot">=</span> <span class="dv">07311</span>,</span>
+<span id="cb3-241"><a href="#cb3-241" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Kaiserslautern, Stadt"</span>                         <span class="ot">=</span> <span class="dv">07312</span>,</span>
+<span id="cb3-242"><a href="#cb3-242" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Landau in der Pfalz, Stadt"</span>                    <span class="ot">=</span> <span class="dv">07313</span>,</span>
+<span id="cb3-243"><a href="#cb3-243" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Ludwigshafen am Rhein, Stadt"</span>                  <span class="ot">=</span> <span class="dv">07314</span>,</span>
+<span id="cb3-244"><a href="#cb3-244" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Mainz, Stadt"</span>                                  <span class="ot">=</span> <span class="dv">07315</span>,</span>
+<span id="cb3-245"><a href="#cb3-245" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Neustadt an der Weinstraße, Stadt"</span>             <span class="ot">=</span> <span class="dv">07316</span>,</span>
+<span id="cb3-246"><a href="#cb3-246" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Pirmasens, Stadt"</span>                              <span class="ot">=</span> <span class="dv">07317</span>,</span>
+<span id="cb3-247"><a href="#cb3-247" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Speyer, Stadt"</span>                                 <span class="ot">=</span> <span class="dv">07318</span>,</span>
+<span id="cb3-248"><a href="#cb3-248" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Worms, Stadt"</span>                                  <span class="ot">=</span> <span class="dv">07319</span>,</span>
+<span id="cb3-249"><a href="#cb3-249" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Zweibrücken, Stadt"</span>                            <span class="ot">=</span> <span class="dv">07320</span>,</span>
+<span id="cb3-250"><a href="#cb3-250" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Alzey-Worms, Landkreis"</span>                        <span class="ot">=</span> <span class="dv">07331</span>,</span>
+<span id="cb3-251"><a href="#cb3-251" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Bad Dürkheim, Landkreis"</span>                       <span class="ot">=</span> <span class="dv">07332</span>,</span>
+<span id="cb3-252"><a href="#cb3-252" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Donnersbergkreis"</span>                              <span class="ot">=</span> <span class="dv">07333</span>,</span>
+<span id="cb3-253"><a href="#cb3-253" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Germersheim, Landkreis"</span>                        <span class="ot">=</span> <span class="dv">07334</span>,</span>
+<span id="cb3-254"><a href="#cb3-254" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Kaiserslautern, Landkreis"</span>                     <span class="ot">=</span> <span class="dv">07335</span>,</span>
+<span id="cb3-255"><a href="#cb3-255" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Kusel, Landkreis"</span>                              <span class="ot">=</span> <span class="dv">07336</span>,</span>
+<span id="cb3-256"><a href="#cb3-256" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Südliche Weinstraße, Landkreis"</span>                <span class="ot">=</span> <span class="dv">07337</span>,</span>
+<span id="cb3-257"><a href="#cb3-257" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Rhein-Pfalz-Kreis"</span>                             <span class="ot">=</span> <span class="dv">07338</span>,</span>
+<span id="cb3-258"><a href="#cb3-258" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Mainz-Bingen, Landkreis"</span>                       <span class="ot">=</span> <span class="dv">07339</span>,</span>
+<span id="cb3-259"><a href="#cb3-259" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Südwestpfalz, Landkreis"</span>                       <span class="ot">=</span> <span class="dv">07340</span>,</span>
+<span id="cb3-260"><a href="#cb3-260" aria-hidden="true" tabindex="-1"></a>    <span class="st">" Baden-Württemberg"</span>                                 <span class="ot">=</span> <span class="dv">08111</span><span class="sc">:</span><span class="dv">08437</span>,</span>
+<span id="cb3-261"><a href="#cb3-261" aria-hidden="true" tabindex="-1"></a>    <span class="st">"   Regierungsbezirk Stuttgart"</span>                      <span class="ot">=</span> <span class="dv">08111</span><span class="sc">:</span><span class="dv">08136</span>,</span>
+<span id="cb3-262"><a href="#cb3-262" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Stuttgart, Stadtkreis"</span>                         <span class="ot">=</span> <span class="dv">08111</span>,</span>
+<span id="cb3-263"><a href="#cb3-263" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Böblingen, Landkreis"</span>                          <span class="ot">=</span> <span class="dv">08115</span>,</span>
+<span id="cb3-264"><a href="#cb3-264" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Esslingen, Landkreis"</span>                          <span class="ot">=</span> <span class="dv">08116</span>,</span>
+<span id="cb3-265"><a href="#cb3-265" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Göppingen, Landkreis"</span>                          <span class="ot">=</span> <span class="dv">08117</span>,</span>
+<span id="cb3-266"><a href="#cb3-266" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Ludwigsburg, Landkreis"</span>                        <span class="ot">=</span> <span class="dv">08118</span>,</span>
+<span id="cb3-267"><a href="#cb3-267" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Rems-Murr-Kreis"</span>                               <span class="ot">=</span> <span class="dv">08119</span>,</span>
+<span id="cb3-268"><a href="#cb3-268" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Heilbronn, Stadtkreis"</span>                         <span class="ot">=</span> <span class="dv">08121</span>,</span>
+<span id="cb3-269"><a href="#cb3-269" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Heilbronn, Landkreis"</span>                          <span class="ot">=</span> <span class="dv">08125</span>,</span>
+<span id="cb3-270"><a href="#cb3-270" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Hohenlohekreis"</span>                                <span class="ot">=</span> <span class="dv">08126</span>,</span>
+<span id="cb3-271"><a href="#cb3-271" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Schwäbisch Hall, Landkreis"</span>                    <span class="ot">=</span> <span class="dv">08127</span>,</span>
+<span id="cb3-272"><a href="#cb3-272" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Main-Tauber-Kreis"</span>                             <span class="ot">=</span> <span class="dv">08128</span>,</span>
+<span id="cb3-273"><a href="#cb3-273" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Heidenheim, Landkreis"</span>                         <span class="ot">=</span> <span class="dv">08135</span>,</span>
+<span id="cb3-274"><a href="#cb3-274" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Ostalbkreis"</span>                                   <span class="ot">=</span> <span class="dv">08136</span>,</span>
+<span id="cb3-275"><a href="#cb3-275" aria-hidden="true" tabindex="-1"></a>    <span class="st">"   Regierungsbezirk Karlsruhe"</span>                      <span class="ot">=</span> <span class="dv">08211</span><span class="sc">:</span><span class="dv">08237</span>,</span>
+<span id="cb3-276"><a href="#cb3-276" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Baden-Baden, Stadtkreis"</span>                       <span class="ot">=</span> <span class="dv">08211</span>,</span>
+<span id="cb3-277"><a href="#cb3-277" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Karlsruhe, Stadtkreis"</span>                         <span class="ot">=</span> <span class="dv">08212</span>,</span>
+<span id="cb3-278"><a href="#cb3-278" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Karlsruhe, Landkreis"</span>                          <span class="ot">=</span> <span class="dv">08215</span>,</span>
+<span id="cb3-279"><a href="#cb3-279" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Rastatt, Landkreis"</span>                            <span class="ot">=</span> <span class="dv">08216</span>,</span>
+<span id="cb3-280"><a href="#cb3-280" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Heidelberg, Stadtkreis"</span>                        <span class="ot">=</span> <span class="dv">08221</span>,</span>
+<span id="cb3-281"><a href="#cb3-281" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Mannheim, Stadtkreis"</span>                          <span class="ot">=</span> <span class="dv">08222</span>,</span>
+<span id="cb3-282"><a href="#cb3-282" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Neckar-Odenwald-Kreis"</span>                         <span class="ot">=</span> <span class="dv">08225</span>,</span>
+<span id="cb3-283"><a href="#cb3-283" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Rhein-Neckar-Kreis"</span>                            <span class="ot">=</span> <span class="dv">08226</span>,</span>
+<span id="cb3-284"><a href="#cb3-284" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Pforzheim, Stadtkreis"</span>                         <span class="ot">=</span> <span class="dv">08231</span>,</span>
+<span id="cb3-285"><a href="#cb3-285" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Calw, Landkreis"</span>                               <span class="ot">=</span> <span class="dv">08235</span>,</span>
+<span id="cb3-286"><a href="#cb3-286" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Enzkreis"</span>                                      <span class="ot">=</span> <span class="dv">08236</span>,</span>
+<span id="cb3-287"><a href="#cb3-287" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Freudenstadt, Landkreis"</span>                       <span class="ot">=</span> <span class="dv">08237</span>,</span>
+<span id="cb3-288"><a href="#cb3-288" aria-hidden="true" tabindex="-1"></a>    <span class="st">"   Regierungsbezirk Freiburg"</span>                       <span class="ot">=</span> <span class="dv">08311</span><span class="sc">:</span><span class="dv">08337</span>,</span>
+<span id="cb3-289"><a href="#cb3-289" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Freiburg im Breisgau, Stadtkreis"</span>              <span class="ot">=</span> <span class="dv">08311</span>,</span>
+<span id="cb3-290"><a href="#cb3-290" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Breisgau-Hochschwarzwald, Landkreis"</span>           <span class="ot">=</span> <span class="dv">08315</span>,</span>
+<span id="cb3-291"><a href="#cb3-291" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Emmendingen, Landkreis"</span>                        <span class="ot">=</span> <span class="dv">08316</span>,</span>
+<span id="cb3-292"><a href="#cb3-292" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Ortenaukreis"</span>                                  <span class="ot">=</span> <span class="dv">08317</span>,</span>
+<span id="cb3-293"><a href="#cb3-293" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Rottweil, Landkreis"</span>                           <span class="ot">=</span> <span class="dv">08325</span>,</span>
+<span id="cb3-294"><a href="#cb3-294" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Schwarzwald-Baar-Kreis"</span>                        <span class="ot">=</span> <span class="dv">08326</span>,</span>
+<span id="cb3-295"><a href="#cb3-295" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Tuttlingen, Landkreis"</span>                         <span class="ot">=</span> <span class="dv">08327</span>,</span>
+<span id="cb3-296"><a href="#cb3-296" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Konstanz, Landkreis"</span>                           <span class="ot">=</span> <span class="dv">08335</span>,</span>
+<span id="cb3-297"><a href="#cb3-297" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Lörrach, Landkreis"</span>                            <span class="ot">=</span> <span class="dv">08336</span>,</span>
+<span id="cb3-298"><a href="#cb3-298" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Waldshut, Landkreis"</span>                           <span class="ot">=</span> <span class="dv">08337</span>,</span>
+<span id="cb3-299"><a href="#cb3-299" aria-hidden="true" tabindex="-1"></a>    <span class="st">"   Regierungsbezirk Tübingen"</span>                       <span class="ot">=</span> <span class="dv">08411</span><span class="sc">:</span><span class="dv">08437</span>,</span>
+<span id="cb3-300"><a href="#cb3-300" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Reutlingen, Landkreis"</span>                         <span class="ot">=</span> <span class="dv">08415</span>,</span>
+<span id="cb3-301"><a href="#cb3-301" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Tübingen, Landkreis"</span>                           <span class="ot">=</span> <span class="dv">08416</span>,</span>
+<span id="cb3-302"><a href="#cb3-302" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Zollernalbkreis"</span>                               <span class="ot">=</span> <span class="dv">08417</span>,</span>
+<span id="cb3-303"><a href="#cb3-303" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Ulm, Stadtkreis"</span>                               <span class="ot">=</span> <span class="dv">08421</span>,</span>
+<span id="cb3-304"><a href="#cb3-304" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Alb-Donau-Kreis"</span>                               <span class="ot">=</span> <span class="dv">08425</span>,</span>
+<span id="cb3-305"><a href="#cb3-305" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Biberach, Landkreis"</span>                           <span class="ot">=</span> <span class="dv">08426</span>,</span>
+<span id="cb3-306"><a href="#cb3-306" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Bodenseekreis"</span>                                 <span class="ot">=</span> <span class="dv">08435</span>,</span>
+<span id="cb3-307"><a href="#cb3-307" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Ravensburg, Landkreis"</span>                         <span class="ot">=</span> <span class="dv">08436</span>,</span>
+<span id="cb3-308"><a href="#cb3-308" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Sigmaringen, Landkreis"</span>                        <span class="ot">=</span> <span class="dv">08437</span>,</span>
+<span id="cb3-309"><a href="#cb3-309" aria-hidden="true" tabindex="-1"></a>    <span class="st">" Bayern"</span>                                            <span class="ot">=</span> <span class="dv">09161</span><span class="sc">:</span><span class="dv">09780</span>,</span>
+<span id="cb3-310"><a href="#cb3-310" aria-hidden="true" tabindex="-1"></a>    <span class="st">"   Regierungsbezirk Oberbayern"</span>                     <span class="ot">=</span> <span class="dv">09161</span><span class="sc">:</span><span class="dv">09190</span>,</span>
+<span id="cb3-311"><a href="#cb3-311" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Ingolstadt, Stadt"</span>                             <span class="ot">=</span> <span class="dv">09161</span>,</span>
+<span id="cb3-312"><a href="#cb3-312" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     München, Landeshauptstadt"</span>                     <span class="ot">=</span> <span class="dv">09162</span>,</span>
+<span id="cb3-313"><a href="#cb3-313" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Rosenheim, Stadt"</span>                              <span class="ot">=</span> <span class="dv">09163</span>,</span>
+<span id="cb3-314"><a href="#cb3-314" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Altötting, Landkreis"</span>                          <span class="ot">=</span> <span class="dv">09171</span>,</span>
+<span id="cb3-315"><a href="#cb3-315" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Berchtesgadener Land, Landkreis"</span>               <span class="ot">=</span> <span class="dv">09172</span>,</span>
+<span id="cb3-316"><a href="#cb3-316" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Bad Tölz-Wolfratshausen, Landkreis"</span>            <span class="ot">=</span> <span class="dv">09173</span>,</span>
+<span id="cb3-317"><a href="#cb3-317" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Dachau, Landkreis"</span>                             <span class="ot">=</span> <span class="dv">09174</span>,</span>
+<span id="cb3-318"><a href="#cb3-318" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Ebersberg, Landkreis"</span>                          <span class="ot">=</span> <span class="dv">09175</span>,</span>
+<span id="cb3-319"><a href="#cb3-319" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Eichstätt, Landkreis"</span>                          <span class="ot">=</span> <span class="dv">09176</span>,</span>
+<span id="cb3-320"><a href="#cb3-320" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Erding, Landkreis"</span>                             <span class="ot">=</span> <span class="dv">09177</span>,</span>
+<span id="cb3-321"><a href="#cb3-321" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Freising, Landkreis"</span>                           <span class="ot">=</span> <span class="dv">09178</span>,</span>
+<span id="cb3-322"><a href="#cb3-322" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Fürstenfeldbruck, Landkreis"</span>                   <span class="ot">=</span> <span class="dv">09179</span>,</span>
+<span id="cb3-323"><a href="#cb3-323" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Garmisch-Partenkirchen, Landkreis"</span>             <span class="ot">=</span> <span class="dv">09180</span>,</span>
+<span id="cb3-324"><a href="#cb3-324" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Landsberg am Lech, Landkreis"</span>                  <span class="ot">=</span> <span class="dv">09181</span>,</span>
+<span id="cb3-325"><a href="#cb3-325" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Miesbach, Landkreis"</span>                           <span class="ot">=</span> <span class="dv">09182</span>,</span>
+<span id="cb3-326"><a href="#cb3-326" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Mühldorf a.Inn, Landkreis"</span>                     <span class="ot">=</span> <span class="dv">09183</span>,</span>
+<span id="cb3-327"><a href="#cb3-327" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     München, Landkreis"</span>                            <span class="ot">=</span> <span class="dv">09184</span>,</span>
+<span id="cb3-328"><a href="#cb3-328" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Neuburg-Schrobenhausen, Landkreis"</span>             <span class="ot">=</span> <span class="dv">09185</span>,</span>
+<span id="cb3-329"><a href="#cb3-329" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Pfaffenhofen a.d.Ilm, Landkreis"</span>               <span class="ot">=</span> <span class="dv">09186</span>,</span>
+<span id="cb3-330"><a href="#cb3-330" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Rosenheim, Landkreis"</span>                          <span class="ot">=</span> <span class="dv">09187</span>,</span>
+<span id="cb3-331"><a href="#cb3-331" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Starnberg, Landkreis"</span>                          <span class="ot">=</span> <span class="dv">09188</span>,</span>
+<span id="cb3-332"><a href="#cb3-332" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Traunstein, Landkreis"</span>                         <span class="ot">=</span> <span class="dv">09189</span>,</span>
+<span id="cb3-333"><a href="#cb3-333" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Weilheim-Schongau, Landkreis"</span>                  <span class="ot">=</span> <span class="dv">09190</span>,</span>
+<span id="cb3-334"><a href="#cb3-334" aria-hidden="true" tabindex="-1"></a>    <span class="st">"   Regierungsbezirk Niederbayern"</span>                   <span class="ot">=</span> <span class="dv">09261</span><span class="sc">:</span><span class="dv">09279</span>,</span>
+<span id="cb3-335"><a href="#cb3-335" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Landshut, Stadt"</span>                               <span class="ot">=</span> <span class="dv">09261</span>,</span>
+<span id="cb3-336"><a href="#cb3-336" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Passau, Stadt"</span>                                 <span class="ot">=</span> <span class="dv">09262</span>,</span>
+<span id="cb3-337"><a href="#cb3-337" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Straubing, Stadt"</span>                              <span class="ot">=</span> <span class="dv">09263</span>,</span>
+<span id="cb3-338"><a href="#cb3-338" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Deggendorf, Landkreis"</span>                         <span class="ot">=</span> <span class="dv">09271</span>,</span>
+<span id="cb3-339"><a href="#cb3-339" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Freyung-Grafenau, Landkreis"</span>                   <span class="ot">=</span> <span class="dv">09272</span>,</span>
+<span id="cb3-340"><a href="#cb3-340" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Kelheim, Landkreis"</span>                            <span class="ot">=</span> <span class="dv">09273</span>,</span>
+<span id="cb3-341"><a href="#cb3-341" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Landshut, Landkreis"</span>                           <span class="ot">=</span> <span class="dv">09274</span>,</span>
+<span id="cb3-342"><a href="#cb3-342" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Passau, Landkreis"</span>                             <span class="ot">=</span> <span class="dv">09275</span>,</span>
+<span id="cb3-343"><a href="#cb3-343" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Regen, Landkreis"</span>                              <span class="ot">=</span> <span class="dv">09276</span>,</span>
+<span id="cb3-344"><a href="#cb3-344" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Rottal-Inn, Landkreis"</span>                         <span class="ot">=</span> <span class="dv">09277</span>,</span>
+<span id="cb3-345"><a href="#cb3-345" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Straubing-Bogen, Landkreis"</span>                    <span class="ot">=</span> <span class="dv">09278</span>,</span>
+<span id="cb3-346"><a href="#cb3-346" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Dingolfing-Landau, Landkreis"</span>                  <span class="ot">=</span> <span class="dv">09279</span>,</span>
+<span id="cb3-347"><a href="#cb3-347" aria-hidden="true" tabindex="-1"></a>    <span class="st">"   Regierungsbezirk Oberpfalz"</span>                      <span class="ot">=</span> <span class="dv">09361</span><span class="sc">:</span><span class="dv">09377</span>,</span>
+<span id="cb3-348"><a href="#cb3-348" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Amberg, Stadt"</span>                                 <span class="ot">=</span> <span class="dv">09361</span>,</span>
+<span id="cb3-349"><a href="#cb3-349" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Regensburg, Stadt"</span>                             <span class="ot">=</span> <span class="dv">09362</span>,</span>
+<span id="cb3-350"><a href="#cb3-350" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Weiden i.d.OPf., Stadt"</span>                        <span class="ot">=</span> <span class="dv">09363</span>,</span>
+<span id="cb3-351"><a href="#cb3-351" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Amberg-Sulzbach, Landkreis"</span>                    <span class="ot">=</span> <span class="dv">09371</span>,</span>
+<span id="cb3-352"><a href="#cb3-352" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Cham, Landkreis"</span>                               <span class="ot">=</span> <span class="dv">09372</span>,</span>
+<span id="cb3-353"><a href="#cb3-353" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Neumarkt i.d.OPf., Landkreis"</span>                  <span class="ot">=</span> <span class="dv">09373</span>,</span>
+<span id="cb3-354"><a href="#cb3-354" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Neustadt a.d.Waldnaab, Landkreis"</span>              <span class="ot">=</span> <span class="dv">09374</span>,</span>
+<span id="cb3-355"><a href="#cb3-355" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Regensburg, Landkreis"</span>                         <span class="ot">=</span> <span class="dv">09375</span>,</span>
+<span id="cb3-356"><a href="#cb3-356" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Schwandorf, Landkreis"</span>                         <span class="ot">=</span> <span class="dv">09376</span>,</span>
+<span id="cb3-357"><a href="#cb3-357" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Tirschenreuth, Landkreis"</span>                      <span class="ot">=</span> <span class="dv">09377</span>,</span>
+<span id="cb3-358"><a href="#cb3-358" aria-hidden="true" tabindex="-1"></a>    <span class="st">"   Regierungsbezirk Oberfranken"</span>                    <span class="ot">=</span> <span class="dv">09461</span><span class="sc">:</span><span class="dv">09479</span>,</span>
+<span id="cb3-359"><a href="#cb3-359" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Bamberg, Stadt"</span>                                <span class="ot">=</span> <span class="dv">09461</span>,</span>
+<span id="cb3-360"><a href="#cb3-360" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Bayreuth, Stadt"</span>                               <span class="ot">=</span> <span class="dv">09462</span>,</span>
+<span id="cb3-361"><a href="#cb3-361" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Coburg, Stadt"</span>                                 <span class="ot">=</span> <span class="dv">09463</span>,</span>
+<span id="cb3-362"><a href="#cb3-362" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Hof, Stadt"</span>                                    <span class="ot">=</span> <span class="dv">09464</span>,</span>
+<span id="cb3-363"><a href="#cb3-363" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Bamberg, Landkreis"</span>                            <span class="ot">=</span> <span class="dv">09471</span>,</span>
+<span id="cb3-364"><a href="#cb3-364" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Bayreuth, Landkreis"</span>                           <span class="ot">=</span> <span class="dv">09472</span>,</span>
+<span id="cb3-365"><a href="#cb3-365" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Coburg, Landkreis"</span>                             <span class="ot">=</span> <span class="dv">09473</span>,</span>
+<span id="cb3-366"><a href="#cb3-366" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Forchheim, Landkreis"</span>                          <span class="ot">=</span> <span class="dv">09474</span>,</span>
+<span id="cb3-367"><a href="#cb3-367" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Hof, Landkreis"</span>                                <span class="ot">=</span> <span class="dv">09475</span>,</span>
+<span id="cb3-368"><a href="#cb3-368" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Kronach, Landkreis"</span>                            <span class="ot">=</span> <span class="dv">09476</span>,</span>
+<span id="cb3-369"><a href="#cb3-369" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Kulmbach, Landkreis"</span>                           <span class="ot">=</span> <span class="dv">09477</span>,</span>
+<span id="cb3-370"><a href="#cb3-370" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Lichtenfels, Landkreis"</span>                        <span class="ot">=</span> <span class="dv">09478</span>,</span>
+<span id="cb3-371"><a href="#cb3-371" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Wunsiedel i.Fichtelgebirge, Landkreis"</span>         <span class="ot">=</span> <span class="dv">09479</span>,</span>
+<span id="cb3-372"><a href="#cb3-372" aria-hidden="true" tabindex="-1"></a>    <span class="st">"   Regierungsbezirk Mittelfranken"</span>                  <span class="ot">=</span> <span class="dv">09561</span><span class="sc">:</span><span class="dv">09577</span>,</span>
+<span id="cb3-373"><a href="#cb3-373" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Ansbach, Stadt"</span>                                <span class="ot">=</span> <span class="dv">09561</span>,</span>
+<span id="cb3-374"><a href="#cb3-374" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Erlangen, Stadt"</span>                               <span class="ot">=</span> <span class="dv">09562</span>,</span>
+<span id="cb3-375"><a href="#cb3-375" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Fürth, Stadt"</span>                                  <span class="ot">=</span> <span class="dv">09563</span>,</span>
+<span id="cb3-376"><a href="#cb3-376" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Nürnberg, Stadt"</span>                               <span class="ot">=</span> <span class="dv">09564</span>,</span>
+<span id="cb3-377"><a href="#cb3-377" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Schwabach, Stadt"</span>                              <span class="ot">=</span> <span class="dv">09565</span>,</span>
+<span id="cb3-378"><a href="#cb3-378" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Ansbach, Landkreis"</span>                            <span class="ot">=</span> <span class="dv">09571</span>,</span>
+<span id="cb3-379"><a href="#cb3-379" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Erlangen-Höchstadt, Landkreis"</span>                 <span class="ot">=</span> <span class="dv">09572</span>,</span>
+<span id="cb3-380"><a href="#cb3-380" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Fürth, Landkreis"</span>                              <span class="ot">=</span> <span class="dv">09573</span>,</span>
+<span id="cb3-381"><a href="#cb3-381" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Nürnberger Land, Landkreis"</span>                    <span class="ot">=</span> <span class="dv">09574</span>,</span>
+<span id="cb3-382"><a href="#cb3-382" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Neustadt a.d.Aisch-Bad Windsheim, Landkreis"</span>   <span class="ot">=</span> <span class="dv">09575</span>,</span>
+<span id="cb3-383"><a href="#cb3-383" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Roth, Landkreis"</span>                               <span class="ot">=</span> <span class="dv">09576</span>,</span>
+<span id="cb3-384"><a href="#cb3-384" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Weißenburg-Gunzenhausen, Landkreis"</span>            <span class="ot">=</span> <span class="dv">09577</span>,</span>
+<span id="cb3-385"><a href="#cb3-385" aria-hidden="true" tabindex="-1"></a>    <span class="st">"   Regierungsbezirk Unterfranken"</span>                   <span class="ot">=</span> <span class="dv">09661</span><span class="sc">:</span><span class="dv">09679</span>,</span>
+<span id="cb3-386"><a href="#cb3-386" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Aschaffenburg, Stadt"</span>                          <span class="ot">=</span> <span class="dv">09661</span>,</span>
+<span id="cb3-387"><a href="#cb3-387" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Schweinfurt, Stadt"</span>                            <span class="ot">=</span> <span class="dv">09662</span>,</span>
+<span id="cb3-388"><a href="#cb3-388" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Würzburg, Stadt"</span>                               <span class="ot">=</span> <span class="dv">09663</span>,</span>
+<span id="cb3-389"><a href="#cb3-389" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Aschaffenburg, Landkreis"</span>                      <span class="ot">=</span> <span class="dv">09671</span>,</span>
+<span id="cb3-390"><a href="#cb3-390" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Bad Kissingen, Landkreis"</span>                      <span class="ot">=</span> <span class="dv">09672</span>,</span>
+<span id="cb3-391"><a href="#cb3-391" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Rhön-Grabfeld, Landkreis"</span>                      <span class="ot">=</span> <span class="dv">09673</span>,</span>
+<span id="cb3-392"><a href="#cb3-392" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Haßberge, Landkreis"</span>                           <span class="ot">=</span> <span class="dv">09674</span>,</span>
+<span id="cb3-393"><a href="#cb3-393" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Kitzingen, Landkreis"</span>                          <span class="ot">=</span> <span class="dv">09675</span>,</span>
+<span id="cb3-394"><a href="#cb3-394" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Miltenberg, Landkreis"</span>                         <span class="ot">=</span> <span class="dv">09676</span>,</span>
+<span id="cb3-395"><a href="#cb3-395" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Main-Spessart, Landkreis"</span>                      <span class="ot">=</span> <span class="dv">09677</span>,</span>
+<span id="cb3-396"><a href="#cb3-396" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Schweinfurt, Landkreis"</span>                        <span class="ot">=</span> <span class="dv">09678</span>,</span>
+<span id="cb3-397"><a href="#cb3-397" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Würzburg, Landkreis"</span>                           <span class="ot">=</span> <span class="dv">09679</span>,</span>
+<span id="cb3-398"><a href="#cb3-398" aria-hidden="true" tabindex="-1"></a>    <span class="st">"   Regierungsbezirk Schwaben"</span>                       <span class="ot">=</span> <span class="dv">09761</span><span class="sc">:</span><span class="dv">09780</span>,</span>
+<span id="cb3-399"><a href="#cb3-399" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Augsburg, Stadt"</span>                               <span class="ot">=</span> <span class="dv">09761</span>,</span>
+<span id="cb3-400"><a href="#cb3-400" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Kaufbeuren, Stadt"</span>                             <span class="ot">=</span> <span class="dv">09762</span>,</span>
+<span id="cb3-401"><a href="#cb3-401" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Kempten (Allgäu), Stadt"</span>                       <span class="ot">=</span> <span class="dv">09763</span>,</span>
+<span id="cb3-402"><a href="#cb3-402" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Memmingen, Stadt"</span>                              <span class="ot">=</span> <span class="dv">09764</span>,</span>
+<span id="cb3-403"><a href="#cb3-403" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Aichach-Friedberg, Landkreis"</span>                  <span class="ot">=</span> <span class="dv">09771</span>,</span>
+<span id="cb3-404"><a href="#cb3-404" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Augsburg, Landkreis"</span>                           <span class="ot">=</span> <span class="dv">09772</span>,</span>
+<span id="cb3-405"><a href="#cb3-405" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Dillingen a.d.Donau, Landkreis"</span>                <span class="ot">=</span> <span class="dv">09773</span>,</span>
+<span id="cb3-406"><a href="#cb3-406" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Günzburg, Landkreis"</span>                           <span class="ot">=</span> <span class="dv">09774</span>,</span>
+<span id="cb3-407"><a href="#cb3-407" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Neu-Ulm, Landkreis"</span>                            <span class="ot">=</span> <span class="dv">09775</span>,</span>
+<span id="cb3-408"><a href="#cb3-408" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Lindau (Bodensee), Landkreis"</span>                  <span class="ot">=</span> <span class="dv">09776</span>,</span>
+<span id="cb3-409"><a href="#cb3-409" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Ostallgäu, Landkreis"</span>                          <span class="ot">=</span> <span class="dv">09777</span>,</span>
+<span id="cb3-410"><a href="#cb3-410" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Unterallgäu, Landkreis"</span>                        <span class="ot">=</span> <span class="dv">09778</span>,</span>
+<span id="cb3-411"><a href="#cb3-411" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Donau-Ries, Landkreis"</span>                         <span class="ot">=</span> <span class="dv">09779</span>,</span>
+<span id="cb3-412"><a href="#cb3-412" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Oberallgäu, Landkreis"</span>                         <span class="ot">=</span> <span class="dv">09780</span>,</span>
+<span id="cb3-413"><a href="#cb3-413" aria-hidden="true" tabindex="-1"></a>    <span class="st">" Saarland"</span>                                          <span class="ot">=</span> <span class="dv">10041</span><span class="sc">:</span><span class="dv">10046</span>,</span>
+<span id="cb3-414"><a href="#cb3-414" aria-hidden="true" tabindex="-1"></a>    <span class="st">"   Regionalverband Saarbrücken"</span>                     <span class="ot">=</span> <span class="dv">10041</span>,</span>
+<span id="cb3-415"><a href="#cb3-415" aria-hidden="true" tabindex="-1"></a>    <span class="st">"   Merzig-Wadern, Landkreis"</span>                        <span class="ot">=</span> <span class="dv">10042</span>,</span>
+<span id="cb3-416"><a href="#cb3-416" aria-hidden="true" tabindex="-1"></a>    <span class="st">"   Neunkirchen, Landkreis"</span>                          <span class="ot">=</span> <span class="dv">10043</span>,</span>
+<span id="cb3-417"><a href="#cb3-417" aria-hidden="true" tabindex="-1"></a>    <span class="st">"   Saarlouis, Landkreis"</span>                            <span class="ot">=</span> <span class="dv">10044</span>,</span>
+<span id="cb3-418"><a href="#cb3-418" aria-hidden="true" tabindex="-1"></a>    <span class="st">"   Saarpfalz-Kreis"</span>                                 <span class="ot">=</span> <span class="dv">10045</span>,</span>
+<span id="cb3-419"><a href="#cb3-419" aria-hidden="true" tabindex="-1"></a>    <span class="st">"   St. Wendel, Landkreis"</span>                           <span class="ot">=</span> <span class="dv">10046</span>,</span>
+<span id="cb3-420"><a href="#cb3-420" aria-hidden="true" tabindex="-1"></a>    <span class="st">" Berlin"</span>                                            <span class="ot">=</span> <span class="dv">11000</span>,</span>
+<span id="cb3-421"><a href="#cb3-421" aria-hidden="true" tabindex="-1"></a>    <span class="st">"   Berlin, Stadt"</span>                                   <span class="ot">=</span> <span class="dv">11000</span>,</span>
+<span id="cb3-422"><a href="#cb3-422" aria-hidden="true" tabindex="-1"></a>    <span class="st">" Brandenburg"</span>                                       <span class="ot">=</span> <span class="dv">12051</span><span class="sc">:</span><span class="dv">12073</span>,</span>
+<span id="cb3-423"><a href="#cb3-423" aria-hidden="true" tabindex="-1"></a>    <span class="st">"   Brandenburg an der Havel, Stadt"</span>                 <span class="ot">=</span> <span class="dv">12051</span>,</span>
+<span id="cb3-424"><a href="#cb3-424" aria-hidden="true" tabindex="-1"></a>    <span class="st">"   Cottbus, Stadt"</span>                                  <span class="ot">=</span> <span class="dv">12052</span>,</span>
+<span id="cb3-425"><a href="#cb3-425" aria-hidden="true" tabindex="-1"></a>    <span class="st">"   Frankfurt (Oder), Stadt"</span>                         <span class="ot">=</span> <span class="dv">12053</span>,</span>
+<span id="cb3-426"><a href="#cb3-426" aria-hidden="true" tabindex="-1"></a>    <span class="st">"   Potsdam, Stadt"</span>                                  <span class="ot">=</span> <span class="dv">12054</span>,</span>
+<span id="cb3-427"><a href="#cb3-427" aria-hidden="true" tabindex="-1"></a>    <span class="st">"   Barnim, Landkreis"</span>                               <span class="ot">=</span> <span class="dv">12060</span>,</span>
+<span id="cb3-428"><a href="#cb3-428" aria-hidden="true" tabindex="-1"></a>    <span class="st">"   Dahme-Spreewald, Landkreis"</span>                      <span class="ot">=</span> <span class="dv">12061</span>,</span>
+<span id="cb3-429"><a href="#cb3-429" aria-hidden="true" tabindex="-1"></a>    <span class="st">"   Elbe-Elster, Landkreis"</span>                          <span class="ot">=</span> <span class="dv">12062</span>,</span>
+<span id="cb3-430"><a href="#cb3-430" aria-hidden="true" tabindex="-1"></a>    <span class="st">"   Havelland, Landkreis"</span>                            <span class="ot">=</span> <span class="dv">12063</span>,</span>
+<span id="cb3-431"><a href="#cb3-431" aria-hidden="true" tabindex="-1"></a>    <span class="st">"   Märkisch-Oderland, Landkreis"</span>                    <span class="ot">=</span> <span class="dv">12064</span>,</span>
+<span id="cb3-432"><a href="#cb3-432" aria-hidden="true" tabindex="-1"></a>    <span class="st">"   Oberhavel, Landkreis"</span>                            <span class="ot">=</span> <span class="dv">12065</span>,</span>
+<span id="cb3-433"><a href="#cb3-433" aria-hidden="true" tabindex="-1"></a>    <span class="st">"   Oberspreewald-Lausitz, Landkreis"</span>                <span class="ot">=</span> <span class="dv">12066</span>,</span>
+<span id="cb3-434"><a href="#cb3-434" aria-hidden="true" tabindex="-1"></a>    <span class="st">"   Oder-Spree, Landkreis"</span>                           <span class="ot">=</span> <span class="dv">12067</span>,</span>
+<span id="cb3-435"><a href="#cb3-435" aria-hidden="true" tabindex="-1"></a>    <span class="st">"   Ostprignitz-Ruppin, Landkreis"</span>                   <span class="ot">=</span> <span class="dv">12068</span>,</span>
+<span id="cb3-436"><a href="#cb3-436" aria-hidden="true" tabindex="-1"></a>    <span class="st">"   Potsdam-Mittelmark, Landkreis"</span>                   <span class="ot">=</span> <span class="dv">12069</span>,</span>
+<span id="cb3-437"><a href="#cb3-437" aria-hidden="true" tabindex="-1"></a>    <span class="st">"   Prignitz, Landkreis"</span>                             <span class="ot">=</span> <span class="dv">12070</span>,</span>
+<span id="cb3-438"><a href="#cb3-438" aria-hidden="true" tabindex="-1"></a>    <span class="st">"   Spree-Neiße, Landkreis"</span>                          <span class="ot">=</span> <span class="dv">12071</span>,</span>
+<span id="cb3-439"><a href="#cb3-439" aria-hidden="true" tabindex="-1"></a>    <span class="st">"   Teltow-Fläming, Landkreis"</span>                       <span class="ot">=</span> <span class="dv">12072</span>,</span>
+<span id="cb3-440"><a href="#cb3-440" aria-hidden="true" tabindex="-1"></a>    <span class="st">"   Uckermark, Landkreis"</span>                            <span class="ot">=</span> <span class="dv">12073</span>,</span>
+<span id="cb3-441"><a href="#cb3-441" aria-hidden="true" tabindex="-1"></a>    <span class="st">" Mecklenburg-Vorpommern"</span>                            <span class="ot">=</span> <span class="dv">13003</span><span class="sc">:</span><span class="dv">13076</span>,</span>
+<span id="cb3-442"><a href="#cb3-442" aria-hidden="true" tabindex="-1"></a>    <span class="st">"   Rostock, Hansestadt"</span>                             <span class="ot">=</span> <span class="dv">13003</span>,</span>
+<span id="cb3-443"><a href="#cb3-443" aria-hidden="true" tabindex="-1"></a>    <span class="st">"   Schwerin, Landeshauptstadt"</span>                      <span class="ot">=</span> <span class="dv">13004</span>,</span>
+<span id="cb3-444"><a href="#cb3-444" aria-hidden="true" tabindex="-1"></a>    <span class="st">"   Mecklenburgische Seenplatte, Landkreis"</span>          <span class="ot">=</span> <span class="dv">13071</span>,</span>
+<span id="cb3-445"><a href="#cb3-445" aria-hidden="true" tabindex="-1"></a>    <span class="st">"   Rostock, Landkreis"</span>                              <span class="ot">=</span> <span class="dv">13072</span>,</span>
+<span id="cb3-446"><a href="#cb3-446" aria-hidden="true" tabindex="-1"></a>    <span class="st">"   Vorpommern-Rügen, Landkreis"</span>                     <span class="ot">=</span> <span class="dv">13073</span>,</span>
+<span id="cb3-447"><a href="#cb3-447" aria-hidden="true" tabindex="-1"></a>    <span class="st">"   Nordwestmecklenburg, Landkreis"</span>                  <span class="ot">=</span> <span class="dv">13074</span>,</span>
+<span id="cb3-448"><a href="#cb3-448" aria-hidden="true" tabindex="-1"></a>    <span class="st">"   Vorpommern-Greifswald, Landkreis"</span>                <span class="ot">=</span> <span class="dv">13075</span>,</span>
+<span id="cb3-449"><a href="#cb3-449" aria-hidden="true" tabindex="-1"></a>    <span class="st">"   Ludwigslust-Parchim, Landkreis"</span>                  <span class="ot">=</span> <span class="dv">13076</span>,</span>
+<span id="cb3-450"><a href="#cb3-450" aria-hidden="true" tabindex="-1"></a>    <span class="st">" Sachsen"</span>                                           <span class="ot">=</span> <span class="dv">14511</span><span class="sc">:</span><span class="dv">14730</span>,</span>
+<span id="cb3-451"><a href="#cb3-451" aria-hidden="true" tabindex="-1"></a>    <span class="st">"   Direktionsbezirk Chemnitz"</span>                       <span class="ot">=</span> <span class="dv">14511</span><span class="sc">:</span><span class="dv">14524</span>,</span>
+<span id="cb3-452"><a href="#cb3-452" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Chemnitz, Stadt"</span>                               <span class="ot">=</span> <span class="dv">14511</span>,</span>
+<span id="cb3-453"><a href="#cb3-453" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Erzgebirgskreis"</span>                               <span class="ot">=</span> <span class="dv">14521</span>,</span>
+<span id="cb3-454"><a href="#cb3-454" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Mittelsachsen, Landkreis"</span>                      <span class="ot">=</span> <span class="dv">14522</span>,</span>
+<span id="cb3-455"><a href="#cb3-455" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Vogtlandkreis"</span>                                 <span class="ot">=</span> <span class="dv">14523</span>,</span>
+<span id="cb3-456"><a href="#cb3-456" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Zwickau, Landkreis"</span>                            <span class="ot">=</span> <span class="dv">14524</span>,</span>
+<span id="cb3-457"><a href="#cb3-457" aria-hidden="true" tabindex="-1"></a>    <span class="st">"   Direktionsbezirk Dresden"</span>                        <span class="ot">=</span> <span class="dv">14612</span><span class="sc">:</span><span class="dv">14626</span>,</span>
+<span id="cb3-458"><a href="#cb3-458" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Dresden, Stadt"</span>                                <span class="ot">=</span> <span class="dv">14612</span>,</span>
+<span id="cb3-459"><a href="#cb3-459" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Bautzen, Landkreis"</span>                            <span class="ot">=</span> <span class="dv">14625</span>,</span>
+<span id="cb3-460"><a href="#cb3-460" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Görlitz, Landkreis"</span>                            <span class="ot">=</span> <span class="dv">14626</span>,</span>
+<span id="cb3-461"><a href="#cb3-461" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Meißen, Landkreis"</span>                             <span class="ot">=</span> <span class="dv">14627</span>,</span>
+<span id="cb3-462"><a href="#cb3-462" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Sächsische Schweiz-Osterzgebirge, Landkreis"</span>   <span class="ot">=</span> <span class="dv">14628</span>,</span>
+<span id="cb3-463"><a href="#cb3-463" aria-hidden="true" tabindex="-1"></a>    <span class="st">"   Direktionsbezirk Leipzig"</span>                        <span class="ot">=</span> <span class="dv">14713</span><span class="sc">:</span><span class="dv">14730</span>,</span>
+<span id="cb3-464"><a href="#cb3-464" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Leipzig, Stadt"</span>                                <span class="ot">=</span> <span class="dv">14713</span>,</span>
+<span id="cb3-465"><a href="#cb3-465" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Leipzig, Landkreis"</span>                            <span class="ot">=</span> <span class="dv">14729</span>,</span>
+<span id="cb3-466"><a href="#cb3-466" aria-hidden="true" tabindex="-1"></a>    <span class="st">"     Nordsachsen, Landkreis"</span>                        <span class="ot">=</span> <span class="dv">14730</span>,</span>
+<span id="cb3-467"><a href="#cb3-467" aria-hidden="true" tabindex="-1"></a>    <span class="st">" Sachsen-Anhalt"</span>                                    <span class="ot">=</span> <span class="dv">15001</span><span class="sc">:</span><span class="dv">15091</span>,</span>
+<span id="cb3-468"><a href="#cb3-468" aria-hidden="true" tabindex="-1"></a>    <span class="st">"   Dessau-Roßlau, Stadt"</span>                            <span class="ot">=</span> <span class="dv">15001</span>,</span>
+<span id="cb3-469"><a href="#cb3-469" aria-hidden="true" tabindex="-1"></a>    <span class="st">"   Halle (Saale), Stadt"</span>                            <span class="ot">=</span> <span class="dv">15002</span>,</span>
+<span id="cb3-470"><a href="#cb3-470" aria-hidden="true" tabindex="-1"></a>    <span class="st">"   Magdeburg, Landeshauptstadt"</span>                     <span class="ot">=</span> <span class="dv">15003</span>,</span>
+<span id="cb3-471"><a href="#cb3-471" aria-hidden="true" tabindex="-1"></a>    <span class="st">"   Altmarkkreis Salzwedel"</span>                          <span class="ot">=</span> <span class="dv">15081</span>,</span>
+<span id="cb3-472"><a href="#cb3-472" aria-hidden="true" tabindex="-1"></a>    <span class="st">"   Anhalt-Bitterfeld, Landkreis"</span>                    <span class="ot">=</span> <span class="dv">15082</span>,</span>
+<span id="cb3-473"><a href="#cb3-473" aria-hidden="true" tabindex="-1"></a>    <span class="st">"   Börde, Landkreis"</span>                                <span class="ot">=</span> <span class="dv">15083</span>,</span>
+<span id="cb3-474"><a href="#cb3-474" aria-hidden="true" tabindex="-1"></a>    <span class="st">"   Burgenlandkreis"</span>                                 <span class="ot">=</span> <span class="dv">15084</span>,</span>
+<span id="cb3-475"><a href="#cb3-475" aria-hidden="true" tabindex="-1"></a>    <span class="st">"   Harz, Landkreis"</span>                                 <span class="ot">=</span> <span class="dv">15085</span>,</span>
+<span id="cb3-476"><a href="#cb3-476" aria-hidden="true" tabindex="-1"></a>    <span class="st">"   Jerichower Land, Landkreis"</span>                      <span class="ot">=</span> <span class="dv">15086</span>,</span>
+<span id="cb3-477"><a href="#cb3-477" aria-hidden="true" tabindex="-1"></a>    <span class="st">"   Mansfeld-Südharz, Landkreis"</span>                     <span class="ot">=</span> <span class="dv">15087</span>,</span>
+<span id="cb3-478"><a href="#cb3-478" aria-hidden="true" tabindex="-1"></a>    <span class="st">"   Saalekreis"</span>                                      <span class="ot">=</span> <span class="dv">15088</span>,</span>
+<span id="cb3-479"><a href="#cb3-479" aria-hidden="true" tabindex="-1"></a>    <span class="st">"   Salzlandkreis"</span>                                   <span class="ot">=</span> <span class="dv">15089</span>,</span>
+<span id="cb3-480"><a href="#cb3-480" aria-hidden="true" tabindex="-1"></a>    <span class="st">"   Stendal, Landkreis"</span>                              <span class="ot">=</span> <span class="dv">15090</span>,</span>
+<span id="cb3-481"><a href="#cb3-481" aria-hidden="true" tabindex="-1"></a>    <span class="st">"   Wittenberg, Landkreis"</span>                           <span class="ot">=</span> <span class="dv">15091</span>,</span>
+<span id="cb3-482"><a href="#cb3-482" aria-hidden="true" tabindex="-1"></a>    <span class="st">" Thüringen"</span>                                         <span class="ot">=</span> <span class="dv">16051</span><span class="sc">:</span><span class="dv">16077</span>,</span>
+<span id="cb3-483"><a href="#cb3-483" aria-hidden="true" tabindex="-1"></a>    <span class="st">"   Erfurt, Stadt"</span>                                   <span class="ot">=</span> <span class="dv">16051</span>,</span>
+<span id="cb3-484"><a href="#cb3-484" aria-hidden="true" tabindex="-1"></a>    <span class="st">"   Gera, Stadt"</span>                                     <span class="ot">=</span> <span class="dv">16052</span>,</span>
+<span id="cb3-485"><a href="#cb3-485" aria-hidden="true" tabindex="-1"></a>    <span class="st">"   Jena, Stadt"</span>                                     <span class="ot">=</span> <span class="dv">16053</span>,</span>
+<span id="cb3-486"><a href="#cb3-486" aria-hidden="true" tabindex="-1"></a>    <span class="st">"   Suhl, Stadt"</span>                                     <span class="ot">=</span> <span class="dv">16054</span>,</span>
+<span id="cb3-487"><a href="#cb3-487" aria-hidden="true" tabindex="-1"></a>    <span class="st">"   Weimar, Stadt"</span>                                   <span class="ot">=</span> <span class="dv">16055</span>,</span>
+<span id="cb3-488"><a href="#cb3-488" aria-hidden="true" tabindex="-1"></a>    <span class="st">"   Eichsfeld, Landkreis"</span>                            <span class="ot">=</span> <span class="dv">16061</span>,</span>
+<span id="cb3-489"><a href="#cb3-489" aria-hidden="true" tabindex="-1"></a>    <span class="st">"   Nordhausen, Landkreis"</span>                           <span class="ot">=</span> <span class="dv">16062</span>,</span>
+<span id="cb3-490"><a href="#cb3-490" aria-hidden="true" tabindex="-1"></a>    <span class="st">"   Wartburgkreis"</span>                                   <span class="ot">=</span> <span class="dv">16063</span>,</span>
+<span id="cb3-491"><a href="#cb3-491" aria-hidden="true" tabindex="-1"></a>    <span class="st">"   Unstrut-Hainich-Kreis"</span>                           <span class="ot">=</span> <span class="dv">16064</span>,</span>
+<span id="cb3-492"><a href="#cb3-492" aria-hidden="true" tabindex="-1"></a>    <span class="st">"   Kyffhäuserkreis"</span>                                 <span class="ot">=</span> <span class="dv">16065</span>,</span>
+<span id="cb3-493"><a href="#cb3-493" aria-hidden="true" tabindex="-1"></a>    <span class="st">"   Schmalkalden-Meiningen, Landkreis"</span>               <span class="ot">=</span> <span class="dv">16066</span>,</span>
+<span id="cb3-494"><a href="#cb3-494" aria-hidden="true" tabindex="-1"></a>    <span class="st">"   Gotha, Landkreis"</span>                                <span class="ot">=</span> <span class="dv">16067</span>,</span>
+<span id="cb3-495"><a href="#cb3-495" aria-hidden="true" tabindex="-1"></a>    <span class="st">"   Sömmerda, Landkreis"</span>                             <span class="ot">=</span> <span class="dv">16068</span>,</span>
+<span id="cb3-496"><a href="#cb3-496" aria-hidden="true" tabindex="-1"></a>    <span class="st">"   Hildburghausen, Landkreis"</span>                       <span class="ot">=</span> <span class="dv">16069</span>,</span>
+<span id="cb3-497"><a href="#cb3-497" aria-hidden="true" tabindex="-1"></a>    <span class="st">"   Ilm-Kreis"</span>                                       <span class="ot">=</span> <span class="dv">16070</span>,</span>
+<span id="cb3-498"><a href="#cb3-498" aria-hidden="true" tabindex="-1"></a>    <span class="st">"   Weimarer Land, Landkreis"</span>                        <span class="ot">=</span> <span class="dv">16071</span>,</span>
+<span id="cb3-499"><a href="#cb3-499" aria-hidden="true" tabindex="-1"></a>    <span class="st">"   Sonneberg, Landkreis"</span>                            <span class="ot">=</span> <span class="dv">16072</span>,</span>
+<span id="cb3-500"><a href="#cb3-500" aria-hidden="true" tabindex="-1"></a>    <span class="st">"   Saalfeld-Rudolstadt, Landkreis"</span>                  <span class="ot">=</span> <span class="dv">16073</span>,</span>
+<span id="cb3-501"><a href="#cb3-501" aria-hidden="true" tabindex="-1"></a>    <span class="st">"   Saale-Holzland-Kreis"</span>                            <span class="ot">=</span> <span class="dv">16074</span>,</span>
+<span id="cb3-502"><a href="#cb3-502" aria-hidden="true" tabindex="-1"></a>    <span class="st">"   Saale-Orla-Kreis"</span>                                <span class="ot">=</span> <span class="dv">16075</span>,</span>
+<span id="cb3-503"><a href="#cb3-503" aria-hidden="true" tabindex="-1"></a>    <span class="st">"   Greiz, Landkreis"</span>                                <span class="ot">=</span> <span class="dv">16076</span>,</span>
+<span id="cb3-504"><a href="#cb3-504" aria-hidden="true" tabindex="-1"></a>    <span class="st">"   Altenburger Land, Landkreis"</span>                     <span class="ot">=</span> <span class="dv">16077</span>)</span>
+<span id="cb3-505"><a href="#cb3-505" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-506"><a href="#cb3-506" aria-hidden="true" tabindex="-1"></a><span class="co"># Und auch hier gucken wir uns das Ergebnis an</span></span>
+<span id="cb3-507"><a href="#cb3-507" aria-hidden="true" tabindex="-1"></a>dfMeinDatensatz <span class="sc">|&gt;</span> <span class="fu">frequencies</span>(NUTS3, <span class="at">formats =</span> <span class="fu">list</span>(<span class="at">NUTS3 =</span> fmtNUTS3.))</span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- ####################################################################### -->
+<!-- # Zusätzlich                                                            -->
+<!-- ####################################################################### -->
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Hinweis</span>Bleiben Sie gedanklich flexibel
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<div class="columns">
+<div class="column" style="width:73%;">
+<p><br></p>
+<p>R ist ein Programm mit manigfaltigen Fähigkeiten, aber muss man wirklich immer versuchen für alles ein Programm zu schreiben? Ich bin der Meinung: Nö! Manchmal muss man einfach pragmatisch rangehen und sich etwas mit anderen Mitteln zusammenhacken. Was ich beispielsweise für die letzte hier gestellte Aufgabe gemacht habe: Einfach aus dem Internet eine Excel-Aufstellung der Schlüssel herunterladen, Schlüssel und Texte dann in der benötigten Form verketten und in R einfügen, fertig.</p>
+<p>Das funktioniert immer dann gut, wenn die Aufgabe nicht wiederkehrend ist und nur einfache Handgriffe erfordert. Ein Schlaumeier würde jetzt sagen, dass das doch aber auch in drei Zeilen Code gelöst ist, aber wenn ich manuell genauso schnell oder gar schneller bin und den Code danach sowieso wegwerfe, wo ist dann der Sinn? Seien Sie daher clever und zeigen manchmal auch der Codeschreiberei den Vogel.</p>
+</div><div class="column" style="width:2%;">
+
+</div><div class="column" style="width:25%;">
+<p><img src="../../Logo/clever.png" class="img-fluid"></p>
+</div>
+</div>
+</div>
+</div>
+<!-- ####################################################################### -->
+<!-- # Abschluss                                                             -->
+<!-- ####################################################################### -->
+</section>
+<section id="abschließen" class="level2">
+<h2 class="anchored" data-anchor-id="abschließen">Abschließen</h2>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 27%">
+<col style="width: 15%">
+</colgroup>
+<tbody>
+<tr class="odd">
+<td>Lektion</td>
+<td>cH8nhDzS</td>
+</tr>
+<tr class="even">
+<td>Übung</td>
+<td>44eSBY2y</td>
+</tr>
+</tbody>
+</table>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const a = window.document.createElement('a');
+      a.classList.add('top-right');
+      a.classList.add('quarto-color-scheme-toggle');
+      a.href = "";
+      a.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      a.appendChild(i);
+      window.document.body.appendChild(a);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Kopiert");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Kopiert");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+      <a href="../../Source/04. Formate/Formate anlegen.html" class="pagination-link" aria-label="Formate anlegen">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text">Formate anlegen</span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="../../Source/04. Formate/Schlüsselbegriffe.html" class="pagination-link" aria-label="Schlüsselbegriffe">
+        <span class="nav-page-text">Schlüsselbegriffe</span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

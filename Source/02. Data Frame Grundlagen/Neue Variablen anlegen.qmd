@@ -1,0 +1,157 @@
+# Neue Variablen anlegen {.unnumbered}
+
+Um in einem Data Frame eine Variable zu erstellen, braucht es erstmal keinen eigenen Befehl. Die base R Schreibweise ist allerdings etwas gewöhnungsbedürftig. Zunächst gibt man den Namen eines bestehenden Datensatzes an, gefolgt von:
+
+1. zwei eckigen Klammern `[[` auf, dem neu anzulegenden Variablennamen in Anführungszeichen, und abschließend zwei mal eckige Klammer zu `]]`.
+2. einem Dollar Zeichen `$` und dem neu anzulegenden Variablennamen.
+
+Welche Variante genutzt wird ist Geschmacksache. In dieser Unterlage wird auf Variante 1 zurückgegriffen, da sie den Vorteil bietet, Prozesse an bestimmten Stellen einfacher automatisieren bzw. verallgemeinern zu können, da man Merkmalsnamen einfach als Text ansprechen kann.
+
+<!-- ####################################################################### -->
+<!-- # Theorie                                                               -->
+<!-- ####################################################################### -->
+
+## Theorie
+
+::: {.callout-note}
+# Codeaufbau
+```{r, eval = FALSE}
+<Data Frame>[["<Variable>"]] <- <Wert / "Text" / Variable>
+<Data Frame>$<Variable>      <- <Wert / "Text" / Variable>
+```
+:::
+
+::: {.callout-tip}
+# Beispiel
+```{r, eval = FALSE}
+dfMeinDatensatz <- data.frame(Personen = 1:10)
+
+dfMeinDatensatz[["Variable1"]] <- 123                      # Numerische Variablen
+dfMeinDatensatz$Variable2      <- "Dies ist ein Text"      # Alphanumerische Variablen
+dfMeinDatensatz[["Variable3"]] <- TRUE                     # Logische Variablen
+dfMeinDatensatz$Variable4      <- dfMeinDatensatz$Personen # Variablen kopieren
+
+# Um uns den Datensatz anzusehen, können wir den Befehl "View" nutzen
+dfMeinDatensatz |> View()
+```
+:::
+
+Zusätzlich zu der base R Variante gibt es auch die Möglichkeit die Funktion [compute.](https://s3rdia.github.io/qol/reference/compute..html) zu nutzen. Der Vorteil dieser Funktion liegt in einer übersichtlicheren Schreibweise, da man gerade, wenn man mit mehreren Variablen gleichzeitig umgeht, nicht immer den Namen des Data Frames mehrfach angeben muss.
+
+::: {.callout-note}
+# Codeaufbau
+```{r, eval = FALSE}
+<Data Frame> <- <Data Frame> |>
+    compute.(<Variable> = <Wert / Variable>,
+             <Variable> = <Wert / Variable>,
+             ...)
+```
+:::
+
+::: {.callout-tip}
+# Beispiel
+```{r, eval = FALSE}
+dfMeinDatensatz <- dfMeinDatensatz |> compute.(Variable5 = 456,
+                                               Variable6 = "Dies ist auch ein Text",
+                                               Variable7 = FALSE,
+                                               Variable8 = Variable1,
+                                               Variable9 = NA)
+```
+:::
+
+Durchaus praktisch ist die Möglichkeit, dass man auch mehreren Variablen gleichzeitig einen Wert zuweisen kann. Hierzu legt man einen Vektor bestehend aus Variablennamen an und nutzt dann innerhalb von [compute.](https://s3rdia.github.io/qol/reference/compute..html) diesen "Variablennamenspeicher" für die Zuordnung von Werten.
+
+::: {.callout-note}
+# Codeaufbau
+```{r, eval = FALSE}
+<Vektor> <- c(<Variable>, <Variable>, ...)
+
+<Data Frame> <- <Data Frame> |>
+    compute.(<Vektor> = <Wert / Variable>)
+```
+:::
+
+::: {.callout-tip}
+# Beispiel
+```{r, eval = FALSE}
+dfMeinDatensatz <- data.frame(Personen = 1:10)
+
+vekNeueVariablen <- c("Variable1", "Variable2", "Variable3", "Variable4")
+
+dfMeinDatensatz <- dfMeinDatensatz |> compute.(vekNeueVariablen = "Hallo")
+```
+:::
+
+<!-- ####################################################################### -->
+<!-- # Praxis                                                                -->
+<!-- ####################################################################### -->
+
+## Praxis
+
+::: {.callout-warning}
+# Übung
+
+:::: {.columns}
+::: {.column width="25%"}
+![](../../Logo/challenge.png)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+<br>
+
+Nun sind Sie wieder dran. Legen Sie selber verschiedene Variablen mit den unterschiedlichen Möglichkeiten an.
+:::
+::::
+:::
+
+<!-- ####################################################################### -->
+<!-- # Zusätzlich                                                            -->
+<!-- ####################################################################### -->
+
+::: {.callout-note}
+# Was man nicht tun sollte
+
+:::: {.columns}
+::: {.column width="73%"}
+<br>
+
+Man sollte – wann immer es geht – vermeiden, Leerzeichen in Variablennamen zu schreiben. Statt "Meine Variable" sollte man also "MeineVariable" oder "Meine_Variable" schreiben. In der Regel ist das an sich kein Thema, denn wenn man selber Code schreibt, wird dieser Fall vermutlich nicht eintreten, da es zu umständlich ist mit solchen Variablennamen umzugehen. Aber wenn man [externe Daten einliest](../09. Daten einlesen und exportieren/Daten importieren.qmd), z.B. eine Excel-Datei, die man aus dem Internet heruntergeladen hat, dann kann es passieren, dass man nach dem Einlesen Variablennamen mit Leerzeichen erhält.
+
+Fragen Sie sich also: Wie legt/spricht man eigentlich Variablen mit Leerzeichen an? Funktioniert das mit den beiden Schreibweisen `[[]]` und `$`, oder nur mit einer? Wie sieht das in der [compute.](https://s3rdia.github.io/qol/reference/compute..html) Variante aus?
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="25%"}
+![](../../Logo/no go.png)
+:::
+::::
+:::
+
+::: {.callout-note}
+# Weitere Gedanken
+
+:::: {.columns}
+::: {.column width="73%"}
+<br>
+
+Probieren Sie ruhig auch mal etwas verrücktes aus und schreiben: Variable1 = "123". Oder Variable2 = "FALSE". Was passiert und wie verändern sich die Variablentypen?
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="25%"}
+![](../../Logo/grimace2.png)
+:::
+::::
+:::
+
+<!-- ####################################################################### -->
+<!-- # Abschluss                                                             -->
+<!-- ####################################################################### -->
+
+## Abschließen
++-------------------+----------+
+| Lektion           | uJK5WeMO |
++-------------------+----------+
+| Übung             | 8B3sGD1A |
++-------------------+----------+

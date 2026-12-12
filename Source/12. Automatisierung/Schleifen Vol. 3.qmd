@@ -1,0 +1,124 @@
+# Schleifen Vol. 3 {.unnumbered}
+
+Eine Schleife fehlt uns noch, die von außen erstmal gar nicht wie die anderen aussieht und auch anders funktioniert, aber am Ende dennoch eine Schleife ist. Gemeint ist, die do-over-Schleife, die sowohl in [compute.](https://s3rdia.github.io/qol/reference/compute..html), als auch in [if.](https://s3rdia.github.io/qol/reference/if_else.html) verbaut ist. Diese Schleife ermöglicht es dieselben Operationen für ganze Vektoren statt nur einzelne Merkmale durchzuführen. In dieser Art Schleife schreiten alle Vektoren gleichmäßig voran, heißt im ersten Durchlauf wird in allen Vektoren das erste Element genutzt, im zweiten Durchlauf überall das zweite Element, usw..
+
+Anstatt also mehrfach dieselben [Bedingungen](../02. Data Frame Grundlagen/Bedingungen Vol. 1.qmd) und [Rechnoperationen](../02. Data Frame Grundlagen/Rechenoperationen.qmd) zu kopieren und anzupassen, können wir uns dieses Prinzip zunutze machen, indem wir die Operation nur einmal aufschreiben und Vektoren durchschicken, statt einzelne Merkmale. Klingt abstrakt, ist aber ganz einfach.
+
+<!-- ####################################################################### -->
+<!-- # Theorie                                                               -->
+<!-- ####################################################################### -->
+
+## Theorie
+
+::: {.callout-note}
+# Codeaufbau
+
+```{r, eval = FALSE}
+<Data Frame> <- <Data Frame> |>
+    compute.(<Vektor> = <Vektor> + - * / ** ^ %% %/% () <Vektor>,
+             <Vektor> = <Vektor> + - * / ** ^ %% %/% () <Vektor>,
+             ...)
+```
+:::
+
+::: {.callout-tip}
+# Beispiel
+
+```{r, eval = FALSE}
+dfMeinDatensatz <- dummy_data()
+
+# Legen wir uns erstmal, wie gewohnt, ein paar neue Merkmale an
+dfMeinDatensatz <- dfMeinDatensatz |> 
+    compute.(Merkmal1 = 1,
+             Merkmal2 = 2,
+             Merkmal3 = 3,
+             Merkmal4 = 4,
+             Merkmal5 = 5)
+
+# Diese paar Merkmale lassen sich auch so noch recht gut untereinander aufschreiben.
+# Wir können dieselbe Operation aber auch so aufschreiben.
+vekMerkmale <- c("Merkmal6", "Merkmal7", "Merkmal8", "Merkmal9", "Merkmal10")
+vekWerte    <- 6:10
+
+dfMeinDatensatz <- dfMeinDatensatz |> compute.(vekMerkmale = vekWerte)
+
+# Was in dieser vermeintlich unsichtbaren Schleife passiert ist, ist, dass jeder Vektor
+# gleichzeitig voranschreitet. Erste Iteration, erstes Element. Zweite Iteration,
+# zweites Element. Usw.. Wir können uns dieses Prinzip auch mit ganzen Rechenoperationen
+# zunutze machen.
+vekMerkmale2 <- c("Merkmal1",  "Merkmal2",  "Merkmal3",  "Merkmal4",  "Merkmal5")
+vekMerkmale3 <- c("Merkmal11", "Merkmal12", "Merkmal13", "Merkmal14", "Merkmal15")
+
+dfMeinDatensatz <- dfMeinDatensatz |>
+    compute.(vekMerkmale3 = (vekMerkmale2 * vekMerkmale) / 2)
+```
+:::
+
+Wir können Vektoren nicht nur in einfachen [Zuweisungs-](../02. Data Frame Grundlagen/Neue Variablen anlegen.qmd) oder [Rechnoperationen](../02. Data Frame Grundlagen/Rechenoperationen.qmd) verwenden, sondern auch innerhalb von [Bedingungen](../02. Data Frame Grundlagen/Bedingungen Vol. 1.qmd).
+
+::: {.callout-note}
+# Codeaufbau
+
+```{r, eval = FALSE}
+<Data Frame> <- <Data Frame> |>
+    if.(<Bedingung>, <Vektor> = <Vektor> + - * / ** ^ %% %/% () <Vektor>)
+```
+:::
+
+::: {.callout-tip}
+# Beispiel
+
+```{r, eval = FALSE}
+dfMeinDatensatz <- dummy_data()
+
+# Wir legen zunächst wieder ein paar Vektoren an
+vekLand       <- c(1, 5, 9, 12, 16)
+vekGeschlecht <- c(1, 2, 1, 2, 1)
+vekMerkmal    <- c("Merkmal1", "Merkmal2", "Merkmal3", "Merkmal4", "Merkmal5")
+vekWerte      <- c("income", "expenses", "balance", "body_weight", "body_height")
+vekDivisor    <- c(2, 3, 4, 5, 6)
+
+# Nun müssen wir nur eine allgemeine if-Bedingung schreiben. Die Funktion selber
+# übernimmt wieder die Schleifendurchläufe für uns. Im ersten Moment sieht dies
+# vermutlich sehr abstrakt aus. Das schöne ist, wenn wir den Code laufen lassen,
+# dann wird uns in der Konsole ausgegeben, was genau passiert.
+dfMeinDatensatz <- dfMeinDatensatz |> 
+    if.(state == vekLand & sex == vekGeschlecht, vekMerkmal = vekWerte / vekDivisor)
+```
+:::
+
+Das wir hier an allen möglichen Stellen Vektoren eingesetzt haben, dient zur Demonstration. Man kann natürlich auch Vektoren und feste Werte problemlos kombinieren. Diese Schreibweise kann hilfreich sein, um Kopierfehler zu vermeiden. Oder stellen Sie sich vor, dass Sie all die verschiedenen [Bedingungen](../02. Data Frame Grundlagen/Bedingungen Vol. 1.qmd) untereinander aufschreiben und dann eine Anpassung erforderlich ist. Anstatt fünf Bedingungen anpassen zu müssen, ist es dann nur eine.
+
+<!-- ####################################################################### -->
+<!-- # Praxis                                                                -->
+<!-- ####################################################################### -->
+
+## Praxis
+
+::: {.callout-warning}
+# Übung
+
+:::: {.columns}
+::: {.column width="25%"}
+![](../../Logo/challenge.png)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+<br>
+
+Mit [Bedingungen](../02. Data Frame Grundlagen/Bedingungen Vol. 1.qmd), [Zuweisungs-](../02. Data Frame Grundlagen/Neue Variablen anlegen.qmd) und [Rechnoperationen](../02. Data Frame Grundlagen/Rechenoperationen.qmd) sollten Sie bereits vertraut sein. Probieren Sie nun einmal dieses do-over-Schleifen Prinzip aus. Schauen Sie sich beispielsweise mal an, was Sie bereits in den benannten Lektionen selbstständig geübt haben und wo Sie dieses Prinzip anwenden könnten.
+:::
+::::
+:::
+
+<!-- ####################################################################### -->
+<!-- # Abschluss                                                             -->
+<!-- ####################################################################### -->
+
+## Abschließen
++-------------------+----------+
+| Lektion           | Xv1cN7bM |
++-------------------+----------+
+| Übung             | Zk4jH2gF |
++-------------------+----------+

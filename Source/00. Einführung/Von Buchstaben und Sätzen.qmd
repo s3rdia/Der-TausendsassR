@@ -1,0 +1,26 @@
+# Von Buchstaben und Sätzen {.unnumbered}
+
+![](../../Logo/crossed arms.png){style="float:right" width=30%}
+
+Nur weil man einzelne Buchstaben richtig schreiben kann, heißt das noch lange nicht, dass man diese auch zu sinnvollen Wörtern zusammensetzen oder gar ganze Sätze formulieren kann. So in etwa würde ich das Problem beschreiben, vor dem man steht, wenn man einen Lehrgang erfolgreich abgeschlossen hat. Das muss nicht grundsätzlich auf jeden Lehrgang zutreffen, aber gerade Einsteiger, die von einem Crashkurs für alles kommen, werden das Problem nachvollziehen können.
+
+In den meisten Lehrgängen sind Übungsaufgaben so gestaltet, dass man explizit lernt einzelne Befehle richtig anzuwenden, was auch richtig ist, weil man zunächst erstmal die Befehle überhaupt kennenlernen muss, bevor man losläuft. Das Problem dabei ist, dass im Arbeitsalltag selten nur ein Befehl benötigt wird, um die meist abstrakten Aufgabenstellungen zu lösen, sondern in der Regel eine Kombination aus Befehlen. Zudem ist die Reihenfolge, in der die Befehle kombiniert werden müssen erstmal unklar und individuell.
+
+Diese Unterlage baut bei den Übungen auf unterschiedliche Ansätze: Mal üben Sie ganz frei und suchen sich Ihre eigenen Beispiele, ein anderes Mal lernen Sie den jeweiligen Befehl unter verschiedenen Gesichtspunkten anzuwenden und dann gibt es noch die Herausforderungen, die einen etwas anderen Ansatz verfolgen, um auch Programmierlogik zu schulen. Herausforderungen sind nur mit dem Wissen aus späteren Lektionen oder eigenen, zusätzlichen Recherchen lösbar. Ziel soll es sein viele unterschiedliche Werkzeuge, die einem zur Verfügung stehen, immer wieder neu zu kombinieren und neue Wege zum Ziel zu entdecken, um so das Gehirn zu schulen, irgendwann auch komplexere Sachverhalte von A bis Z durchdenken zu können.
+
+![](../../Logo/afraid.png){style="float:left" width=30%}
+Der Schwierigkeitsgrad variiert durchaus stark. Man sollte sich daher individuell an die Lösung der Aufgaben machen und auch hier seinen eigenen Weg finden.
+Einsteigern werden die Herausforderungen vermutlich erstmal schwer erscheinen, was auch daran liegt, dass das Gehirn eben noch nicht daran gewöhnt ist, in Befehlsketten zu denken und diese sinnvoll zu verknüpfen. Um nicht direkt zu Beginn zu verzweifeln, schauen wir uns direkt im nächsten Abschnitt an, wie man [Probleme lösbar macht](Probleme lösbar machen.qmd). Es kann am Anfang aber auch zielführend sein, einfach mal in die mitgelieferten Lösung reinzuschnuppern und dann später mit genügend Wissen zurückzukehren und eine eigene Lösung zu entwickeln.
+
+Was für den eigenen Erfolg aber essentiell wichtig ist, ist, dass man sich eigene Gedanken zur Lösungsentwicklung macht. Lässt man beispielsweise in der heutigen Zeit ausschließlich die KI "nachdenken" und kopiert nur die vermeintliche Lösung, dann lernt man nur kopieren und einfügen und verlernt gleichzeitig das eigenständige, logische Denken. Von daher Hirn an und [KI](https://www.youtube.com/watch?v=9jwzApJeFTQ "Mp1vN8xL") aus.
+
+<br><br>
+
+<!-- ####################################################################### -->
+<!-- # Abschluss                                                             -->
+<!-- ####################################################################### -->
+
+## Abschließen
++-------------------+----------+
+| Lektion           | Hos7V5gr |
++-------------------+----------+

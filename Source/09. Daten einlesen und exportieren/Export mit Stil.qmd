@@ -1,0 +1,411 @@
+# Export mit Stil {.unnumbered}
+
+Wem der [unformatierte Export](https://s3rdia.github.io/qol/reference/import_export.html) nicht reicht, kann seine Dateien auch [mit Stil exportieren](https://s3rdia.github.io/qol/reference/export_with_style.html). Aber was heißt das? Hier geht es zunächst erstmal darum, dass wir unsere Daten in Excel-Dateien exportieren. Darin können wir dann z.B. Titel und Fußnoten unterbringen, unseren Variablen sprechende Label mitgeben oder auch unsere Datentabelle komplett neu einfärben. Schauen wir uns zunächst die Beschriftungsmöglichkeiten an.
+
+Titel und Fußnoten sowie die Variablenlabel können lokal in der Funktion gesetzt werden oder [global](https://s3rdia.github.io/qol/reference/style_options.html), so dass ein bestimmter Stil auf alle Tabellen angewendet wird. Global gesetzte Beschriftungen werden immer von lokal gesetzten überschrieben.
+
+Diese Formatierungen werden uns auch wieder in den späteren Kapiteln zu [einfachen](../07. Einfache Tabellen/Einfache Tabellen.qmd) und [individuellen](../08. Individuelle Tabellen/Individuelle Tabellen.qmd) Tabellen begegnen.
+
+<!-- ####################################################################### -->
+<!-- # Theorie                                                               -->
+<!-- ####################################################################### -->
+
+## Theorie
+
+::: {.callout-note}
+# Codeaufbau
+
+```{r, eval = FALSE}
+<Data Frame> |> export_with_style(titles    = c("<Text>", "<Text>", ...),
+                                  footnotes = c("<Text>", "<Text>", ...),
+                                  var_labels  = list(<Variable> = "<Text>",
+                                                     <Variable> = "<Text>",
+                                                     ...))
+
+# Oder global mit einer weiteren Funktion
+set_titles("<Text>", "<Text>", ...)
+set_footnotes("<Text>", "<Text>", ...)
+
+set_labels(<Variable> = "<Text>",
+           <Variable> = "<Text>",
+           ...)
+
+# Und zum Zurücksetzen
+set_titles(NULL)
+set_footnotes(NULL)
+
+set_labels(NULL)
+```
+:::
+
+::: {.callout-tip}
+# Beispiel
+
+```{r, eval = FALSE}
+dfMeinDatensatz <- dummy_data(100)
+
+# Hier werden Titel, Fußnoten und Variablenlabel lokal gesetzt. Sie tauchen nur
+# in dieser Ausgabe auf.
+dfMeinDatensatz |> export_with_style(titles    = c("Dies ist Überschrift Nummer 1",
+                                                   "Dies ist Überschrift Nummer 2",
+                                                   "Dies ist Überschrift Nummer 3"),
+                                     footnotes = c("Dies ist Fußnote Nummer 1",
+                                                   "Dies ist Fußnote Nummer 2",
+                                                   "Dies ist Fußnote Nummer 3"),
+                                     var_labels = list(sex   = "Geschlecht",
+                                                       age   = "Einzelalterjahre",
+                                                       state = "Bundesland mit 16 Ausprägungen"))
+
+# Man kann diese Variante auch etwas anders schreiben, um den Funktionsaufruf
+# zu verschlanken.
+vekTitel    <- c("Dies ist Überschrift Nummer 1",
+                 "Dies ist Überschrift Nummer 2",
+                 "Dies ist Überschrift Nummer 3")
+vekFußnoten <- c("Dies ist Fußnote Nummer 1",
+                 "Dies ist Fußnote Nummer 2",
+                 "Dies ist Fußnote Nummer 3")
+vekVarLabel <- list(sex   = "Geschlecht",
+                    age   = "Einzelalterjahre",
+                    state = "Bundesland mit 16 Ausprägungen")
+
+dfMeinDatensatz |> export_with_style(titles     = vekTitel,
+                                     footnotes  = vekFußnoten,
+                                     var_labels = vekVarLabel)
+
+# Und so sieht die globale Variante aus. Die Beschriftungen werden hier separat
+# gesetzt, so dass der eigentliche Funktionsaufruf minimal ist.
+set_titles("Dies ist Überschrift Nummer 1",
+           "Dies ist Überschrift Nummer 2",
+           "Dies ist Überschrift Nummer 3")
+set_footnotes("Dies ist Fußnote Nummer 1",
+              "Dies ist Fußnote Nummer 2",
+              "Dies ist Fußnote Nummer 3")
+
+set_labels(sex   = "Geschlecht",
+           age   = "Einzelalterjahre",
+           state = "Bundesland mit 16 Ausprägungen")
+
+# Beachten Sie jetzt, dass bei allen nachfolgenden Ausgaben die Beschriftungen
+# gesetzt werden.
+dfMeinDatensatz |> export_with_style()
+dummy_data(50)  |> export_with_style()
+
+# Um dies wieder rückgängig zu machen, setzen wir die globalen Beschriftungen
+# wieder zurück.
+set_titles(NULL)
+set_footnotes(NULL)
+
+set_labels(NULL)
+
+# Kurze Gegenprobe, ob die Beschriftungen wirklich nicht mehr gesetzt werden
+dfMeinDatensatz |> export_with_style()
+```
+:::
+
+Optische Veränderungen können wir über den `style` Parameter vornehmen. Dieser Parameter kann eine [Funktion zur Formatierung der Excel Ausgabe](https://s3rdia.github.io/qol/reference/excel_output_style.html) aufnehmen. Darin einstellbar sind beispielsweise:
+
+* Die Schriftart, -größe und -farbe
+* Hintergrundfarben
+* Zeilen- und Spaltengrößen
+* Rahmenlinien
+* Textausrichtungen und - einrückungen
+* Heatmap Anzeige
+
+Dieser Stil kann auch wieder lokal oder [global](https://s3rdia.github.io/qol/reference/style_options.html) gesetzt werden.
+
+Darüber hinaus können wir über den `column_align` Parameter noch individuell einstellen, wie die Zahlen und Texte innerhalb der Spalten ausgerichtet sein sollen.
+
+::: {.callout-note}
+# Codeaufbau
+
+```{r, eval = FALSE}
+<Data Frame> |> export_with_style(...,
+                                  style        = excel_output_style(...),
+                                  column_align = c("<left/center/right>",
+                                                   "<left/center/right>",
+                                                   ...))
+
+# Stil in eine Liste speichern und modifizieren
+<Liste> <- excel_output_style(...)
+<Liste> <- <Liste> |> modify_output_style(...)
+
+# Schauen Sie sich in Ruhe die ganzen verfügbaren Parameter an
+?excel_output_style
+
+# Oder global mit einer weiteren Funktion
+set_style_options(...)
+
+# Und zum Zurücksetzen
+reset_style_options()
+```
+:::
+
+::: {.callout-tip}
+# Beispiel
+
+```{r, eval = FALSE}
+dfMeinDatensatz <- dummy_data(100)
+
+# Wir setzen zunächst einmal einen Stil, nur für diese Tabelle, mittels des "style"
+# Parameters.
+dfMeinDatensatz |>
+    export_with_style(style = excel_output_style(font              = "Times New Roman",
+                                                 column_widths     = c(5, 10, 15, 20),
+                                                 background_color  = "FF00FF",
+                                                 header_back_color = "00FFFF",
+                                                 header_font_color = "FFFF00",
+                                                 header_font_size  = 20,
+                                                 table_back_color  = "F0F0F0",
+                                                 table_font_size   = 5))
+
+# Für ein wenig mehr Übersicht kann man auch die Formatierungsoptionen nach vorne
+# ziehen und in ein eigenes Objekt speichern, welches man dann nur an die eigentliche
+# Häufigkeitsfunktion übergibt.
+lstStil <- excel_output_style(font              = "Times New Roman",
+                              column_widths     = c(5, 10, 15, 20),
+                              background_color  = "FF00FF",
+                              header_back_color = "00FFFF",
+                              header_font_color = "FFFF00",
+                              header_font_size  = 20,
+                              table_back_color  = "F0F0F0",
+                              table_font_size   = 5)
+
+# Man kann dieses Listenobjekt nachträglich auch noch verändern, wenn es nötig ist.
+# Dies kann z.B. der Fall sein, wenn man denselben Stil auf mehrere Daten anwenden
+# will, aber die Spaltenbreiten individuell gesetzt werden müssen. In dem Fall
+# kann man dann einfach das Listenobjekt nachträglich modifizieren.
+lstStil <- lstStil |> modify_output_style(background_color = "00FF00")
+
+dfMeinDatensatz |> export_with_style(style = lstStil)
+
+# Setzen wir hingegen einen Stil global, so wird dieser auf jede Tabelle angewendet.
+set_style_options(font             = "Consolas",
+                  header_alignment = "right",
+                  table_font_bold  = TRUE,
+                  table_font_color = "00FFFF",
+                  table_borders    = TRUE,
+                  as_heatmap       = TRUE,
+                  box_back_color   = "FF00FF",
+                  box_font_size    = 25)
+
+# Der eigentliche Code für den Export ist nun minimal
+dfMeinDatensatz |> export_with_style()
+
+# Wenn Sie nun mal die Daten von ganz oben neu exportieren, sehen Sie, dass der
+# neue Stil auch dort angewendet wird. Wenn Sie hingegen den Export von direkt hier
+# drüber neu erstellen, werden sie feststellen, dass der lokale "style" Parameter
+# die globalen Angaben komplett überstimmt. Heißt: lokal > global.
+# Wenn man einen Stil nicht weiter nutzen will, kann man diesen ganz leicht zurücksetzen.
+reset_style_options()
+
+# Die Ausrichtung der Spalten kontrollieren wir direkt über den Funktionsparameter
+# "column_align". Hier übergeben wir einfach einen Vektor mit Richtungsanweisungen.
+# Werden weniger Richtungsanweisungen angegeben, als Spalten im Datensatz vorhanden
+# sind, wird die letzte Richtungsanweisung auf alle übrigen Spalten übertragen.
+dfMeinDatensatz |> export_with_style(column_align = c("center", "right", "left"))
+```
+:::
+
+Des Weiteren können auch noch die [Nummernformate](https://s3rdia.github.io/qol/reference/number_format_style.html) eingestellt werden. Hierüber lässt sich einerseits festlegen, mit wie vielen Nachkommastellen gewichtete Summen, ungewichtete Häufigkeiten oder Prozentwerte ausgegeben werden und andererseits mit welchem Zellenformat die Werte in Excel belegt werden sollen.
+
+Um diese [Nummernformate](https://s3rdia.github.io/qol/reference/number_format_style.html) korrekt anwenden zu können, müssen wir den Merkmalen eine Endung mitgeben, welche die verschiedenen Formate z.B. für Summen oder Prozente anspricht. Dies können wir ganz einfach über die Funktion [add_extension](https://s3rdia.github.io/qol/reference/add_extension.html) erledigen.
+
+::: {.callout-note}
+# Codeaufbau
+
+```{r, eval = FALSE}
+<Data Frame> <- <Data Frame> |> add_extension(from       = <Nummer>,
+                                              extensions = c("<Endung>", "<Endung>", ...))
+
+<Data Frame> |>
+    export_with_style(...,
+                      style = excel_output_style(number_formats = number_format_style(...)))
+
+# Schauen Sie sich in Ruhe die ganzen verfügbaren Parameter an
+?number_format_style
+
+# Oder global mit einer weiteren Funktion
+set_style_options(...)
+
+# Und zum Zurücksetzen
+reset_style_options()
+```
+:::
+
+::: {.callout-tip}
+# Beispiel
+
+```{r, eval = FALSE}
+dfMeinDatensatz <- dummy_data(100)
+
+# Versetzen wir zunächst ein paar Merkmalen eine Endung. Wir müssen zunächst
+# vorher im zu exportierenden Datensatz gucken, an welchen Positionen die Merkmale
+# stehen, die eine Endung erhalten sollen, um diese Position bei "from" angeben
+# zu können.
+dfMeinDatensatz <- dfMeinDatensatz |>
+    add_extension(from       = 15,
+                  extensions = c("sum", "pct", "freq"))
+
+# Auch die Nummernformate können wir lokal setzen. Sie werden feststellen, dass
+# die Merkmale "income", "expenses" und "balance" unterschiedlich, gemäß der
+# untenstehenden Vorgaben formatiert wurden. Alle übrigen Merkmale bleiben so,
+# wie man sie auch im Datensatz gesehen hat.
+dfMeinDatensatz |>
+    export_with_style(style  = excel_output_style(
+                      number_formats = number_format_style(pct_excel    = "0.000",
+                                                           sum_excel    = "#,###,##0.000000",
+                                                           pct_decimals = 6,
+                                                           sum_decimals = 12)))
+
+# Wer ein bisschen mehr Übersicht will kann es auch so schreiben
+lstNummern <- number_format_style(pct_excel    = "0.000",
+                                  sum_excel    = "#,###,##0.000000",
+                                  pct_decimals = 6,
+                                  sum_decimals = 12)
+
+dfMeinDatensatz |>
+    export_with_style(style = excel_output_style(number_formats = lstNummern))
+
+# Setzen wir hingegen Nummernformate global, so werden diese auf alle Exporte angewendet
+set_style_options(pct_excel    = "0.000000",
+                  sum_excel    = "#,###,##0.000",
+                  pct_decimals = 12,
+                  sum_decimals = 3)
+
+# Der eigentliche Code für den Export ist nun minimal
+dfMeinDatensatz |> export_with_style()
+
+# Der global gesetzte Stil wird nun wieder auf alle Exporte angewandt, solange
+# wir ihn nicht zurücksetzen.
+reset_style_options()
+```
+:::
+
+Neben den stilistischen Anpassungsmöglichkeiten können wir über den `style` Parameter bzw. die [globalen Optionen](https://s3rdia.github.io/qol/reference/style_options.html) auch die Excel Datei direkt abspeichern, statt sie einfach nur zu öffnen.
+
+::: {.callout-note}
+# Codeaufbau
+
+```{r, eval = FALSE}
+# Lokal
+excel_output_style(save_path = "<Pfad zur Dateo>",
+                   file      = "<Dateiname>")
+
+# Global
+set_style_options(save_path = "<Pfad zur Dateo>",
+                  file      = "<Dateiname>")
+```
+:::
+
+::: {.callout-tip}
+# Beispiel
+
+```{r, eval = FALSE}
+dfMeinDatensatz <- dummy_data(100)
+
+# Normalerweise geben Sie als Speicherpfad einen ganz normalen Pfad an, wie z.B.
+# "C:/MeinPfad/Unterordner". Damit diese Beispiele lauffähig sind, wird hier der
+# temporäre Pfad genutzt. Stellen Sie dies bei sich ruhig einmal zum Testen um,
+# ansonsten sehen Sie nach dem Ausführen des Codes das Ergebnis nicht.
+dfMeinDatensatz |>
+    export_with_style(style  = excel_output_style(save_path = tempdir(),
+                                                  file      = "MeineDaten.xlsx"))
+
+# Wenn wir einen Speicherpfad und Dateinamen global setzen, müssen wir immer im
+# Blick behalten, dass wenn wir diese Angaben nicht zurücksetzen, jede erzeugte
+# Tabelle die vorherige Datei überschreibt.
+set_style_options(save_path = tempdir(),
+                  file      = "MeineDaten2.xlsx")
+
+dfMeinDatensatz |> export_with_style()
+
+# Daher immer schön zurücksetzen
+reset_style_options()
+```
+:::
+
+Mit der Excel-Ausgabe können wir bei Titeln und Fußnoten Verlinkungen auf Internetseiten, Dateien oder Zellen innerhalb der Excel-Datei hinterlegen. Hierfür braucht es lediglich ein paar einfache Schlüsselwörter.
+
+::: {.callout-tip}
+# Beispiel
+
+```{r, eval = FALSE}
+dfMeinDatensatz <- dummy_data(100)
+
+# Wir legen uns eine temporäre Datei an, auf die wir zum Testen verlinken können.
+# In dem Beispiel, was unten folgt können Sie den Pfad + Dateinamen auch direkt
+# angeben, statt "&txtDatei".
+# Hinweis: Bei der Schreibweise mit "&" vorneweg nutzen wir die Möglichkeit den
+#          Inhalt des Objekts aufzulösen und den vollständigen Pfad einzusetzen.
+#          In SAS wird dies als "Makrovariable" bezeichnet, was wir noch im Kapitel
+#          zur Automatisierung kennenlernen werden.
+txtDatei <- tempfile(fileext = ".txt")
+writeLines("Dies ist ein Test.", con = txtDatei)
+
+# Hier werden Titel und Fußnoten lokal gesetzt. Sie tauchen nur in dieser Tabelle
+# auf. Probieren wir auch direkt mal die verschiednenen Verlinkungsmöglichkeiten
+# aus. Folgende Schlüsselbegriffe leiten eine Verlinkung ein:
+# - "link: <Hyperlink>": Verlinkt auf eine Internetseite
+# - "file: <Pfad>": Verlinkt auf eine Datei
+# - "cell: <Zelle>": Verlinkt auf eine Zelle im selben Tabellenblatt
+# - "cell: <Tabellenblatt>!<Zelle>": Verlinkt auf eine Zelle in einem anderen
+#                                    Tabellenblatt
+dfMeinDatensatz |>
+    export_with_style(titles     = c("Dies ist Überschrift Nummer 1",
+                                     "Dies ist Überschrift Nummer 2 link: https://s3rdia.github.io/qol/reference/index.html",
+                                     "Dies ist Überschrift Nummer 3 file: &txtDatei"),
+                      footnotes  = c("Dies ist Fußnote Nummer 1 cell: W22",
+                                     "Dies ist Fußnote Nummer 2",
+                                     "Dies ist Fußnote Nummer 3"))
+
+# In der globalen Variante funktioniert dies genauso einfach
+set_titles("Dies ist Überschrift Nummer 1",
+           "Dies ist Überschrift Nummer 2 link: https://s3rdia.github.io/qol/reference/index.html",
+           "Dies ist Überschrift Nummer 3 file: &txtDatei")
+set_footnotes("Dies ist Fußnote Nummer 1 cell: W22",
+              "Dies ist Fußnote Nummer 2",
+              "Dies ist Fußnote Nummer 3")
+
+# Es werden nun wieder über alle Tabellen die Titel und Fußnoten wie angegeben gesetzt
+dfMeinDatensatz |> export_with_style()
+
+# Um dies wieder rückgängig zu machen, setzen wir die globalen Beschriftungen
+# wieder zurück.
+set_titles(NULL)
+set_footnotes(NULL)
+```
+:::
+
+<!-- ####################################################################### -->
+<!-- # Praxis                                                                -->
+<!-- ####################################################################### -->
+
+## Praxis
+
+::: {.callout-warning}
+# Übung
+
+:::: {.columns}
+::: {.column width="25%"}
+![](../../Logo/challenge2.png)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+<br>
+
+Sie sind dran. Testen Sie die verschiedenen Optionen aus und sehen sich an, welche verschiedenen Stile man erzeugen kann.
+:::
+::::
+:::
+
+<!-- ####################################################################### -->
+<!-- # Abschluss                                                             -->
+<!-- ####################################################################### -->
+
+## Abschließen
++-------------------+----------+
+| Lektion           | Zk9wB4vP |
++-------------------+----------+
+| Übung             | yQ7pL3wJ |
++-------------------+----------+

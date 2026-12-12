@@ -1,0 +1,66 @@
+# Probleme lösbar machen {.unnumbered}
+
+![](../../Logo/dizzy.png){style="float:right" width=30%}
+
+Nehmen wir als Grundlage folgende Aufgabenstellung: Es soll die Erwerbstätigenquote mit einer Nachkommastelle für eine bestimmte Region berechnet werden.
+
+Das Problem, welches die Aufgabenstellung vorgibt, ist an sich erstmal nicht ohne weiteres lösbar, denn es gibt keinen Befehl, der alle notwendigen Schritte auf einmal ausführt und sich zudem noch vorher Gedanken über Methodik und Darstellung macht. Mit solchen Problemstellungen wird man aber im Arbeitsalltag laufend konfrontiert. Die einzige Möglichkeit, das Gesamtproblem zu lösen ist, dass man es in viele kleine Teilprobleme aufteilt, welche dann wiederum lösbar sind. Obiges Problem könnte man z.B. wie folgt zerlegen: 
+
+<br><br><br>
+
+```{r, eval = FALSE}
+# Die Daten müssen geöffnet werden
+load_file(...)
+
+# Es sollen nur die benötigten Merkmale im Datenmaterial verbleiben
+load_file("...", keep = c(...))
+
+# oder nachträglich mit 
+keep(...)
+
+# Fälle sollen gefiltert werden
+if.(...)
+
+# Merkmalsausprägungen sollen gelabelt werden
+discrete_format(...) oder interval_format(...)
+
+# Eine Ergebnistabelle soll erstellt werden
+any_table(...)
+
+# Es müssen Merkmale für die Zeilen und Spalten angegeben werden
+any_table(rows = ..., columns = ...)
+
+# Es müssen Analysemerkmale angegeben werden
+any_table(values = ...)
+
+# Als Rechenoperation soll prozentuiert werden
+any_table(statistics = "pct_group")
+
+# Die Werte sollen nur eine Nachkommastelle aufweisen
+set_style_options(pct_decimals = 1)
+
+# Formate sollen zugewiesen werden
+any_table(formats = list(...))
+```
+
+
+![](../../Logo/bow.png){style="float:left" width=30%}
+Hier wurde nun das Gesamtproblem in mehrere lösbare Teilprobleme zerlegt, welche man sicherlich noch feiner untergliedern könnte. Wichtig ist hier zu erkennen, dass man diese einzelnen Teilgedanken einzelnen R-Befehlen oder Funktionsparametern zuordnen kann. Die abstrakte Idee, wie man von A nach B kommt, formt letztlich auch die Befehlskette, die man schreiben muss. Es macht also keinen Sinn in Lernunterlagen nach dem einen Befehl zu suchen, der alle Probleme löst, sondern es muss sich erst eine Idee zum Vorgehen formen, bevor man in seinen Unterlagen fündig werden kann.
+
+Letzten Endes sollte R nur die gemeinsam gesprochene Sprache von Mensch und Maschine sein, mit der der Mensch der Maschine die Logik erklärt, die zum Ergebnis führt. Daher muss erst die Logik unabhängig vom Programm stehen, bevor sie übersetzt werden kann.
+
+![](../../Logo/clever.png){style="float:right" width=30%}
+Da Menschen unterschiedlich denken und unterschiedliche Herangehensweisen haben, ist entsprechend auch die Übersetzung nicht immer gleich. Das ist aber auch nicht weiter schlimm, denn viele Wege führen nach Rom. Zu empfehlen ist, dass jeder diese Wege einmal geht, um herauszufinden, welcher individuell am besten zu einem passt. Viele Wege zu kennen hat hinterher den Vorteil, dass man in Schablonen denken kann, die ganze Befehlsketten umfassen. So kann man dann auch besser einschätzen, wie viel Zeit man für die Bearbeitung von Aufgabe xy benötigt.
+
+Um diesen Zustand zu erreichen, muss man viel ausprobieren und oft scheitern. Denn nur so findet man heraus, was funktioniert und was nicht. Hat man genügend dieser Erfahrungswerte gesammelt, kann man irgendwann auch in Gedanken visualisieren, was das noch ungeschriebene Programm macht.
+
+Um dieses große Ziel zu erreichen, sollte der Weg dahin eben nicht als "ein" Weg gesehen werden, sondern als ein Weg, der aus vielen kleinen Etappen besteht. Diese einzelnen Etappen wiederum sind schaffbar. Und hat man genügend Etappen geschafft, so erreicht man auch das Ziel.
+
+<!-- ####################################################################### -->
+<!-- # Abschluss                                                             -->
+<!-- ####################################################################### -->
+
+## Abschließen
++-------------------+----------+
+| Lektion           | dOF814yD |
++-------------------+----------+

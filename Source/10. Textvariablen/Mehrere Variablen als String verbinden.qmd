@@ -1,0 +1,126 @@
+# Mehrere Variablen als String verbinden {.unnumbered}
+
+Texte miteinander zu [verbinden](https://s3rdia.github.io/qol/reference/concat.html) kann in vielerlei Hinsicht nützlich sein. Häufig wird es genutzt, um eindeutige Identifikatoren zu generieren. Nehmen wir z.B. eine laufende Personennummer im Haushalt. Für sich alleine genommen käme jede Personennummer mehrfach im Datensatz vor, da man bei jedem Haushalt wieder bei 1 anfängt zu zählen. Nehmen wir aber z.B. das Land und die Haushaltsnummer hinzu, so können wir jede Person anhand dieser zusammengesetzten Nummer eindeutig unterscheiden. Testen wir es gleich mal aus.
+
+<!-- ####################################################################### -->
+<!-- # Theorie                                                               -->
+<!-- ####################################################################### -->
+
+## Theorie
+
+::: {.callout-note}
+# Codeaufbau
+
+```{r, eval = FALSE}
+<Data Frame>[["<Variable>"]] <- <Data Frame> |> concat(<Variable>, <Variable>, ...,
+                                                       separator = "<Zeichen>")
+
+# Oder innerhalb von "compute."
+<Data Frame> <- <Data Frame> |> compute.(<Variable> = concat(<Variable>, <Variable>, ...,
+                                                             separator = "<Zeichen>"))
+```
+:::
+
+::: {.callout-tip}
+# Beispiel
+
+```{r, eval = FALSE}
+dfMeinDatensatz <- dummy_data()
+
+# Setzen wir direkt mal die oben beschriebene Personennummer zusammen. Wir geben
+# dafür einfach die benötigten Merkmale nacheinander in die Funktion ein. Bei unseren
+# Spieldaten müssen wir für die Eindeutigkeit noch zusätzlich das Jahr mit angeben.
+# Wenn Sie mit Querschnittsdaten arbeiten ist dies nicht nötig.
+dfMeinDatensatz[["PersNr1"]] <- dfMeinDatensatz |> concat(year, state, household_id, person_id)
+
+# Wenn gewünscht, können Sie auch ein Trennzeichen zwischen den einzelnen Zahlen
+# einfügen. Hierfür geben Sie einfach ein oder mehrere Zeichen für den "separator"
+# Parameter an.
+dfMeinDatensatz[["PersNr2"]] <- dfMeinDatensatz |> concat(year, state, household_id, person_id,
+                                                          separator = "_")
+
+# Selbstverständlich können wir nicht nur Zahlen, sondern auch Texte miteinander
+# verketten.
+dfMeinDatensatz[["QualiEinkommen1"]] <- dfMeinDatensatz |> concat(education, income_class,
+                                                                  separator = ": ")
+
+# Oder auch gemischt, denn alles wird hier generell als Text behandelt
+dfMeinDatensatz[["QualiEinkommen2"]] <- dfMeinDatensatz |> concat(education, income,
+                                                                  separator = ": ")
+```
+:::
+
+Vielleicht ist Ihnen aufgefallen, dass im ersten Beispiel oben die verbundenen Nummern eine [unterschiedliche Länge](Anzahl der Zeichen.qmd) haben. Dies ist bezogen auf die technische Eindeutigkeit egal, aber wenn man die Nummer optisch nachvollziehen will, kommt man schnell ins Schleudern, da man schon die Originalmerkmale braucht, um einwandfrei identifizieren zu können, an welcher Stelle man sich genau befindet. Dies können wir beheben, indem wir der Funktion mitteilen, dass nicht vorhandene Stellen mit einem bestimmten Zeichen aufgefüllt werden sollen. Nehmen wir z.B. an, in einem Merkmal ist die höchste Zahl 100 und fehlende Stellen sollen mit 0 aufgefüllt werden. Eine 7 würde demnach zu 007 werden und eine 42 zu 042. Dies bietet uns die Möglichkeit eine zusammengesetzte Nummer mit stets gleicher Länge zu erzeugen.
+
+::: {.callout-note}
+# Codeaufbau
+
+```{r, eval = FALSE}
+<Data Frame>[["<Variable>"]] <- <Data Frame> |> concat(...,
+                                                       padding_char  = "<Zeichen>",
+                                                       padding_length = c(<Zahl>, <Zahl>, ...))
+
+# Oder innerhalb von "compute."
+<Data Frame> <- <Data Frame> |> compute.(<Variable> = concat(...,
+                                                             padding_char  = "<Zeichen>",
+                                                             padding_length = c(<Zahl>, <Zahl>, ...)))
+```
+:::
+
+::: {.callout-tip}
+# Beispiel
+
+```{r, eval = FALSE}
+dfMeinDatensatz <- dummy_data()
+
+# Geben wir als Auffüllzeichen die "0" an. Sie werden sehen, dass wir nun eine
+# Nummer erhalten, die stets gleich lang ist. Jede Variable wird hierbei einzeln
+# betrachtet und separat gemäß dem jeweils längsten Wert aufgefüllt.
+dfMeinDatensatz[["PersNr3"]] <- dfMeinDatensatz |> concat(year, state, household_id, person_id,
+                                                          padding_char = "0")
+
+# Wir können genauso individuelle Längen vergeben, falls es mal notwendig ist
+dfMeinDatensatz[["PersNr4"]] <- dfMeinDatensatz |> concat(year, state, household_id, person_id,
+                                                          padding_char   = "0",
+                                                          padding_length = c(5, 3, 7, 4))
+
+# Wir können die Funktion auch nutzen, um ein Merkmal an Ort und Stelle aufzufüllen.
+# Hierzu überschreiben wir einfach das Originalmerkmal mit der aufgefüllten Variante.
+# Sicherer ist es natürlich eine neue Variable anzulegen.
+dfMeinDatensatz[["state"]] <- dfMeinDatensatz |> concat(state, padding_char = "0")
+```
+:::
+
+<!-- ####################################################################### -->
+<!-- # Praxis                                                                -->
+<!-- ####################################################################### -->
+
+## Praxis
+
+::: {.callout-warning}
+# Übung
+
+:::: {.columns}
+::: {.column width="25%"}
+![](../../Logo/challenge.png)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+<br>
+
+Nun sind Sie dran Verbindungen herzustellen. Verknüpfen Sie Merkmale, die zuvor nichts voneinander wussten und testen die einzelnen Möglichkeiten durch.
+:::
+::::
+:::
+
+<!-- ####################################################################### -->
+<!-- # Abschluss                                                             -->
+<!-- ####################################################################### -->
+
+## Abschließen
++-------------------+----------+
+| Lektion           | xpcYe2fW |
++-------------------+----------+
+| Übung             | 3fGgHw8J |
++-------------------+----------+

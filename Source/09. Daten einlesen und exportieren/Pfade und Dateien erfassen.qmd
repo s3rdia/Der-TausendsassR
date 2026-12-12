@@ -1,0 +1,100 @@
+# Pfade und Dateien erfassen {.unnumbered}
+
+Bevor wir zum [Datenimport](Daten importieren.qmd) übergehen, schauen wir uns einmal kurz an, wie wir die Dateien in einem bestimmten Pfad erfassen können. Hier kommt uns die Funktion [libname](https://s3rdia.github.io/qol/reference/libname.html) zur Hilfe. Mit dieser können wir überprüfen, ob ein Pfad existiert und dann auch von diesem alle Dateien mit ihren Pfadangaben erfassen. Dies ist speziell dann nützlich, wenn wir z.B. hunderte CSV-Dateien aus einem Ordner einlesen wollen, ohne dafür jede Pfadangabe einzeln aufschreiben zu müssen.
+
+<!-- ####################################################################### -->
+<!-- # Theorie                                                               -->
+<!-- ####################################################################### -->
+
+## Theorie
+
+::: {.callout-note}
+# Codeaufbau
+
+```{r, eval = FALSE}
+# Prüfen, ob Pfad existiert
+<Pfad> <- libname(<Ordnerpfad>)
+
+# Dateien in einem Pfad erfassen
+<Pfad> <- libname(<Ordnerpfad>,
+                  get_files  = TRUE,
+                  extensions = c("<Dateiendung>", "<Dateiendung>", ...),
+                  recursive  = <FALSE/TRUE>)
+```
+:::
+
+::: {.callout-tip}
+# Beispiel
+
+```{r, eval = FALSE}
+# Wir exportieren zunächst ein paar Dateien zum Testen
+lstMeineDaten <- list(MeineDaten1 = dummy_data(10),
+                      MeineDaten2 = dummy_data(50),
+                      MeineDaten3 = dummy_data(100),
+                      MeineDaten4 = dummy_data(10),
+                      MeineDaten5 = dummy_data(50),
+                      MeineDaten6 = dummy_data(100))
+
+export_multi(lstMeineDaten, tempdir(),
+             separator = ";")
+
+export_multi(lstMeineDaten, tempdir(),
+             into_sheets = FALSE)
+
+# Nun prüfen wir mit libname, ob unser Export-Pfad existiert. Tragen Sie übrigens
+# gerne oben und unten statt "tempdir()" einen Pfad ein, auf den Sie leichter zugreifen
+# können.
+PfadTemp <- libname(tempdir())
+
+# Wurde der Pfad gefunden, erhalten wir eine entsprechende Meldung. Jetzt erfassen
+# wir alle Dateien, die sich in diesem Pfad befinden. Wir erhalten im Ergebnis
+# einen benannten Vektor. Die Namen sind die Dateinamen und die Werte die kompletten
+# Pfade mit Dateinamen.
+vekDateienTemp <- libname(PfadTemp, get_files = TRUE)
+
+# Wenn wir z.B. aus einer verzweigten Ordnerstruktur alle Dateien aus allen
+# Unterordnern erfassen wollten, können wir einfach den "recursive" Parameter
+# aktivieren.
+vekDateienRekursiv <- libname(PfadTemp, get_files = TRUE, recursive = TRUE)
+
+# Wenn wir, wie in unserem Beispiel, verschiedene Dateitypen in einem Ordner haben,
+# können wir diese direkt beim Erfassen selektieren, indem wir angeben, welche
+# Dateitypen erfasst werden sollen. Hier können wir ein oder beliebig viele
+# Dateitypen angeben. Diese Einschränkung lohnt sich fast immer, um unerwünschten
+# Effekten vorzubeugen.
+vekCSVTemp  <- libname(PfadTemp, get_files = TRUE, extensions = "csv")
+vekXLSXTemp <- libname(PfadTemp, get_files = TRUE, extensions = "xlsx")
+```
+:::
+
+<!-- ####################################################################### -->
+<!-- # Praxis                                                                -->
+<!-- ####################################################################### -->
+
+## Praxis
+
+::: {.callout-note}
+# Nanu, keine Übung, keine Tipps?
+
+:::: {.columns}
+::: {.column width="73%"}
+<br><br><br><br>
+
+Nein, aber dafür ein paar [sanfte Klänge auf der Geige](https://www.youtube.com/watch?v=rHla01hiCqc).
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="25%"}
+![](../../Logo/special/fiddler.gif "tG3sF7vM")
+:::
+::::
+:::
+
+<!-- ####################################################################### -->
+<!-- # Abschluss                                                             -->
+<!-- ####################################################################### -->
+
+## Abschließen
++-------------------+----------+
+| Lektion           | zR2pL8jR |
++-------------------+----------+

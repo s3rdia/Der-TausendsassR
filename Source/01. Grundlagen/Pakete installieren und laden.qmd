@@ -1,0 +1,75 @@
+# Pakete installieren und laden {.unnumbered}
+
+![](../../Logo/counting.png){style="float:right" width=30%}
+
+In R gibt es nicht "den Einen" Werkzeugkoffer, sondern sehr viele. Manche unterscheiden sich recht deutlich in ihren Funktionen, z.B. kann es einen geben, der sich auf Datenauswertungen im allgemeinen bezieht, einen anderen zur Formatierung von Excel Tabellen und wieder einen anderen, um interaktive HTML Anwendungen zu basteln. Es gibt auch einige, die ähnliche Funktionen bieten, sich aber syntaktisch unterscheiden.
+
+Welches Paket "das Richtige" für bestimmte Anwednungsfälle ist, lässt sich objektiv oft nicht beantworten, es sei denn die Anwtort ist "es gibt nur das eine". Wobei selbst dann irgendwann jemand daher kommen kann und sagt "ich bastle selber eine Alternative". Wichtig ist, dass man sich selbst einmal mit der Welt der Pakete vertraut macht, sich umsieht und vieles ausprobiert. Nur so kann man am Ende feststellen, welche Pakete für einen selbst "die richtigen" sind.
+
+Diese Unterlage beschäftigt sich im speziellen mit dem Paket [qol](https://s3rdia.github.io/qol/), das Funktionen zur effizienten Durchführung [deskriptiver Auswertungen](../07. Einfache Tabellen/Einfache Tabellen.qmd) sowie zur [strukturierten Datenaufbereitung](../02. Data Frame Grundlagen/Data Frame Grundlagen.qmd) in R bereitstellt. Es bietet [flexible Funktionen zur Tabellenausgabe in Excel](../08. Individuelle Tabellen/Individuelle Tabellen.qmd) und auch ein eigenes [Grafik-Framework](../11. Grafiken/Grafiken.qmd). Konzeptionell orientiert es sich an Ansätzen und Arbeitsweisen aus SAS. Darüber hinaus wird an manchen Stellen auch einfach base R verwendet.
+
+Aber wie installiert man eigentlich ein Paket? So:
+
+::: {.callout-note}
+# Codeaufbau
+
+```{r, eval = FALSE}
+install.packages("<Name des Pakets>")
+install.packages(c("<Name des Pakets>", "<Name des Pakets>", ...))
+```
+:::
+
+::: {.callout-tip}
+# Beispiel
+
+```{r, eval = FALSE}
+# Führt man den folgenden Befehl aus, so installiert man das Paket, welches in dieser
+# Unterlage zum Einsatz kommen.
+install.packages("qol")
+
+# Die aktuellste Entwicklungsversion kann wie folgt installiert werden
+install.packages("qol", repos = "https://s3rdia.r-universe.dev")
+```
+:::
+
+Ein Paket zu installieren würde zwar ausreichen, um die Funktionen nutzen zu können, aber man müsste bei jedem Befehl immer zusätzlich den Paketnamen mit angeben. Um dies zu umgehen, kann man Pakete zu Beginn seiner Syntax einmal laden.
+
+::: {.callout-note}
+# Codeaufbau
+
+```{r, eval = FALSE}
+library(<Name des Pakets>)
+```
+:::
+
+::: {.callout-tip}
+# Beispiel
+
+```{r, eval = FALSE}
+# Diese Funktion lädt das Paket, das in dieser Unterlage zum Einsatz kommt
+library(qol)
+```
+:::
+
+::: {.callout-note}
+# ohne library vs. mit library
+
+```{r, eval = FALSE}
+# Ohne library nur mit expliziter Nennung des Pakets vor jedem Funktionsnamen
+MeinDatensatz <- qol::dummy_data()
+
+# Mit library sind Funktionen ohne den Paketnamen aufrufbar
+library(qol)
+
+MeinDatensatz <- dummy_data()
+```
+:::
+
+<!-- ####################################################################### -->
+<!-- # Abschluss                                                             -->
+<!-- ####################################################################### -->
+
+## Abschließen
++-------------------+----------+
+| Lektion           | sGmwc6GI |
++-------------------+----------+

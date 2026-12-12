@@ -1,0 +1,118 @@
+# Variablentypen umwandeln {.unnumbered}
+
+Es kommt vor, dass man Variablen in einem anderen Format benötigt, als sie im Datensatz vorliegen (z.B. können Zahlen in alphanumerischer Form vorliegen). Die beiden gängigsten Umwandlungen sind folgende:
+
+* von alphanumerisch zu numerisch mit der Funktion `as.numeric`
+* von numerisch zu alphanumerisch mit der Funktion `as.character`
+
+<!-- ####################################################################### -->
+<!-- # Theorie                                                               -->
+<!-- ####################################################################### -->
+
+## Theorie
+
+::: {.callout-note}
+# Codeaufbau
+```{r, eval = FALSE}
+<Data Frame>[["<Variable>"]] <- as.numeric(<Data Frame>[["<Variable>"]])
+<Data Frame>[["<Variable>"]] <- as.character(<Data Frame>[["<Variable>"]])
+```
+:::
+
+::: {.callout-tip}
+# Beispiel
+```{r, eval = FALSE}
+dfMeinDatensatz <- data.frame(Variable1 = c("1", "2", "3", "4", "5"),
+                              Variable2 = 1:5,
+                              Variable3 = c("a", "b", "c", "d", "e"))
+
+dfMeinDatensatz[["Variable4"]] <- as.numeric(dfMeinDatensatz[["Variable1"]])
+dfMeinDatensatz[["Variable5"]] <- as.character(dfMeinDatensatz[["Variable2"]])
+
+# Achtung: Wenn man versucht Textvariablen in numerische Werte umzuwandeln, werden
+#          alle Werte zu Missings.
+dfMeinDatensatz[["Variable6"]] <- as.numeric(dfMeinDatensatz[["Variable3"]])
+
+# Schauen wir uns das Ergebnis an. Bewegen Sie dazu die Maus über die Variablennamen,
+# um sich den Datentyp anzeigen zu lassen.
+dfMeinDatensatz |> View()
+```
+:::
+
+Auch hier funktioniert wieder die Schreibweise mit [compute.](https://s3rdia.github.io/qol/reference/compute.html).
+
+::: {.callout-note}
+# Codeaufbau
+```{r, eval = FALSE}
+<Data Frame> <- <Data Frame> |>
+    compute.(<Variable> = as.numeric(<Variable>),
+             <Variable> = as.character(<Variable>),
+             ...)
+```
+:::
+
+::: {.callout-tip}
+# Beispiel
+```{r, eval = FALSE}
+dfMeinDatensatz <- dfMeinDatensatz |> compute.(Variable7 = as.numeric(Variable1),
+                                               Variable8 = as.character(Variable2))
+
+# Schauen wir uns das Ergebnis an
+dfMeinDatensatz |> View()
+```
+:::
+
+<!-- ####################################################################### -->
+<!-- # Praxis                                                                -->
+<!-- ####################################################################### -->
+
+## Praxis
+
+::: {.callout-warning}
+# Übung
+
+:::: {.columns}
+::: {.column width="25%"}
+![](../../Logo/challenge.png)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+<br>
+
+Bauen Sie sich selber einen Spieldatensatz zusammen und wandeln die Variablen gegenseitig um. Testen Sie alle Kombinationen durch, auch z.B. was passiert, wenn man Texte in Zahlen umwandeln will.
+:::
+::::
+:::
+
+<!-- ####################################################################### -->
+<!-- # Zusätzlich                                                            -->
+<!-- ####################################################################### -->
+
+::: {.callout-note}
+# Mehr als das
+
+:::: {.columns}
+::: {.column width="73%"}
+<br>
+
+Es gibt noch weitere Umwandlungsmöglichkeiten. Testen Sie selber mal aus, was passiert, wenn man logische Werte in numerische umwandelt oder umgekehrt.
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="25%"}
+![](../../Logo/thinking.png)
+:::
+::::
+:::
+
+<!-- ####################################################################### -->
+<!-- # Abschluss                                                             -->
+<!-- ####################################################################### -->
+
+## Abschließen
++-------------------+----------+
+| Lektion           | CwM87WTH |
++-------------------+----------+
+| Übung             | f0cnPVsG |
++-------------------+----------+

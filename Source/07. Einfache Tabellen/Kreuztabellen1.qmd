@@ -1,0 +1,625 @@
+# Kreuztabellen {.unnumbered}
+
+Nehmen wir direkt in einem Atemzug auch die Funktion [crosstabs](https://s3rdia.github.io/qol/reference/crosstabs.html) für Kreutabellen mit. Wie der Name sagt, lassen sich damit die Ausprägungen zweier Merkmale miteinander kreuzen. Im Grunde ist es eine Möglichkeit einen [Filter](../02. Data Frame Grundlagen/Daten filtern.qmd) in Tabellenform zu visualisieren und zwei Merkmale miteinander ins Verhältnis zu setzen. Hierdurch ergibt sich auch ein erweitertes Bild in Bezug auf die verschiedenen [Häufigkeitsverteilungen](Verteilungen.qmd).
+
+Sie werden schnell feststellen, dass es rein mechanisch gar nicht so viel Neues zu lernen gibt, im Vergleich zur [vorherigen Lektion](Einfache Häufigkeiten1.qmd). Achten Sie daher auch etwas mehr auf die [Verteilungen](Verteilungen.qmd), die sich ergeben, und wie Ergebnisse zu interpretieren sind. Wir haben nun schließlich zwei Richtungen, in die wir interpretieren können.
+
+<!-- ####################################################################### -->
+<!-- # Theorie                                                               -->
+<!-- ####################################################################### -->
+
+## Theorie
+
+::: {.callout-note}
+# Codeaufbau
+
+```{r, eval = FALSE}
+<Data Frame> |> crosstabs(rows    = <Variable>,
+                          columns = <Variable>,
+                          weight  = <Variable>)
+```
+:::
+
+::: {.callout-tip}
+# Beispiel
+
+```{r, eval = FALSE}
+dfMeinDatensatz <- dummy_data()
+
+# Für ungewichtete Kreuztabellen geben wir einfach die gewünschten Variablennamen
+# für die Zeilen und Spalten an
+dfMeinDatensatz |> crosstabs(sex, education)
+
+# Bei Kreuztabellen bietet es sich durchaus an, die Parameter auszuschreiben, auch
+# wenn es nicht notwendig ist. So kann man schneller erkennen, welches Merkmal in
+# die Zeilen und welches in die Spalten kommt.
+dfMeinDatensatz |> crosstabs(rows    = sex,
+                             columns = education)
+
+# Gewichtete Kreuztabellen können wir erzeugen, indem wir einen Hochrechnungsfaktor
+# nach dem "weight" Parameter angeben. In diesem Fall werden die gewichteten Summen,
+# ausgegeben.
+dfMeinDatensatz |> crosstabs(state, sex, weight = weight)
+```
+:::
+
+Bei [Kreuztabellen](https://s3rdia.github.io/qol/reference/crosstabs.html) können wir aber nicht nur ungewichtete und gewichtete Häufigkeiten ausgeben, sondern auch diverse prozentuale [Verteilungen](Verteilungen.qmd). Hierbei unterscheiden wir zwischen:
+
+* `Zeilenprozenten`: Die Summe aller Ausprägungen pro Zeile ergibt 100%
+* `Spaltenprozenten`: Die Summe aller Ausprägungen pro Spalte ergibt 100%
+* `Gesamtprozenten`: Jede einzelne Zelle gibt den Anteil an der Insgesamtsumme unten rechts wieder
+
+Hierbei ist auch darauf zu achten – weil es nicht direkt ersichtlich ist – dass die prozentualen [Verteilungen](Verteilungen.qmd) entsprechend auch gewichtet oder ungewichtet ausgegeben werden können. Prozentwerte sind entscheidend für die Interpretation eines Ergebnisses, da man anhand von reinen Summen oft nicht eindeutig die Mengenverhältnisse erkennen kann.
+
+::: {.callout-note}
+# Codeaufbau
+
+```{r, eval = FALSE}
+<Data Frame> |> crosstabs(...,
+                          statistics = c("<Statistik>", "<Statistik>", ...))
+```
+:::
+
+::: {.callout-tip}
+# Beispiel
+
+```{r, eval = FALSE}
+dfMeinDatensatz <- dummy_data()
+
+# Reproduzieren wir zunächst einmal, was wir oben bereits gesehen haben. Solange
+# wir kein Gewicht nutzen ergeben die Berechnungsmethoden "sum" und "freq" dasselbe
+# Ergebnis.
+dfMeinDatensatz |> crosstabs(sex, education,
+                             statistics = c("sum", "freq"))
+
+# Setzen wir einen Hochrechnungsfaktor ein, so erhalten wir für "sum" die gewichtete
+# Ausgabe und für "freq" die ungewichteten Fallzahlen.
+dfMeinDatensatz |> crosstabs(sex, education,
+                             weight     = weight,
+                             statistics = c("sum", "freq"))
+
+# Nun schauen wir uns die drei unterschiedlichen Möglichkeiten zur Prozentuierung an.
+dfMeinDatensatz |> crosstabs(sex, education,
+                             statistics = c("pct_row", "pct_column", "pct_total"))
+
+# Anhand dessen, wo die 100% auftauchen, können wir einwandfrei erkennen, um welche
+# Prozente es sich handelt und entsprechend welche Zahlen sich zu 100% aufaddieren.
+# Beachten Sie, dass gewichteten Prozente von den ungewichteten abweichen. Es lohnt
+# sich daher immer auch die Summentabelle mit auszugeben, um sicherzugehen, dass
+# man evtl. ein Gewicht nicht vergessen hat.
+dfMeinDatensatz |> crosstabs(sex, education,
+                             weight     = weight,
+                             statistics = c("pct_row", "pct_column", "pct_total"))
+```
+:::
+
+Wenn wir nun nicht einfach eine [Kreuzung](https://s3rdia.github.io/qol/reference/crosstabs.html) insgesamt betrachten wollen, sondern getrennt nach den Ausprägungen eines anderen Merkmals, müssten wir eigentlich zunächst unsere [Daten filtern](../02. Data Frame Grundlagen/Daten filtern.qmd) und getrennte Kreuztabellen ausweisen. Da das lästig ist, nutzen wir einfach den `by` Parameter. Dieser teilt eine Kreuztabelle automatisch nach den Ausprägungen der angegebenen Variablen auf.
+
+::: {.callout-note}
+# Codeaufbau
+
+```{r, eval = FALSE}
+<Data Frame> |> crosstabs(...,
+                          by = c(<Variable>, <Variable>, ...))
+```
+:::
+
+::: {.callout-tip}
+# Beispiel
+
+```{r, eval = FALSE}
+dfMeinDatensatz <- dummy_data()
+
+# Wir geben die Kreuztabelle wie zuvor an und nutzen zusätzlich den "by" Parameter,
+# um die Kreuztabelle getrennt nach den Merkmalsausprägungen einer weiteren Variable
+# auszugeben.
+dfMeinDatensatz |> crosstabs(state, education, by = sex)
+
+# Das Ganze funktioniert auch problemlos mit verschiedenen Statistiken
+dfMeinDatensatz |> crosstabs(state, education, by = sex,
+                             weight     = weight,
+                             statistics = c("sum", "freq", "pct_total"))
+
+# Diese Variante eignet sich vor allem für den schnellen Überblick gut. Man muss
+# dann immer selber situationsabhängig entscheiden, ob man diese Variante wählt,
+# oder es sich nicht doch lohnt, explizit zu filtern.
+dfMeinDatensatz |> if.(sex == 1) |> crosstabs(state, education)
+```
+:::
+
+Außerdem dürfen natürlich auch unsere [Formate](../04. Formate/Formate.qmd) nicht fehlen. Mit diesen können wir temporär für die Ausgabe der Ergebnisse neue Kategorien bilden, ohne unsere Daten bearbeiten zu müssen.
+
+::: {.callout-note}
+# Codeaufbau
+
+```{r, eval = FALSE}
+<Data Frame> |> crosstabs(...,
+                          formats = list(<Variable> = <Format>,
+                                         <Variable> = <Format>,
+                                         ...))
+```
+:::
+
+::: {.callout-tip}
+# Beispiel
+
+```{r, eval = FALSE}
+dfMeinDatensatz <- dummy_data()
+
+# Wir erstellen uns zunächst Formate, welche alle gewünschten Kategorien enthalten.
+fmtGeschlecht. <- discrete_format(
+    "Insgesamt" = 1:2,
+    "Männer"    = 1,
+    "Frauen"    = 2)
+
+fmtLand. <- discrete_format(
+    "Insgesamt" = 1:16,
+    "West"      = 1:10,
+    "Ost"       = 11:16)
+
+# Und dann wenden wir sie einfach mal an
+dfMeinDatensatz |> crosstabs(state, sex,
+                             formats = list(sex   = fmtGeschlecht.,
+                                            state = fmtLand.))
+
+# Gegenprobe, ob die Daten unverändert geblieben sind
+dfMeinDatensatz |> crosstabs(state, sex)
+
+# Formate funktionieren nicht nur für die Variablen in den Tabellen, sondern
+# natürlich auch mit dem "by" Parameter.
+fmtAlter. <- discrete_format(
+    "unter 18"        = 00:17,
+    "18 bis unter 25" = 18:24,
+    "25 bis unter 35" = 25:34,
+    "35 bis unter 55" = 35:54,
+    "55 bis unter 65" = 55:64,
+    "65 und mehr"     = 65:100)
+
+dfMeinDatensatz |> crosstabs(age, state,
+                             by = sex,
+                             formats = list(sex   = fmtGeschlecht.,
+                                            state = fmtLand.,
+                                            age   = fmtAlter.))
+```
+:::
+
+Wir können unseren Tabellen auch noch Titel und Fußnoten mitgeben, dies funktioniert genauso, wie bei [frequencies](Einfache Häufigkeiten1.qmd).
+
+Wenn man möchte, kann man auch den für die Ausgabe zugrundeliegenden Datensatz abfangen, für den Fall, dass man ihn weiterverarbeiten will. Dies geschieht im Grunde genauso, als würden wir einem Objekt einen Wert zuweisen.
+
+::: {.callout-note}
+# Codeaufbau
+
+```{r, eval = FALSE}
+<Liste> <- <Data Frame> |> crosstabs(...)
+```
+:::
+
+::: {.callout-tip}
+# Beispiel
+
+```{r, eval = FALSE}
+dfMeinDatensatz <- dummy_data()
+
+# Wenn wir das Ergebnis in ein Objekt speichern, erhalten wir zunächst eine Liste
+# mit mehr Informationen, als wir eigentlich haben wollten. Diese Liste enthält
+# den Datensatz für die Kreuztabelle sowie zwei weitere Elemente, die Informationen
+# für die Excel-Ausgabe enthalten, die wir uns in einer weiteren Lektion ansehen.
+lstKreuzung <- dfMeinDatensatz |> crosstabs(state, sex)
+
+# Wenn wir wissen wollen, welche Elemente die Liste genau enthält können wir uns
+# diese wie folgt anschauen.
+print(names(lstKreuzung))
+
+# Einen kurzen Überblick, über die abgefangenen Daten, können wir uns z.B. so verschaffen
+print(lstKreuzung[["table"]])
+```
+:::
+
+<!-- ####################################################################### -->
+<!-- # Praxis                                                                -->
+<!-- ####################################################################### -->
+
+## Praxis
+
+::: {.callout-warning}
+# Übung
+
+:::: {.columns}
+::: {.column width="25%"}
+![](../../Logo/back.png)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+<br>
+Und, haben Sie es auch schon im Kreuz? Wenn ja, dann gibt es hier ein paar Lockerungsübungen:
+
+Gegeben ist der Datensatz `dummy_data(insert_na = FALSE)` und die folgenden Ergebnisse sollen immer gewichtet betrachtet werden.
+
+* Erstellen Sie eine [Kreuztabelle](https://s3rdia.github.io/qol/reference/crosstabs.html) mit Altersgruppen und Geschlecht. Welche Muster erkennen Sie? Welche Interpretation lassen Zeilen- und Spaltenprozente zu?
+* Erstellen Sie eine [Kreuztabelle](https://s3rdia.github.io/qol/reference/crosstabs.html) mit Bundesländern in den Zeilen und Altersgruppen in den Spalten. Was sagen Zeilen- und Spaltenprozente aus? Und warum sind Spaltenprozente hier eher uninteressant?
+* Bilden Sie ein Merkmal in dem Personen mit einem Einkommen von unter 2.500 zu allen anderen abgegrenzt werden. Kreuzen Sie dieses Merkmal mit den vorhandenen Einkommensklassen. Was fällt Ihnen auf?
+* Bilden Sie Altersgruppen und kreuzen diese mit den Einzelaltersjahren. Was sehen Sie?
+* Bilden Sie die Einkommensklassen aus dem Spieldatensatz per [Format](../04. Formate/Formate.qmd) nach. Wenden Sie das [Format](../04. Formate/Formate.qmd) auf die Einkommensvariable an und kreuzen diese mit den bereits im Datensatz vorhandenen Einkommensklassen. Welches [Muster](Verteilungen.qmd) erkennen Sie und wie ist es zu interpretieren?
+:::
+::::
+:::
+
+::: {.callout-warning collapse=true}
+# Lösung
+
+:::: {.columns}
+::: {.column width="25%"}
+<br>
+
+![](../../Logo/open arms.png)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+```{r, eval = FALSE}
+dfBasis <- dummy_data(insert_na = FALSE)
+
+################################################################################
+# Kreuztabelle mit Altersgruppen und Geschlecht
+################################################################################
+
+# Ertsmal legen wir uns Formate für die Beschriftungen und Zusamenfassungen an
+fmtGeschlecht. <- discrete_format(
+    "Männer"    = 1,
+    "Frauen"    = 2)
+
+fmtAlter. <- discrete_format(
+    "unter 18"        = 00:17,
+    "18 bis unter 25" = 18:24,
+    "25 bis unter 35" = 25:34,
+    "35 bis unter 55" = 35:54,
+    "55 bis unter 65" = 55:64,
+    "65 und mehr"     = 65:100)
+
+# Anschließend geben wir die gewichteten Prozente in zwei Kreuztabellen aus
+dfBasis |> crosstabs(age, sex,
+                     weight     = weight,
+                     statistics = c("pct_row", "pct_column"),
+                     formats    = list(age = fmtAlter., sex = fmtGeschlecht.))
+
+# Da die Daten zufällig erstellt sind wird hier ein Beispiel abgebildet. Die
+# Interpretation Ihrer Ergebnistabelle kann also abweichen.
+#
+# In der ersten Tabelle können wir die Struktur innerhalb des Merkmals Geschlecht
+# erkennen. Männer sind häufiger in den Altersgruppen von "35 bis unter 55" sowie
+# bei "65 und mehr" vertreten. Ansonsten überwiegen die Frauen. Es lässt sich die
+# Tendenz erkennen, dass Frauen häufiger ein jüngeres Alter aufweisen, als Männer.
+
+age / sex       |          Männer          Frauen  |           total
+---------------------------------------------------------------------
+unter 18        |            41,0            59,0  |           100,0
+18 bis unter 25 |            49,4            50,6  |           100,0
+25 bis unter 35 |            47,0            53,0  |           100,0
+35 bis unter 55 |            54,4            45,6  |           100,0
+55 bis unter 65 |            49,9            50,1  |           100,0
+65 und mehr     |            53,4            46,6  |           100,0
+---------------------------------------------------------------------
+total           |                                  |                
+
+# Die letzte Aussage von gerade lässt sich mit Hilfe der Spaltenprozente eindeutig
+# belegen. Hier sehen wir nun die Altersstruktur innerhalb der beiden Geschlechter.
+# Männer weisen hier insgesamt eine ältere Altersstruktur auf, als Frauen. Bei den
+# "Kindern unter 18 Jahren" kommen Mädchen im Verhältnis deutlich häufiger vor, als Jungs.
+#
+# Hinweis: Bei der letzten Aussage muss man immer vorsichtig bei absoluten Formulierungen
+#          sein, denn Anzahlmäßig kann es sein, dass das jeweils andere Geschlecht
+#          mehr Fälle aufweist, es also von der reinen Anzahl her mehr junge Männer
+#          gibt, aber sich bei der relativen Verteilung die Altersstruktur der Frauen
+#          im Verhältnis als jünger darstellt. Es ist also immer wichtig beide
+#          Dimensionen im Blick zu haben, um vollständig erkennen zu können, wie
+#          eine Aussage getroffen werden kann.
+
+age / sex       |          Männer          Frauen  |           total
+---------------------------------------------------------------------
+unter 18        |            14,4            20,5  |                
+18 bis unter 25 |             9,4             9,6  |                
+25 bis unter 35 |            14,0            15,7  |                
+35 bis unter 55 |            30,8            25,7  |                
+55 bis unter 65 |             9,1             9,1  |                
+65 und mehr     |            22,3            19,3  |                
+---------------------------------------------------------------------
+total           |           100,0           100,0  |           
+
+################################################################################
+# Kreuztabelle mit Bundesländern und Altersgruppen
+################################################################################
+
+# Wir nehmen diesmal etwas gröbere Altersgruppen
+fmtAlter. <- discrete_format(
+    "unter 18"        = 00:17,
+    "18 bis unter 65" = 18:64,
+    "65 und mehr"     = 65:100)
+
+# Anschließend geben wir wieder die gewichteten Prozente in zwei Kreuztabellen aus
+dfBasis |> crosstabs(state, age,
+                     weight     = weight,
+                     statistics = c("pct_row", "pct_column"),
+                     formats    = list(age = fmtAlter.))
+
+# Anhand der Zeilenprozente kann man ganz gut sehen, wenn man sich die beiden
+# extremen Altersgruppen ansieht, dass die Altersstruktur in den Ländern von 1-10
+# deutlich jünger ausfällt, als dies in den Ländern von 11-16 der Fall ist. Das
+# heißt nicht automatisch, dass von der absoluten Anzahl her die meisten jungen
+# Menschen in den Ländern von 1-10 leben, aber man im Verhältnis mehr jüngere
+# Menschen zu sehen bekommt. In den Ländern von 11-16 sind es hingegen im Verhältnis
+# mehr ältere.
+
+state / age |        unter 18 18 bis unter 65     65 und mehr  |           total
+--------------------------------------------------------------------------------
+1           |            19,2            59,4            21,4  |           100,0
+2           |            23,7            58,6            17,8  |           100,0
+3           |            21,5            59,8            18,6  |           100,0
+4           |            24,1            64,1            11,8  |           100,0
+5           |            22,5            57,0            20,5  |           100,0
+6           |            21,8            62,0            16,3  |           100,0
+7           |            18,0            59,6            22,4  |           100,0
+8           |            18,6            61,4            20,0  |           100,0
+9           |            20,3            60,5            19,2  |           100,0
+10          |            19,5            60,3            20,2  |           100,0
+11          |             7,4            61,0            31,6  |           100,0
+12          |             9,0            70,7            20,3  |           100,0
+13          |             8,3            63,7            28,0  |           100,0
+14          |            11,0            64,0            24,9  |           100,0
+15          |            13,2            62,8            24,0  |           100,0
+16          |            14,4            61,9            23,7  |           100,0
+--------------------------------------------------------------------------------
+total       |                                                  |                    
+
+# Etwas unspektakulärer sind hier die Spaltenprozente. Man erkennt hier sicherlich
+# je nach Altersgruppe kleine Verschiebungen in der Struktur, aber letztlich werden
+# die größten Positionen immer an denselben Stellen zu finden sein. Warum? Weil
+# stets die Bevölkerungsstruktur der Bundesländer abgebildet wird und somit immer
+# das bevölkerungsreichste Bundesland den größten Anteil erhält. Das Ergebnis ist
+# somit von vorne herein immer klar.
+
+state / age |        unter 18 18 bis unter 65     65 und mehr  |           total
+--------------------------------------------------------------------------------
+1           |             3,5             3,4             3,6  |                
+2           |             2,9             2,3             2,0  |                
+3           |            11,4             9,9             9,0  |                
+4           |             1,1             1,0             0,5  |                
+5           |            25,9            20,5            21,6  |                
+6           |             8,7             7,7             5,9  |                
+7           |             4,3             4,5             4,9  |                
+8           |            12,3            12,6            12,0  |                
+9           |            18,3            17,0            15,8  |                
+10          |             1,2             1,1             1,1  |                
+11          |             1,6             4,0             6,1  |                
+12          |             1,6             4,0             3,4  |                
+13          |             0,8             2,0             2,5  |                
+14          |             2,8             5,0             5,7  |                
+15          |             1,9             2,8             3,2  |                
+16          |             1,8             2,4             2,6  |                
+--------------------------------------------------------------------------------
+total       |           100,0           100,0           100,0  |         
+
+################################################################################
+# Kreuztabelle Einkommen von unter 2.500 mit Einkommensklassen
+################################################################################
+
+# Zunächst bilden wir uns ein Format für die Einteilung des Einkommens
+fmtEinkommen. <- interval_format(
+    "unter 2.500"    = 0000:2500,
+    "2.500 und mehr" = c(2500, "high"))
+
+# Und wenden dieses auf die Einkommensvariable an
+dfBasis |> crosstabs(income_class, income,
+                     formats = list(income = fmtEinkommen.))
+
+# Was wir hier sehen, ist eine Kontrolltabelle. Es gibt hier kein Ergebnis, was
+# wir wie zuvor inhaltlich interpretieren müssen, sondern eines, dass uns technisch
+# Aufschluss darüber gibt, dass z.B. eine Filtervariable richtig abgegrenzt ist.
+# Wir können hier ganz klar sehen, dass dass Einkommen mit einem eindeutigen Schnitt
+# in zwei Teile aufgeteilt wird.
+income_class / income  |  unter 2.500     2.500 und |        total
+                       |                       mehr |           
+------------------------------------------------------------------
+00. no income          |        5.118               |        5.118
+01.         under  500 |        1.953               |        1.953
+02.  500 to under 1000 |        2.121               |        2.121
+03. 1000 to under 1500 |        2.091               |        2.091
+04. 1500 to under 2000 |        2.030               |        2.030
+05. 2000 to under 2500 |        2.035               |        2.035
+06. 2500 to under 3000 |                     1.944  |        1.944
+07. 3000 to under 3500 |                     1.696  |        1.696
+08. 3500 to under 4000 |                     1.558  |        1.558
+09. 4000 to under 4500 |                     1.271  |        1.271
+10. 4500 to under 5000 |                       998  |          998
+11. 5000 and more      |                     2.185  |        2.185
+------------------------------------------------------------------
+total                  |       15.348        9.652  |       25.000
+
+################################################################################
+# Kreuztabelle Altersgruppen mit den Einzelaltersjahren
+################################################################################
+
+# Wir legen uns erneut ein Format für die Altersgruppen an
+fmtAlter. <- discrete_format(
+    "unter 18"        = 00:17,
+    "18 bis unter 65" = 18:64,
+    "65 und mehr"     = 65:100)
+
+# Jetzt haben wir nur ein kleines Problem, denn wir können eine Variable nicht
+# mit sich selbst kreuzen. In diesem Fall bilden wir uns vorher ein neues, festes
+# Merkmal im Datensatz für die Altersgruppen und nutzen dies für die Tabellierung.
+dfBasis |>
+    compute.(AlterGruppe = recode.(age = fmtAlter.)) |> 
+    crosstabs(age, AlterGruppe)
+
+# Auch dies ist wieder eine Kontrolltabelle. Diesmal nicht mit einem reinen
+# dichotomen Merkmal, sondern mit mehr Ausprägungen. Hier können wir dann Treppchen
+# erkennen, die uns auch wieder anzeigen, dass unsere Abgrenzung eindeutig funktioniert
+# hat.
+age / AlterGruppe |     unter 18 18 bis unter  65 und mehr  |        total
+                  |                        65               |          
+--------------------------------------------------------------------------
+0                 |          201                            |          201
+1                 |          212                            |          212
+2                 |          260                            |          260
+3                 |          301                            |          301
+4                 |          329                            |          329
+5                 |          195                            |          195
+6                 |          194                            |          194
+7                 |          196                            |          196
+8                 |          178                            |          178
+9                 |          203                            |          203
+10                |          210                            |          210
+11                |          228                            |          228
+12                |          250                            |          250
+13                |          261                            |          261
+14                |          273                            |          273
+15                |          277                            |          277
+16                |          306                            |          306
+17                |          329                            |          329
+18                |                       357               |          357
+19                |                       357               |          357
+20                |                       363               |          363
+21                |                       374               |          374
+22                |                       354               |          354
+23                |                       347               |          347
+24                |                       354               |          354
+25                |                       355               |          355
+26                |                       357               |          357
+27                |                       362               |          362
+28                |                       395               |          395
+29                |                       367               |          367
+30                |                       362               |          362
+31                |                       346               |          346
+32                |                       348               |          348
+33                |                       328               |          328
+34                |                       362               |          362
+35                |                       367               |          367
+36                |                       338               |          338
+37                |                       355               |          355
+38                |                       367               |          367
+39                |                       367               |          367
+40                |                       352               |          352
+41                |                       362               |          362
+42                |                       379               |          379
+43                |                       357               |          357
+44                |                       377               |          377
+45                |                       390               |          390
+46                |                       387               |          387
+47                |                       368               |          368
+48                |                       339               |          339
+49                |                       345               |          345
+50                |                       309               |          309
+51                |                       328               |          328
+52                |                       331               |          331
+53                |                       329               |          329
+54                |                       289               |          289
+55                |                       266               |          266
+56                |                       240               |          240
+57                |                       232               |          232
+58                |                       236               |          236
+59                |                       237               |          237
+60                |                       237               |          237
+61                |                       229               |          229
+62                |                       216               |          216
+63                |                       199               |          199
+64                |                       162               |          162
+65                |                                    155  |          155
+66                |                                    172  |          172
+67                |                                    159  |          159
+68                |                                    159  |          159
+69                |                                    169  |          169
+70                |                                    163  |          163
+71                |                                    173  |          173
+72                |                                    163  |          163
+73                |                                    169  |          169
+74                |                                    183  |          183
+75                |                                    208  |          208
+76                |                                    192  |          192
+77                |                                    199  |          199
+78                |                                    198  |          198
+79                |                                    175  |          175
+80                |                                    182  |          182
+81                |                                    183  |          183
+82                |                                    181  |          181
+83                |                                    172  |          172
+84                |                                    188  |          188
+85                |                                    178  |          178
+86                |                                    180  |          180
+87                |                                    176  |          176
+88                |                                    167  |          167
+89                |                                    148  |          148
+90                |                                    127  |          127
+91                |                                    119  |          119
+92                |                                    111  |          111
+93                |                                     90  |           90
+94                |                                     75  |           75
+95                |                                     98  |           98
+96                |                                     68  |           68
+97                |                                     50  |           50
+98                |                                     49  |           49
+99                |                                     40  |           40
+--------------------------------------------------------------------------
+total             |        4.403       15.378        5.219  |       25.000
+
+################################################################################
+# Kreuztabelle Einkommensklassen mit Einkommensklassen
+################################################################################
+
+# Erst das Format bilden
+fmtEinkommen. <- interval_format(  
+    "kein Einkommen"      = 0,  
+    "         unter  500" = c(0.000001, 500),  
+    " 500 bis unter 1000" =  500:1000,  
+    "1000 bis unter 1500" = 1000:1500,  
+    "1500 bis unter 2000" = 1500:2000,  
+    "2000 bis unter 2500" = 2000:2500,  
+    "2500 bis unter 3000" = 2500:3000,  
+    "3000 bis unter 3500" = 3000:3500,  
+    "3500 bis unter 4000" = 3500:4000,  
+    "4000 bis unter 4500" = 4000:4500,  
+    "4500 bis unter 5000" = 4500:5000,  
+    "5000 und mehr"       = c(5000, "high"))
+
+# Und dann, wie in einer der vorherigen Aufgaben, einfach anwenden
+dfBasis |> crosstabs(income_class, income,
+                     formats = list(income = fmtEinkommen.))
+
+# Sieht nicht besonders schön aus, aber die Diagonale verrät uns, dass wir alles
+# richtig gemacht haben. Diese Form ist eine der extremsten Kreuzungen. Achten Sie
+# auch mal in Ihren eigenen Daten darauf, ob bei bestimmten Kreuzungen Diagonalen
+# vorkommen. Nehmen wir theoretisch mal die Kreuzung von Altersjahren mit Geburtsjahren
+# an. Warum erhalten wir dort keine perfekte Diagonale?
+income_class / income  |  kein Einkom           un   500 bis un  1000 bis un  1500 bis un  2000 bis un  2500 bis un  3000 bis un  3500 bis un  4000 bis un  4500 bis un  5000 und me  |        total
+                       |          men     ter  500     ter 1000     ter 1500     ter 2000     ter 2500     ter 3000     ter 3500     ter 4000     ter 4500     ter 5000           hr  |          
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+00. no income          |        5.118                                                                                                                                                 |        5.118
+01.         under  500 |                     1.953                                                                                                                                    |        1.953
+02.  500 to under 1000 |                                  2.121                                                                                                                       |        2.121
+03. 1000 to under 1500 |                                               2.091                                                                                                          |        2.091
+04. 1500 to under 2000 |                                                            2.030                                                                                             |        2.030
+05. 2000 to under 2500 |                                                                         2.035                                                                                |        2.035
+06. 2500 to under 3000 |                                                                                      1.944                                                                   |        1.944
+07. 3000 to under 3500 |                                                                                                   1.696                                                      |        1.696
+08. 3500 to under 4000 |                                                                                                                1.558                                         |        1.558
+09. 4000 to under 4500 |                                                                                                                             1.271                            |        1.271
+10. 4500 to under 5000 |                                                                                                                                            998               |          998
+11. 5000 and more      |                                                                                                                                                       2.185  |        2.185
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+total                  |        5.118        1.953        2.121        2.091        2.030        2.035        1.944        1.696        1.558        1.271          998        2.185  |       25.000
+```
+:::
+::::
+:::
+
+<!-- ####################################################################### -->
+<!-- # Abschluss                                                             -->
+<!-- ####################################################################### -->
+
+## Abschließen
++-------------------+----------+
+| Lektion           | JnSIyOi1 |
++-------------------+----------+
+| Übung             | Xj4pL9wB |
++-------------------+----------+

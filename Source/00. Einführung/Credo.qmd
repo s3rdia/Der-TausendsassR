@@ -1,0 +1,76 @@
+# Credo {.unnumbered}
+
+[![](../../Logo/special/creed.png "mC8wN1xK"){style="float:right" width=30%}](https://raw.githubusercontent.com/s3rdia/Der-TausendsassR/refs/heads/main/rewards/64JiYUKyndll.png)
+
+Wie Eingangs bereits erwähnt, ist R ein Programm der manigfaltigen Möglichkeiten. Daher ist es unmöglich, auf alle Aspekte genau einzugehen. Was in diesem Dokument beschrieben wird, bezieht sich vor allem auf den Umgang mit Datensätzen und deren Weiterverarbeitung. Es richtet sich vor allem an Personen, die in Ihrem Arbeitsalltag mit einfachen Mitteln umfangreiche Auswertungen erstellen wollen, ohne dabei gleich zum Vollblutprogrammierenden werden zu müssen. Daher wird dieses Dokument mit Sicherheit an einigen Stellen gegen den Strom schwimmen, aber: Ein wenig frischer Wind kann nie schaden.
+
+Wie jeder Mensch habe auch ich meine eigene Vorstellung davon, wie man möglichst effizient und gut lesbar an sein Ziel kommt oder auch was einfach verständlich ist und was nicht. Das ist für jeden anders und das ist auch gut so. Jeder sollte sich hier rauspicken, was einem gefällt und was einem nicht gefällt, lässt man weg. Hier erstmal der Versuch meine Denkweise ein wenig klarer darzulegen, damit dieses Dokument im Gesamten besser eingeschätzt werden kann.
+
+### Weniger kann mehr sein
+
+Die riesige Vielfalt an Paketen lässt einen schnell dazu tendieren, für jedes Problem nach einem geeigneten Paket zu suchen. Nach dem Motto: „Ich weiß nicht, wie es funktioniert, vielleicht hat dazu aber jemand bereits ein Paket geschrieben“. Folgt man diesem Impuls ohne darüber nachzudenken, lernt man am Ende nichts über Programmierung und man wird auch nicht verstehen, wie das eigene Programm funktioniert.
+
+![](../../Logo/thinking.png){style="float:left" width=30%}
+
+Probleme sollten zunächst [mit Logik gelöst](Probleme lösbar machen.qmd) werden. Auch wenn man – gerade am Anfang – oft gegen die Wand laufen wird, sind genau das die Erfahrungswerte, auf die man später zurückblicken kann. Es bringt einem viel mehr, wenn man versucht [eine eigene wiederverwendbare Funktion](../12. Automatisierung/Eigene Funktionen.qmd) zu schreiben, als wenn man die ganzen Gedankengänge auslagert und sich versucht das Leben bequem zu machen. Kosten und Nutzen sollten dabei stets abgewogen werden, niemand muss das Rad neu erfinden.
+
+Dies soll alles nicht heißen, dass man mit Scheuklappen herumlaufen soll und gar nichts ausprobieren soll. Im Gegenteil: Man sollte sich ruhig von verschiedenen Einflüssen inspirieren lassen. Aber wenn man für die Berechnung einer Summe zehn verschiedene Pakete braucht, dann ist die Erfahrung, [die Summe selber zu berechnen](../02. Data Frame Grundlagen/Rechenoperationen.qmd), langfristig deutlich mehr Wert, als die Jagd durch den Paketdschungel.
+
+### Direkt ordentlich arbeiten
+
+![](../../Logo/note.png){style="float:right" width=30%}
+
+Ordnung ist das halbe Leben. Ein [ordentlich formatiertes Programm](Lesbarkeit des Codes erhöhen.qmd) ist viel leichter lesbar und verständlich, als unstrukturiertes Chaos. Wenn man mal eben was für sich testet, was keiner zu Gesicht bekommt, kann man sein Programm schreiben, wie man möchte. Wenn es aber weiterverwendet wird und auch noch in Jahren verstanden werden soll oder gar von weiteren Personen genutzt wird, dann sollte man seinen Code unbedingt direkt ordentlich schreiben, auch wenn die Zeit drängt. „Ich schreib das jetzt mal eben schnell hin und mache es später ordentlich… ganz bestimmt…“ hat noch nie funktioniert, denn „später“ trifft niemals ein, weil man sich ja schon gedanklich mit kommenden Aufgaben herausreden kann. Je öfter man seinen Code direkt ordentlich schreibt, desto eher wird das zur neuen Normalität.
+
+Dies ist auch, wenn man gerade erst mit Programmierung anfängt, besonders wichtig, denn eine schlechte Angewohnheit ist viel schwerer im Nachhinein wieder auszubügeln, als wenn man die Zeit investiert und es direkt ordentlich macht.
+
+### Programme strukturiert aufbauen
+
+Größere Programme sollten in mehrere, kleinere [Teilprogramme aufgeteilt](Projekte strukturieren.qmd) und ordentlich ablegt werden. Programme werden unter anderem geschrieben, weil man die Funktionsweise möglicherweise wiederverwenden will. Damit – gerade auch umfangreichere – Programme verständlich und wartbar bleiben, benötigt es einen durchdachten, strukturellen Aufbau. Hier lohnt sich oft einfaches Schubladendenken: Im Teilprogramm „Pfade“ werden nur Pfade definiert, in „Daten aufbereiten“ werden nur Daten aufbereitet, in „Auswertung“ werden nur Ergebnisse erzeugt.
+
+Was dabei "groß und umfangreich" ist liegt letztlich im Auge des Betrachters. Man kann auch nicht auf jedes Projekt dieselbe Struktur anwenden. Aber man sollte direkt zu Beginn darüber nachdenken. Spätestens wenn man merkt, dass man sich in seinem eigenen Programm nicht mehr zurecht findet, wird es Zeit.
+
+### Mit freundlichen Grüßen
+
+![](../../Logo/scratching head.png){style="float:left" width=30%}
+qol, dplyr, collapse, tidyverse, duckdb, ggplot2, parquet, gsub, apply, paste0, mutate. Haben Sie etwas verstanden? Nein? Ich auch nicht. Man muss sich daran gewöhnen, dass Befehle in R bzw. auch die Pakete im Allgemeinen merkwürdige Namen tragen, mit denen man erstmal nichts anfangen kann. Da muss man sich leider ein wenig durchbeißen. Meine Philosophie ist: Wenn man sich auf wenige Pakete beschränkt, muss man sich auch weniger komische Wörter merken.
+
+[Das Paket](https://s3rdia.github.io/qol/), welches in diesem Dokument zum Einsatz kommt, hat zumindest den Anspruch alles etwas verständlicher klingen zu lassen. So dass man vielleicht auch manches einfach aus dem Englischen übersetzen kann. Generell sollte man bei seinen eigenen Programmen darauf achten, Variablen aller Art [sprechende Namen](Namenskonventionen.qmd) zu geben. Damit kann man später immer mehr anfangen, als mit kryptischen Bezeichnungen.
+
+### Getarnt unter anderem Namen
+
+Wenn man anfängt mit R zu arbeiten, liest man vermutlich viele Dinge, die ungewohnt klingen oder als besonders dargestellt werden, aber eigentlich in jeder anderen Programmiersprache auch vorhanden sind. In R sind viele Sachen aber einfach anders benannt. Warum? Keine Ahnung. In diesem Dokument werden die R Begrifflichkeiten oder passende, einfachere Begriffe genutzt, um nicht für Verwirrung zu sorgen, aber wenn man ein tieferes Verständnis für bestimmte Variablentypen erlangen will, lohnt es sich nach den Begriffen zu suchen, die in anderen Programmiersprachen üblich sind. Hier nur ein paar Beispiele:
+
++---------------+-----------------+---------------------------------------------------------------------------------------------------------+
+| R             | Sonstige        | Beschreibung                                                                                            |
++===============+=================+=========================================================================================================+
+| character     | String          | Textvariable                                                                                            |
++---------------+-----------------+---------------------------------------------------------------------------------------------------------+
+| logical       | Boolean         | Ein Wert, der nur WAHR oder FALSCH sein kann.                                                           |
++---------------+-----------------+---------------------------------------------------------------------------------------------------------+
+| vector        | Array           | Ein Container, der mehrere Werte des gleichen Typs speichern kann, z.B. mehrere numerische oder         |
+|               |                 | alphanumerische Werte.                                                                                  |
++---------------+-----------------+---------------------------------------------------------------------------------------------------------+
+| matrix        | 2-dimensionaler | Wie der Array oben, nur dass es eine x und y Dimension gibt.                                            |
+|               | Array           |                                                                                                         |
++---------------+-----------------+---------------------------------------------------------------------------------------------------------+
+| named list    | Dictionary      | Eine unbenannte Liste ist auch sonst eine Liste (wie ein Array, nur dass auch komplexere Datentypen,    |
+|               |                 | wie Datensätze oder Listen, verarbeitet werden können), eine benannte Liste ist aber häufiger unter     |
+|		        |		          | dem Begriff Dictionary zu finden. Beim Dictionary ist jedem Listeneintrag ein eindeutiger Schlüssel     |
+|		        |		          | zugewiesen, mit dem man den Listeneintrag namentlich direkt ansprechen kann.                            |
++---------------+-----------------+---------------------------------------------------------------------------------------------------------+
+| data frame,   | Dataset         | In anderen Statistikprogrammen ist ein Datensatz ein Datensatz. Der springende Punkt ist, dass es in R, |
+| data table,   |                 | je nach genutztem Paket, unterschiedliche Begriffe für einen Datensatz gibt. Für den Endnutzer ist das  |
+| tibble        |                 | oft egal, weil sich alle gleich verarbeiten lassen. Der Unterschied besteht meist nur darin, welche     |
+|               |                 | weiteren Metainformationen der Datensatz mit sich trägt oder wie die Architektur dahinter ist, was aber |
+|               |                 | in der Regel nicht direkt ersichtlich und in den meisten Fällen auch uninteressant ist.                 |
++---------------+-----------------+---------------------------------------------------------------------------------------------------------+
+
+<!-- ####################################################################### -->
+<!-- # Abschluss                                                             -->
+<!-- ####################################################################### -->
+
+## Abschließen
++-------------------+----------+
+| Lektion           | g6WyM3zn |
++-------------------+----------+

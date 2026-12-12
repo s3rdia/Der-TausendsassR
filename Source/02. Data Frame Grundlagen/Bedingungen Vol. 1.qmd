@@ -1,0 +1,805 @@
+# Bedingungen Vol. 1 {.unnumbered}
+
+Oft ist es notwendig zu überprüfen, ob Beobachtungen bestimmte Bedingungen erfüllen, um einer [Variable einen Wert zuzuweisen](Neue Variablen anlegen.qmd). Bedingungen können frei zusammengestellt werden und Werte können frei an Variablen vergeben werden. Oft werden solche Bedingungen genutzt, um neue Variablen in Abhängigkeit von anderen zu bilden, zur Klassenbildung oder zur Erstellung von Filtervariablen. Innerhalb einer Bedingung wird überprüft, ob eine Variable einem oder mehreren Werten entspricht. Hierfür werden die [vergleichenden Operatoren](../01. Grundlagen/Operatoren.qmd) genutzt.
+
+Um eine Wenn-Dann-Bedingung zu formulieren, wird die Funktion [if.](https://s3rdia.github.io/qol/reference/if_else.html) verwendet. Mit dem [Pipe Operator](../01. Grundlagen/Operatoren.qmd) können auch mehrere Bedingungen nacheinander abgearbeitet werden.
+
+<!-- ####################################################################### -->
+<!-- # Theorie                                                               -->
+<!-- ####################################################################### -->
+
+## Theorie
+
+::: {.callout-note}
+# Codeaufbau
+```{r, eval = FALSE}
+<Data Frame> <- <Data Frame> |> if.(<Bedingung>, <Variable> = <Wert>)
+```
+:::
+
+::: {.callout-tip}
+# Beispiel
+```{r, eval = FALSE}
+dfMeinDatensatz <- dummy_data()
+
+# Neue Variablen gemäß der Bedingungen anlegen
+dfDatensatzPlus <- dfMeinDatensatz |>
+    if.(age   <  18, AlterU18 = 1) |>
+    if.(sex   ==  2, Frauen   = 1) |>
+    if.(state ==  5, NRW      = 1)
+
+# Hinweis: Um fehlende Werte bei der Erstellung neuer Variablen zu vermeiden, und
+#          auch bei einem erneuten Syntaxdurchlauf zur Sicherheit einen frischen
+#          Start zu haben, lohnt es sich vor den Wenn-Dann-Bedingungen die benötigten
+#          Variablen mit einem Standardwert zu belegen (sozusagen eine "sonstige" Kategorie)
+vekVariablen    <- c("AlterU18", "Frauen", "NRW")
+dfDatensatzPlus <- dfMeinDatensatz |> compute.(vekVariablen = 0)
+
+dfDatensatzPlus <- dfDatensatzPlus |>
+    if.(age   <  18, AlterU18 = 1) |>
+    if.(sex   ==  2, Frauen   = 1) |>
+    if.(state ==  5, NRW      = 1)
+```
+:::
+
+Will man einer Variablen mehrere unterschiedliche Werte zuweisen, abhängig von unterschiedlichen Bedingungen, so können auch mehrere aufeinanderfolgende Wenn-Dann-Bedingungen dafür genutzt werden. Es gibt allerdings einen entscheidenden Aspekt, den es zu beachten gilt: [if.](https://s3rdia.github.io/qol/reference/if_else.html) kann gültige, bereits vorhandene Werte überschreiben. Heißt, wenn zwei Bedingungen eine Schnittmenge haben, dann überschreibt das letzte [if.](https://s3rdia.github.io/qol/reference/if_else.html) die Werte des ersten.
+
+Um dies zu vermeiden können die Funktionen [else_if.](https://s3rdia.github.io/qol/reference/if_else.html) und [else.](https://s3rdia.github.io/qol/reference/if_else.html) herangezogen werden. Diese beiden Funktionen können nur solche Werte durch neue ersetzen, die zuvor noch nicht durch eine vorherige Bedingung erfasst wurden. Auch wenn dies einen gewissen Schutz vor unerwünschten Ersetzungen bietet, sollte immer darauf geachtet werden, dass sich Bedingungen nicht überschneiden.\
+Mit [else_if.](https://s3rdia.github.io/qol/reference/if_else.html) kann eine weitere neue Bedingung angegeben werden, gemäß der einer Variablen Werte zugeordnet werden. In der Regel wird dies genutzt, um derselben Variable, wie mit dem vorausgehenden [if.](https://s3rdia.github.io/qol/reference/if_else.html), einen neuen Wert zuzuweisen.\
+[else.](https://s3rdia.github.io/qol/reference/if_else.html) kommt immer zum Schluss und weist – ohne weitere Bedingung – allen übrigen, noch nicht berührten Werten innerhalb der angegebenen Variable einen bestimmten Wert zu.\
+Insgesamt signalisiert solch ein Block, dass etwas zusammenhängt. Es werden also mehrere, zusammenhängende Bedingungen benötigt, um eine neue Variable zu bilden.
+
+::: {.callout-note}
+# Codeaufbau
+```{r, eval = FALSE}
+<Data Frame> <- <Data Frame> |>
+         if.(<Bedingung>, <Variable> = <Wert>) |>
+    else_if.(<Bedingung>, <Variable> = <Wert>) |>
+    else.   (             <Variable> = <Wert>)
+    
+```
+:::
+
+::: {.callout-tip}
+# Beispiel
+```{r, eval = FALSE}
+dfMeinDatensatz <- dummy_data()
+
+# Hier führen beide if-Blöcke zu unterschiedlichen Ergebnissen, da sich Bedingungen
+# überschneiden. Dies sollte unbedingt vermieden werden. Mit dem oberen Block
+# bleibt die Ausprägung "Schleswig-Holstein" erhalten, da else_if. erkennt, dass
+# hier bereits die vorherige Bedingung zugetroffen hat.
+workRegion <- dfMeinDatensatz |>
+         if.(state == 1, RegionA = "Schleswig-Holstein") |>
+    else_if.(state < 11, RegionA = "West") |>
+    else.   (            RegionA = "Ost")
+
+# Wird ausschließlich if. genutzt, so tauchen im Ergebnis nur die Werte "West"
+# und "Ost" auf, da der Befehl sich nicht um vorangegangene Bedingungen kümmert.
+dfRegionFinal <- workRegion |>
+    if.(state == 1,  RegionB = "Schleswig-Holstein") |>
+    if.(state <  11, RegionB = "West") |>
+    if.(state >= 11, RegionB = "Ost")
+```
+:::
+
+Neben den einfachen Vergleichsmöglichkeiten gibt es auch noch ein paar spezielle Schreibweisen, um Werte anderweitig abzuprüfen. So kann man beispielsweise Bedingungen umkehren oder auch nur auf ganz bestimmte, nicht zusammenhängende Werte prüfen. Auch das Prüfen auf fehlende Werte hat eine ganz eigene Schreibweise.
+
+::: {.callout-note}
+# Codeaufbau
+```{r, eval = FALSE}
+<Data Frame> <- <Data Frame> |>
+         if.( <Variable> %in% c(<Wert>, <Wert>, ...), <Variable> = <Wert>) |>
+         if.(!<Variable> %in% c(<Wert>, <Wert>, ...), <Variable> = <Wert>) |>
+         if.( <Variable> != <Wert>,                   <Variable> = <Wert>) |>
+         if.(is.na(<Variable>),                       <Variable> = <Wert>)
+```
+:::
+
+::: {.callout-tip}
+# Beispiel
+```{r, eval = FALSE}
+dfMeinDatensatz <- dummy_data()
+
+# Mit dem Schlüsselwort %in% lässt sich überprüfen, ob der Wert einer Variablen
+# Bestandteil einer Reihe nicht zusammenhängender Werte ist.
+dfDatensatzSpezial <- dfMeinDatensatz |>
+         if.(state %in% c(2, 4, 11), Region1 = "Stadtstaat") |>
+       else.(                        Region1 = "Flächenland")
+
+# Wenn wir fehlende Werte abfragen wollen, müssen wir "is.na" nutzen. Obenstehender
+# Code könnte beispielsweise auch so geschrieben werden.
+dfDatensatzSpezial <- dfDatensatzSpezial |>
+         if.(state %in% c(2, 4, 11), Region2 = "Stadtstaat") |>
+         if.(is.na(Region2),         Region2 = "Flächenland")
+
+# Die Bedingung lässt sich auch mit einem "!" umkehren. "!" bedeutet NOT. Heißt also,
+# wir können fragen, ob der Wert einer Variablen NICHT in einer Aufzählung
+# enthalten ist.
+dfDatensatzSpezial <- dfDatensatzSpezial |>
+         if.(!state %in% c(2, 4, 11), Region3 = "Flächenland") |>
+       else.(                         Region3 = "Stadtstaat")
+
+# Wenn es nur darum geht, einen einzelnen Wert auszuschließen, dann kann auch
+# die Abfrage genügen, ob etwas UNGLEICH ist.
+dfDatensatzQuali <- dfMeinDatensatz |>
+         if.(education != "low", Qualifikation = "Mittel/Hoch") |>
+       else.(                    Qualifikation = "Niedrig")
+```
+:::
+
+Zudem ist es möglich, mehrere Bedingungen miteinander zu verknüpfen, um so komplexere Eingrenzungen vorzunehmen. Hier bestehen wiederum zwei Möglichkeiten der Verknüpfung mit Hilfe von [logischen Operatoren](../01. Grundlagen/Operatoren.qmd): 
+
+* Werden zwei Bedingungen über `&` (AND) miteinander verknüpft, so müssen beide Bedingungen auf eine Beobachtung zutreffen, damit die Bedingung erfüllt (also WAHR) wird.
+* Werden zwei Bedingungen über `|` (OR) miteinander verknüpft, so muss nur eine der beiden Bedingungen auf eine Beobachtung zutreffen, damit die Bedingung erfüllt (also WAHR) wird.
+
+Auf diese Weise können beliebig viele Bedingungen miteinander verknüpft werden. Werden in einem Schritt Bedingungen mit `&` und `|` verknüpft, so müssen Klammern zur logischen Abgrenzung der Bedingungen verwendet werden, damit R die gewünschte Logik erfassen kann.
+
+::: {.callout-note}
+# Codeaufbau
+```{r, eval = FALSE}
+<Data Frame> <- <Data Frame> |>
+         if.(<Bedingung> & <Bedingung> | <Bedingung>, <Variable> = <Wert>) |>
+    else_if.(<Bedingung> & <Bedingung> | <Bedingung>, <Variable> = <Wert>)
+```
+:::
+
+::: {.callout-tip}
+# Beispiel
+```{r, eval = FALSE}
+dfMeinDatensatz <- dummy_data()
+
+# Bei & müssen beide Bedingungen zutreffen
+dfDatenAnd <- dfMeinDatensatz |>
+         if.(age >= 15 & age < 65, Alter = "15 bis unter 65 Jahre") |>
+    else_if.(!is.na(age)         , Alter = "unter 15 oder ab 65 Jahre")
+
+# Hinweis: else_if. wird hier mit !is.na(age) genutzt, damit die ursprünglich in
+#          age vorhandenen fehlenden Werte (NA) auch in der neuen Variable erhalten
+#          bleiben. Mit else. würden diese ansonsten ebenfalls der zweiten
+#          Kategorie zugeordnet werden.
+
+# Bei | muss nur eine der beiden Bedingungen zutreffen
+dfDatenOr <- dfMeinDatensatz |>
+         if.(age < 15 | age >= 65, Alter = "unter 15 oder ab 65 Jahre") |>
+    else_if.(!is.na(age)         , Alter = "15 bis unter 65 Jahre")
+
+# Werden & und | verknüpft müssen unbedingt Klammern gesetzt werden, damit R die
+# Logik klar ist, die man anwenden will.
+dfDatenAndOr <- dfMeinDatensatz |>
+         if.( state > 5 &  age < 15  | sex == 1,  FilterA = 1) |>
+         if.((state > 5 &  age < 15) | sex == 1,  FilterB = 1) |> # Identisch zur Zeile vorher
+         if.( state > 5 & (age < 15  | sex == 1), FilterC = 1)    # Nicht identisch
+
+# & hat immer eine stärkere Anziehungskraft, als |. Es muss das zusammengezogene gelten
+# ODER das andere. In der letzten if-Bedingung wird durch die Klammersetzung
+# explizit gesagt: Das was vor der Klammer steht muss immer gelten UND eine der
+# beiden Bedingungen in der Klammer muss WAHR sein.
+```
+:::
+
+Nicht nur mehrere Bedingungen können in einem Befehl genutzt werden, sondern auch mehreren Variablen gleichzeitig Werte zugewiesen werden. Darüber hinaus können nicht nur feste Werte, wie in den ganzen Beispielen oben, zugewiesen werden, sondern auch die Werte aus anderen Variablen im Data Frame.
+
+::: {.callout-note}
+# Codeaufbau
+```{r, eval = FALSE}
+<Data Frame> <- <Data Frame> |>
+         if.(<Bedingung>, <Variable> = <Wert>, <Variable> = <Variable>, ...) |>
+    else_if.(<Bedingung>, <Variable> = <Wert>, <Variable> = <Variable>, ...) |>
+    else.   (             <Variable> = <Wert>, <Variable> = <Variable>, ...)
+```
+:::
+
+::: {.callout-tip}
+# Beispiel
+```{r, eval = FALSE}
+dfMeinDatensatz <- dummy_data()
+
+# Die Bedingungen schreiben wir, wie oben hin, danach können wir mit Kommas separiert,
+# mehrere Zuweisungen mit derselben Bedingung vornehmen-
+dfDatenMehrere <- dfMeinDatensatz |>
+         if.(age <= 15,   Alter         = "15 bis unter 65 Jahre",
+                          Qualifikation = NA,
+                          Variable1     = 0) |>
+    # Wollen wir den Wert einer Variablen aus dem datensatz zuordnen, geben wir
+    # einfach den Variablennamen rechts vom Gleichheitszeichen an.
+    else_if.(!is.na(age), Alter         = "unter 15 oder ab 65 Jahre",
+                          Qualifikation = education,
+                          Variable1     = 1)
+```
+:::
+
+Zu guter Letzt können auch ganze [Rechenoperationen](Rechenoperationen.qmd), wie wir sie schon mit [compute.](https://s3rdia.github.io/qol/reference/compute..html) kennengelernt haben, durchgeführt werden.
+
+::: {.callout-note}
+# Codeaufbau
+```{r, eval = FALSE}
+<Data Frame> <- <Data Frame> |>
+         if.(<Bedingung>, <Variable> = <Rechnung> + - * / ` ^ %% %/% () <Rechnung>, ...) |>
+    else_if.(<Bedingung>, <Variable> = <Rechnung> + - * / ` ^ %% %/% () <Rechnung>, ...) |>
+    else.   (             <Variable> = <Rechnung> + - * / ` ^ %% %/% () <Rechnung>, ...)
+```
+:::
+
+::: {.callout-tip}
+# Beispiel
+```{r, eval = FALSE}
+dfMeinDatensatz <- dummy_data(insert_na = FALSE)
+
+# Die Rechnung schreiben wir genauso auf, wie wir es bereits gelernt haben. Innerhalb
+# von "if." ist der "compute." Befehl verbaut, von daher ist die Funktionsweise
+# identisch. Die Bedingung bestimmt dann wieder, wann die Berechnung durchgeführt wird.
+dfRechnung <- dfMeinDatensatz |>
+      if.(sex == 1, BMI   = body_weight / (body_height ^ 2),
+                    Saldo = NA) |>
+    else.(          BMI   = NA,
+                    Saldo = income - expenses)
+```
+:::
+
+<!-- ####################################################################### -->
+<!-- # Praxis                                                                -->
+<!-- ####################################################################### -->
+
+## Praxis
+
+::: {.callout-warning}
+# Übung
+
+:::: {.columns}
+::: {.column width="25%"}
+![](../../Logo/challenge.png)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+<br>
+
+Probieren wir doch mal aus, was man alles mit Bedingungen machen kann:
+
+Erstellen Sie auf Basis des Spieldatensatzes eine neue Variable...
+
+* ..., in der folgende Alterskategorien abgebildet werden: unter 18, 18 bis unter 25, 25 bis unter 35, 35 bis unter 55, 55 bis unter 65 sowie 65 und mehr.
+* ..., in der Einkommensklassen (als numerische Werte) auf Basis des spitzen Einkommens (income) gebildet werden. Die Einkommensklassen sollen den bereits vorhandenen (income_class) entsprechen.
+* ..., mit der sich die erste Person in jedem Haushalt herausfiltern lässt. Die erste Person soll den Wert 1 erhalten, alle anderen den Wert 0.
+* ..., mit der sich die erste Person in jedem Haushalt herausfiltern lässt. Die erste Person in den westdeutschen Bundesländern (state < 11) soll den Wert 1 erhalten und in den ostdeutschen (state >= 11) den Wert 2, alle anderen den Wert 0.
+* ..., mit der sich Personen herausfiltern lassen, die unter 15 Jahre oder 65 und mehr Jahre alt sind.
+* ..., mit der sich Personen herausfiltern lassen, die unter 15 Jahre oder 65 und mehr Jahre alt sind. Frauen dieser beiden Altersgruppen sollen den Wert 1 und Männer den Wert 2 erhalten.
+
+Herausforderungen:
+
+1. Bilden Sie die Alterskategorien und Einkommenskategorien ohne if-Bedingungen und ohne base R Funktionen.
+2. Bilden Sie die Alterskategorien mit nur einer base R Funktion.
+3. Bilden Sie die Alterskategorien, wobei nur die base R Funktion `ifelse()` genutzt werden darf.
+4. Ermitteln Sie die erste Person im Haushalt ohne if-Bedingungen.
+:::
+::::
+:::
+
+::: {.callout-warning collapse=true}
+# Lösung
+
+:::: {.columns}
+::: {.column width="25%"}
+<br>
+
+![](../../Logo/bow.png)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+```{r, eval = FALSE}
+dfMeinDatensatz <- dummy_data()
+
+################################################################################
+# Alterskategorien
+################################################################################
+
+# Die Altergruppen werden in mehreren aufeinanderfolgenden if-Bedingungen gebildet
+# und anschließend über eine Kreuztabelle überprüft.
+dfAlterKat <- dfMeinDatensatz |> 
+         if.(age < 18,             Alter = "unter 18") |> 
+    else_if.(age >= 18 & age < 25, Alter = "18 bis unter 25") |> 
+    else_if.(age >= 25 & age < 35, Alter = "25 bis unter 35") |> 
+    else_if.(age >= 35 & age < 55, Alter = "35 bis unter 55") |> 
+    else_if.(age >= 55 & age < 65, Alter = "55 bis unter 65") |> 
+    else_if.(age >= 65,            Alter = "65 und mehr")
+
+dfAlterKat |> crosstabs(age, Alter)
+
+################################################################################
+# Einkommensklassen
+################################################################################
+
+# Bei den Einkommensklassen können wir genauso verfahren, wie beim Alter, allerdings
+# müssen wir uns zuerst einen Überblick, über die bereits vorhandenen Kategorien
+# verschaffen. Hierzu lohnt es sich die Einzeldaten zu öffnen und sich mit der
+# Einzeldatenansicht vertraut zum machen. Diese Ansicht ist vor allem dann hilfreich,
+# wenn man Merkmalskombinationen im Zusammenhang betrachten will.
+dfMeinDatensatz |> View()
+
+# Für unseren Fall können wir aber auch über eine einfache Häufigkeit die einzigartigen
+# Werte sichtbar machen
+dfMeinDatensatz |> frequencies(income_class)
+
+# Oder wir lassen uns alternativ die einzigartigen Werte über eine base R Funktion anzeigen.
+sort(unique(dfMeinDatensatz[["income_class"]]))
+
+# Dann können wir, wie beim Alter, mit der Rekodierung beginnen.
+workEinkommenKat <- dfMeinDatensatz |> 
+         if.(income ==    0,                 Einkommen =  0) |> 
+    else_if.(income >     0 & income <  500, Einkommen =  1) |> 
+    else_if.(income >=  500 & income < 1000, Einkommen =  2) |> 
+    else_if.(income >= 1000 & income < 1500, Einkommen =  3) |> 
+    else_if.(income >= 1500 & income < 2000, Einkommen =  4) |>
+    else_if.(income >= 2000 & income < 2500, Einkommen =  5) |> 
+    else_if.(income >= 2500 & income < 3000, Einkommen =  6) |> 
+    else_if.(income >= 3000 & income < 3500, Einkommen =  7) |> 
+    else_if.(income >= 3500 & income < 4000, Einkommen =  8) |> 
+    else_if.(income >= 4000 & income < 4500, Einkommen =  9) |> 
+    else_if.(income >= 4500 & income < 5000, Einkommen = 10) |>
+    else_if.(income >= 5000,                 Einkommen = 11)
+
+# Anschließend das Ergebnis wieder über eine Kreuztabelle überprüfen. Wenn in diesem
+# Fall eine Diagonale entsteht, ist das Ergebnis korrekt, und wir haben exakt
+# dieselben Klassen gebildet.
+workEinkommenKat |> crosstabs(income_class, Einkommen)
+
+# In einem späteren Kapitel zur Automatisierung werden do-over-Schleifen beschrieben,
+# die wir uns in diesem Falle zunutze machen können. Da es sich hier anbietet, gucken
+# wir uns einfach mal an, wie eine solche Schleife aussehen würde.
+vekUntergrenze <- c(0.000001,  500, 1000, 1500, 2000, 2500, 3000, 3500, 4000, 4500)
+vekObergrenze  <- c(     500, 1000, 1500, 2000, 2500, 3000, 3500, 4000, 4500, 5000)
+vekKlasse      <- c(       1,    2,    3,    4,    5,    6,    7,    8,    9,   10)
+
+dfEinkommenKat2 <- workEinkommenKat |> 
+         if.(income ==    0,                                    Einkommen2 =  0) |> 
+    else_if.(income >= vekUntergrenze & income < vekObergrenze, Einkommen2 = vekKlasse) |> 
+    else_if.(income >= 5000,                                    Einkommen2 = 11)
+
+dfEinkommenKat2 |> crosstabs(Einkommen, Einkommen2)
+
+################################################################################
+# Erste Person im Haushalt
+################################################################################
+
+# Um die erste Person im Haushalt zu kennzeichnen, machen wir uns die bereits
+# vorhandene Personennummer zunutze. Immer wenn diese 1 ist, handelt es sich um
+# die erste Person, ansonsten um alle weiteren.
+dfErstePerson <- dfMeinDatensatz |> 
+      if.(person_id == 1, ErstePerson = 1) |> 
+    else.(                ErstePerson = 0)
+
+# Da auch diese Variable bereits im Datensatz existiert, können wir auch hier
+# unser Ergebnis abgleichen.
+dfErstePerson |> crosstabs(first_person, ErstePerson)
+
+################################################################################
+# Erste Person im Haushalt nach Bundesländern
+################################################################################
+
+# Prinzipiell kann man sich hier das Ergebnis aus der vorherigen Aufgabe zunutze
+# machen, an dieser Stelle lösen wir die Aufgabe mal so, als hätten wir dieses
+# Ergebnis noch nicht. So müssen wir in diesem Fall zwei Bedingungen mit UND
+# verknüpfen.
+dfErstePersonLand <- dfMeinDatensatz |> 
+         if.(state <  11 & person_id == 1, ErstePerson = 1) |> 
+    else_if.(state >= 11 & person_id == 1, ErstePerson = 2) |> 
+    else.(                                 ErstePerson = 0)
+
+# Anschließend wieder das Ergebnis sichten. Diesmal gucken wir uns zwei Perspektiven
+# an, einmal, ob die Variable die erste Person richtig identifiziert und anschließend
+# ob die unterschiedlichen Schlüssel auch korrekt zu den Bundesländern zugeordnet sind.
+dfErstePersonLand |> crosstabs(first_person, ErstePerson)
+dfErstePersonLand |> crosstabs(state, ErstePerson)
+
+################################################################################
+# Personen im Alter von unter 15 oder 65 und mehr Jahren
+################################################################################
+
+# Die Lösung ist ähnlich, wie in der Aufgabe davor, nur dass wir hier die Verknüpfung
+# zweier Bedinungen mit ODER vornehmen.
+dfJungUndAlt <- dfMeinDatensatz |> 
+      if.(age < 15 | age >= 65, Alter = 1) |> 
+    else.(                      Alter = 0)
+
+# Anschließend wieder das Ergebnis sichten.
+dfJungUndAlt |> crosstabs(age, Alter)
+
+################################################################################
+# Personen im Alter von unter 15 oder 65 und mehr Jahren nach Geschlecht
+################################################################################
+
+# In dieser Aufgabe müssen wir UND und ODER gleichzeitig benutzen, was dazu führt,
+# dass wir zwingend Klammern nutzen müssen, damit auch die gewollte Logik ausgeführt
+# wird.
+# Hier wurde direkt noch eine weitere else_if. Bedingung ergänzt, für den Fall,
+# dass die Geschlechterangabe nicht vorhanden ist. Diese Fälle würden ansonsten
+# in der 0 landen.
+dfJungAltGeschlecht <- dfMeinDatensatz |> 
+         if.(sex == 2 & (age < 15 | age >= 65), Alter = 1) |> 
+    else_if.(sex == 1 & (age < 15 | age >= 65), Alter = 2) |> 
+    else_if.(            age < 15 | age >= 65 , Alter = 3) |> 
+    else.(                                      Alter = 0)
+
+# Anschließend wieder das Ergebnis sichten. Hier auch wieder aufgeteilt in zwei
+# Perspektiven.
+dfJungAltGeschlecht |> crosstabs(age, Alter)
+dfJungAltGeschlecht |> crosstabs(Alter, sex)
+```
+:::
+::::
+:::
+
+<!-- ####################################################################### -->
+<!-- # Zusätzlich                                                            -->
+<!-- ####################################################################### -->
+
+::: {.callout-note}
+# Woher weiß ich, ob meine Bedingungen funktioniert haben?
+
+:::: {.columns}
+::: {.column width="73%"}
+<br>
+
+Zunächst einmal lohnt es sich vorab einen Überblick zu verschaffen, welche Schlüssel passend zu den für die Bedingungen benötigten Variablen überhaupt in den Daten existieren. Hierfür kann man einerseits die Datenansicht selber öffnen, um auch ein Gefühl für den verarbeiteten Datensatz zu bekommen, andererseits können wir uns auch für den schnellen Überblick einer [einfachen Häufigkeit](../07. Einfache Tabellen/Einfache Häufigkeiten1.qmd) bedienen:
+
+```{r, eval = FALSE}
+dfMeinDatensatz <- dummy_data()
+
+dfMeinDatensatz |> View()
+dfMeinDatensatz |> frequencies(state, age, sex)
+```
+
+In einer [einfachen Häufigkeit](../07. Einfache Tabellen/Einfache Häufigkeiten1.qmd) werden alle individuellen Schlüssel, die in den Daten vorhanden sind, aufgelistet.
+
+Will man sich nun, nachdem man seine Bedingung geschrieben und ausgeführt hat, selber überprüfen, ob die neuen Variablenausprägungen richtig zu den alten zugeordnet wurden, kann man sich einer [Kreuztabelle](../07. Einfache Tabellen/Kreuztabellen1.qmd) bedienen:
+
+```{r, eval = FALSE}
+# Codeaufbau
+<Data Frame> |> crosstabs(<Alte Variable>, <Neue Variable>)
+
+# Per Bedingung eine neue Variable bilden
+dfMeinDatensatz <- dummy_data()
+
+dfDatensatzPlus <- dfMeinDatensatz |>
+    compute.(AlterU18 = 0) |>
+    if.(age < 18, AlterU18 = 1)
+
+# Alte und neue Variable kreuzen
+dfDatensatzPlus |> crosstabs(age, AlterU18)
+```
+
+Anhand der Tabelle im Beispiel können Sie einen harten Schnitt erkennen, anhand dem Sie ablesen können, dass die neue Altersvariable die ursprüngliche genau in zwei Gruppen unterteilt. Sie müssen nur selber aufpassen, ob Sie die fehlenden Werte ebenfalls der Kategorie "0" zuordnen wollen (so wie oben), oder ob Sie diese separat behandeln wollen. Wenn man seine [Ergebnistabellen](../07. Einfache Tabellen/Einfache Tabellen.qmd) erstellt, [filtert](Daten filtern.qmd) man in der Regel fehlende Werte heraus, weshalb eine Zuweisung zur Kategorie "0" nicht weiter schlimm ist. Lässt man die fehlenden Werte allerdings drin, dann wird Kategorie "0" größer, als man es vielleicht beabsichtigt hat.
+
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="25%"}
+![](../../Logo/confused2.png)
+:::
+::::
+:::
+
+<!-- ####################################################################### -->
+<!-- # Herausforderung 1                                                     -->
+<!-- ####################################################################### -->
+
+### Herausforderung 1
+
+::: {.callout-tip collapse=true}
+# Tipps
+
+:::: {.columns}
+::: {.column width="25%"}
+![](../../Logo/annoyed2.png)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+<br>
+Ist das nicht bekloppt, einen Befehl erklärt zu bekommen, um ihn dann gleich nicht mehr benutzen zu dürfen? Dann muss man die Werte irgendwie auf andere Weise rekodiert bekommen. Es braucht Befehle von ganz anderem Format.
+:::
+::::
+:::
+
+::: {.callout-note collapse=true}
+# Blaupause
+
+:::: {.columns}
+::: {.column width="25%"}
+![](../../Logo/open arms.png)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+<br>
+Schauen Sie sich zur Lösung der Aufgabe im Kapitel [Formate](../04. Formate/Formate.qmd) um, dort steht die Lösung praktisch kopierfähig.
+:::
+::::
+:::
+
+::: {.callout-important collapse=true}
+# Lösung
+
+:::: {.columns}
+::: {.column width="25%"}
+
+![](../../Logo/selfconfident.png)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+```{r, eval = FALSE}
+dfMeinDatensatz <- dummy_data()
+
+# Einfache Rekodierungen können mit Hilfe von Formaten vorgenommen werden. Hierzu
+# legt man zunächst ein Format an.
+fmtAlter. <- discrete_format(
+    "unter 18"        = 00:17,
+    "18 bis unter 25" = 18:24,
+    "25 bis unter 35" = 25:34,
+    "35 bis unter 55" = 35:54,
+    "55 bis unter 65" = 55:64,
+    "65 und mehr"     = 65:100)
+
+# Um es anschließend auf die gewünschte Variable anzuwenden. Die gewünschten
+# Kategorien werden in eine neue Variable gespeichert.
+dfMeinDatensatz[["Alter"]] <- dfMeinDatensatz |> recode.(age = fmtAlter.)
+
+# Der recode. Befehl funktioniert auch innerhalb von compute.
+dfMeinDatensatz <- dfMeinDatensatz |> compute.(Alter2 = recode.(age = fmtAlter.))
+
+# Für die Einkommenskategorien gehen wir analog vor, nur dass wir ein Intervall
+# Format anlegen. Dies ermöglicht es, dass nicht nur die angegebenen diskreten
+# Werte erfasst werden, sondern auch alle stetigen in den angegebenen Bereichen.
+# Standardmäßig ist die Funktion so eingestellt, dass die Angaben als "von ...
+# bis unter ..." zu lesen sind.
+fmtEinkommen. <- interval_format(
+    "00. kein Einkommen"      = 0,
+    "01. unter 500"           = c(0.000001, 500),
+    "02.  500 bis unter 1000" =  500:1000,
+    "03. 1000 bis unter 1500" = 1000:1500,
+    "04. 1500 bis unter 2000" = 1500:2000,
+    "05. 2000 bis unter 2500" = 2000:2500,
+    "06. 2500 bis unter 3000" = 2500:3000,
+    "07. 3000 bis unter 3500" = 3000:3500,
+    "08. 3500 bis unter 4000" = 3500:4000,
+    "09. 4000 bis unter 4500" = 4000:4500,
+    "10. 4500 bis unter 5000" = 4500:5000,
+    "11. 5000 und mehr"       = c(5000, "high"))
+
+# Anschließend per recode. die neue Variable erstellen
+dfMeinDatensatz[["Einkommen"]] <- dfMeinDatensatz |> recode.(income = fmtEinkommen.)
+
+dfMeinDatensatz <- dfMeinDatensatz |> compute.(Einkommen2 = recode.(income = fmtEinkommen.))
+```
+:::
+::::
+:::
+
+<!-- ####################################################################### -->
+<!-- # Herausforderung 2                                                     -->
+<!-- ####################################################################### -->
+
+### Herausforderung 2
+
+::: {.callout-tip collapse=true}
+# Tipps
+
+:::: {.columns}
+::: {.column width="25%"}
+![](../../Logo/counting.png)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+<br>
+Die Funktion, die wir suchen, muss zwei Dinge können: Grenzwerte verarbeiten und die neuen Kategorien benennen.
+:::
+::::
+:::
+
+::: {.callout-note collapse=true}
+# Blaupause
+
+:::: {.columns}
+::: {.column width="25%"}
+![](../../Logo/distant look.png)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+<br>
+Schauen Sie sich einmal die Funktion `cut()` an.
+:::
+::::
+:::
+
+::: {.callout-important collapse=true}
+# Lösung
+
+:::: {.columns}
+::: {.column width="25%"}
+
+![](../../Logo/hang loose.png)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+```{r, eval = FALSE}
+dfMeinDatensatz <- dummy_data()
+
+# Variablen lassen sich auch ganz einfach mit einer base R Funktion rekodieren.
+# Mit cut() gibt man einfach die Obergrenzen der gewünschten Kategorien an,
+# zusätzlich die Label und schon wird eine entsprechende Variable angelegt.
+dfMeinDatensatz[["Alter"]] <- dfMeinDatensatz[["age"]] |>
+    cut(breaks = c(0, 18, 25, 35, 55, 65, 100), 
+        labels = c("unter 18",
+                   "18 bis unter 25",
+                   "25 bis unter 35", 
+                   "35 bis unter 55",
+                   "55 bis unter 65",
+                   "65 und mehr"),
+        right = FALSE)
+```
+:::
+::::
+:::
+
+<!-- ####################################################################### -->
+<!-- # Herausforderung 3                                                     -->
+<!-- ####################################################################### -->
+
+### Herausforderung 3
+
+::: {.callout-tip collapse=true}
+# Tipps
+
+:::: {.columns}
+::: {.column width="25%"}
+![](../../Logo/clever.png)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+<br>
+Irgendwie erweckt die `ifelse` Funktion Erinnerungen an die Wenn-Funktion aus Excel. Könnte es möglich sein, dass man die Aufgabe so löst, wie man es auch in Excel machen würde?
+:::
+::::
+:::
+
+::: {.callout-note collapse=true}
+# Blaupause
+
+:::: {.columns}
+::: {.column width="25%"}
+![](../../Logo/crossed arms.png)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+<br>
+In der Tat kann man mit `ifelse` die gleichen Mehrfachverschachtelungen, wie in Excel, schreiben. Für den "sonst" Wert wird immer eine weitere `ifelse` Funktion eingesetzt, bis schließlich die letzte Kategorie den Abschluss der Verschachtelung bildet.
+:::
+::::
+:::
+
+::: {.callout-important collapse=true}
+# Lösung
+
+:::: {.columns}
+::: {.column width="25%"}
+
+![](../../Logo/peace.png)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+```{r, eval = FALSE}
+dfMeinDatensatz <- dummy_data()
+
+# Auch wenn es untereinander geschrieben gar nicht so verwirrend aussieht, sind
+# die ganzen Funktionen ineinander verschachtelt, was gerade an den vielen Klammern
+# am Ende deutlich wird. Das Schema ist bis kurz vor Schluss gleich:
+# Bedingung, Kategoriename, neue ifelse Funktion.
+dfMeinDatensatz[["Alter"]] <- ifelse(dfMeinDatensatz[["age"]] < 18, "unter 18",
+                              ifelse(dfMeinDatensatz[["age"]] < 25, "18 bis unter 25",
+                              ifelse(dfMeinDatensatz[["age"]] < 35, "25 bis unter 35",
+                              ifelse(dfMeinDatensatz[["age"]] < 55, "35 bis unter 55",
+                              ifelse(dfMeinDatensatz[["age"]] < 65, "55 bis unter 65", 
+                                                                    "65 und mehr")))))
+```
+:::
+::::
+:::
+
+<!-- ####################################################################### -->
+<!-- # Herausforderung 4                                                     -->
+<!-- ####################################################################### -->
+
+### Herausforderung 4
+
+::: {.callout-tip collapse=true}
+# Tipps
+
+:::: {.columns}
+::: {.column width="25%"}
+![](../../Logo/thinking.png)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+<br>
+Irgendwie müsste man doch Fälle markieren können. Der erste und letzte Fall sollten doch irgendwie zu finden sein.
+:::
+::::
+:::
+
+::: {.callout-note collapse=true}
+# Blaupause
+
+:::: {.columns}
+::: {.column width="25%"}
+![](../../Logo/point2.png)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+<br>
+Die Funktion [mark_case()](https://s3rdia.github.io/qol/reference/retain.html) ist genau dafür da, die [ersten und letzten Fällezu markieren](../03. Data Frame Fortgeschrittene/Erste und letzte Fälle markieren.qmd).
+:::
+::::
+:::
+
+::: {.callout-important collapse=true}
+# Lösung
+
+:::: {.columns}
+::: {.column width="25%"}
+
+![](../../Logo/sandwich.png)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+```{r, eval = FALSE}
+dfMeinDatensatz <- dummy_data()
+
+# Einfach die Gruppe angeben, innerhalb der der erste Fall markiert werden soll,
+# und schon sind wir fertig. In unserem Fall sind es die Haushaltsnummern, die
+# für alle Personen in einem Haushalt gleich sind.
+# ACHTUNG: Die Funktion nutzt die aktuelle Sortierung des Datensatzes, weshalb wir
+#          hier nur die Haushaltsnummer angeben müssen. Das liegt aber auch nur
+#          daran, dass der Datensatz vorab sortiert ist.
+dfMeinDatensatz[["ErstePerson"]] <- dfMeinDatensatz |> mark_case(by = household_id)
+
+# Für den Fall, dass die Daten erst sortiert werden müssen, können wir das direkt
+# mit der Funktion selber erledigen, indem wir den Sortierparameter auf TRUE setzen.
+# In diesem Fall müssen wir dann aber alle Variablen als Vektor angeben, die zur
+# Eindeutigen Haushaltsnummer beitragen.
+dfMeinDatensatz[["ErstePerson2"]] <- dfMeinDatensatz |> mark_case(by   = c(year, state, household_id),
+                                                                  sort = TRUE)
+```
+:::
+::::
+:::
+
+<!-- ####################################################################### -->
+<!-- # Abschluss                                                             -->
+<!-- ####################################################################### -->
+
+## Abschließen
++-------------------+----------+
+| Lektion           | 2vTdTwsp |
++-------------------+----------+
+| Übung             | wTJaZDXt |
++-------------------+----------+
+| Herausforderung 1 | eYcbjYez |
++-------------------+----------+
+| Herausforderung 2 | VtfHbz0R |
++-------------------+----------+
+| Herausforderung 3 | 2dc3U6ds |
++-------------------+----------+
+| Herausforderung 4 | 2nnzdEq5 |
++-------------------+----------+

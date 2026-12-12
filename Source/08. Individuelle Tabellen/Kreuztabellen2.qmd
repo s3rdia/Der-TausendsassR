@@ -1,0 +1,546 @@
+# Kreuztabellen {.unnumbered}
+
+Nehmen wir eine weitere Dimension hinzu, um eine [Kreuztabelle](../07. Einfache Tabellen/Kreuztabellen1.qmd) zu erstellen. Im einfachsten Fall funktioniert dies genauso, wie auch in der einfachen Variante aus dem [vorherigen Kapitel](../07. Einfache Tabellen/Einfache Tabellen.qmd).
+
+<!-- ####################################################################### -->
+<!-- # Theorie                                                               -->
+<!-- ####################################################################### -->
+
+## Theorie
+
+::: {.callout-note}
+# Codeaufbau
+
+```{r, eval = FALSE}
+# Beachten Sie auch hier, dass die Spaltenariablen zwingend in Hochkommas geschrieben
+# werden müssen, abweichend von dem, wie es in "frequencies" oder "crosstabs" der
+# Fall ist.
+<Data Frame> |> any_table(...,
+                          columns = "<Variable>")
+```
+:::
+
+::: {.callout-tip}
+# Beispiel
+
+```{r, eval = FALSE}
+dfMeinDatensatz <- dummy_data()
+
+# In der einfachsten Form müssen wir auch hier lediglich zwei Variablen angeben.
+# Eine für die Zeilen und eine für die Spalten.
+dfMeinDatensatz |> any_table("state", "sex")
+
+# Wenn der Code für die Tabelle umfangreicher wird, lohnt es sich die Parameter
+# konsequent zu benennen, um den Überblick zu behalten. Nutzen wir direkt mal die
+# Gelegenheit, um auch ein paar der Möglichkeiten aus der vorherigen Lektion in
+# einer Tabelle zu vereinen.
+fmtGeschlecht. <- discrete_format(
+    "Insgesamt" = 1:2,
+    "Männer"    = 1,
+    "Frauen"    = 2)
+
+fmtAlter. <- discrete_format(
+    "Insgesamt"       = 00:100,
+    "unter 18"        = 00:17,
+    "18 bis unter 25" = 18:24,
+    "25 bis unter 35" = 25:34,
+    "35 bis unter 55" = 35:54,
+    "55 bis unter 65" = 55:64,
+    "65 und mehr"     = 65:100)
+
+set_titles("Bevölkerung* nach Altersgruppen und Geschlecht")
+set_footnotes("*) Fälle mit fehlenden Werten wurden ausgeschlossen.")
+
+# Wie Sie sehen, finden hier all die Bausteine, die wir kennengelernt haben zusammen.
+# Und das Ergebnis kann sich doch schon sehen lassen. An der Stelle kann man schon
+# behaupten, dass man eine recht komplexe Funktion zu Papier gebracht hat.
+dfMeinDatensatz |> any_table(rows       = "age",
+                             columns    = "sex",
+                             by         = education,
+                             weight     = weight,
+                             statistics = c("pct_group", "sum", "freq"),
+                             formats    = list(age = fmtAlter., sex = fmtGeschlecht.),
+                             print_miss = TRUE,
+                             style      = excel_output_style(sheet_name = "by"),
+                             na.rm      = TRUE)
+
+set_titles(NULL)
+set_footnotes(NULL)
+```
+:::
+
+Es gibt noch eine weitere Möglichkeit, Merkmale miteinander zu kreuzen. Und zwar können wir Merkmale innerhalb der Zeilen oder Spalten ineinander verschachteln. Um dies zu erreichen, schreiben wir innerhalb zweier Anführungszeichen einfach zwei Merkmalsnamen, die durch ein `+` Zeichen verbunden werden.
+
+::: {.callout-note}
+# Codeaufbau
+
+```{r, eval = FALSE}
+<Data Frame> |> any_table(rows = c("<Variable> + <Variable>", "<Variable> + <Variable>", ...),
+                          ...)
+```
+:::
+
+::: {.callout-tip}
+# Beispiel
+
+```{r, eval = FALSE}
+dfMeinDatensatz <- dummy_data()
+
+# Probieren wir es zunächst erstmal mit dem einfachsten Fall und verschachteln
+# zwei Merkmale in den Zeilen.
+dfMeinDatensatz |> any_table("sex + education")
+
+# Die Reihenfolge, in der wir die Merkmale angeben, bestimmt die Position innerhalb
+# der Tabelle.
+dfMeinDatensatz |> any_table("education + sex")
+
+# Nehmen wir nun noch eine Variable in den Spalten dazu und auch wieder unsere Formate.
+fmtGeschlecht. <- discrete_format(
+    "Insgesamt" = 1:2,
+    "Männer"    = 1,
+    "Frauen"    = 2)
+
+fmtQualifikation. <- discrete_format(
+    "Insgesamt" = c("low", "middle", "high"),
+    "Gering"    = "low",
+    "Mittel"    = "middle",
+    "Hoch"      = "high")
+
+fmtAlter. <- discrete_format(
+    "Insgesamt"       = 00:100,
+    "unter 18"        = 00:17,
+    "18 bis unter 25" = 18:24,
+    "25 bis unter 35" = 25:34,
+    "35 bis unter 55" = 35:54,
+    "55 bis unter 65" = 55:64,
+    "65 und mehr"     = 65:100)
+
+# So einfach können wir eine Tabelle mit mehrfachen Kreuzungen bauen. Bei "rows"
+# geben wir die Schreibweise mit dem "+" Zeichen an und unter "columns" einfach
+# nur einen Variablennamen.
+dfMeinDatensatz |> any_table(rows    = "sex + education",
+                             columns = "age",
+                             formats = list(sex       = fmtGeschlecht.,
+                                            education = fmtQualifikation.,
+                                            age       = fmtAlter.),
+                             na.rm   = TRUE)
+
+# Und jetzt drehen wir "rows" und "columns" einfach mal um. Auch hier funktioniert
+# die Kreuzung genauso simpel.
+dfMeinDatensatz |> any_table(rows    = "age",
+                             columns = "sex + education",
+                             formats = list(sex       = fmtGeschlecht.,
+                                            education = fmtQualifikation.,
+                                            age       = fmtAlter.),
+                             na.rm   = TRUE)
+```
+:::
+
+Jetzt fängt die Magie [dieses Befehls](https://s3rdia.github.io/qol/reference/any_table.html) gerade erstmal an. Lassen Sie uns nun einmal schauen, wie wir immer komplexere Kreuzungen erzeugen können, indem wir mehr Variablen hinzunehmen. Im Grunde tun wir nichts anderes, als wir bereits gelernt.
+
+::: {.callout-tip}
+# Beispiel
+
+```{r, eval = FALSE}
+dfMeinDatensatz <- dummy_data()
+
+# Zunächst wieder unsere Formate anlegen
+fmtGeschlecht. <- discrete_format(
+    "Insgesamt" = 1:2,
+    "Männer"    = 1,
+    "Frauen"    = 2)
+
+fmtQualifikation. <- discrete_format(
+    "Insgesamt" = c("low", "middle", "high"),
+    "Gering"    = "low",
+    "Mittel"    = "middle",
+    "Hoch"      = "high")
+
+fmtAlter. <- discrete_format(
+    "Insgesamt"       = 00:100,
+    "unter 18"        = 00:17,
+    "18 bis unter 25" = 18:24,
+    "25 bis unter 35" = 25:34,
+    "35 bis unter 55" = 35:54,
+    "55 bis unter 65" = 55:64,
+    "65 und mehr"     = 65:100)
+
+fmtLand. <- discrete_format(
+    "Insgesamt" = 1:16,
+    "West"      = 1:10,
+    "Ost"       = 11:16)
+
+# Probieren wir es zunächst einmal mit den Merkmalen von zuvor. Doch diesmal nehmen
+# wir neben der Verschachtelung zweier Variablen auch noch zusätzlich die nicht
+# verschachtelte Variante einfach mit auf.
+# Zusätzlich noch ein kleiner Trick, falls Ihnen der Schluss vom Code auf die fertige
+# Tabelle schwer fällt: Schreiben Sie einfach den "columns" Parameter nach oben,
+# so bildet der Code im Grunde die Form und Struktur der Tabelle ab. Vergleichen
+# Sie mal den Code mit der fertigen Tabelle, um das Muster zu sehen.
+dfMeinDatensatz |> any_table(columns =                     "age",
+                             rows    = c("sex",
+                                         "sex + education",
+                                         "education",
+                                         "education + sex"),
+                             formats = list(sex       = fmtGeschlecht.,
+                                            education = fmtQualifikation.,
+                                            age       = fmtAlter.),
+                             na.rm   = TRUE)
+
+# Eigentlich doch ganz einfach. Das schwierigste hier ist nicht mal die Mechanik,
+# sondern das Vorstellungsvermögen. Aber glauben Sie mir, Übung macht den Meister.
+# Drehen wir das Ganze noch einmal herum.
+dfMeinDatensatz |> any_table(rows    = "age",
+                             columns = c("sex",
+                                         "education",
+                                         "sex + education",
+                                         "education + sex"),
+                             formats = list(sex       = fmtGeschlecht.,
+                                            education = fmtQualifikation.,
+                                            age       = fmtAlter.),
+                             na.rm   = TRUE)
+
+# Je nachdem, wo Sie die Merkmale angeben und in welcher Reihenfolge, erhält die
+# Tabelle eine ganz unterschiedliche Form. Prinzipiell wird das strukturelle
+# Zusammensetzen einer Tabelle rein mechanisch aber niemals komplizierter, als dies.
+# Mit zunehmender Komplexität werden natürlich mehr Parameter benötigt und der
+# Befehl wirkt insgesamt größer, aber wenn Sie sich stets Schritt für Schritt an
+# die Konstruktion heranwagen, erstellen Sie im Nu recht umfangreiche Tabellen.
+# Nehmen wir nun noch eine Variable hinzu.
+dfMeinDatensatz |> any_table(rows    = "sex + education",
+                             columns = "state + age",
+                             formats = list(sex       = fmtGeschlecht.,
+                                            education = fmtQualifikation.,
+                                            state     = fmtLand.,
+                                            age       = fmtAlter.),
+                             na.rm   = TRUE)
+
+# Und jetzt lassen Sie uns einfach mal komplett ausrasten
+dfMeinDatensatz |> any_table(rows    = c("sex",
+                                         "education",
+                                         "sex + education",
+                                         "education + sex"),
+                             columns = c("state",
+                                         "state + age",
+                                         "age + state",
+                                         "age"),
+                             formats = list(sex       = fmtGeschlecht.,
+                                            education = fmtQualifikation.,
+                                            state     = fmtLand.,
+                                            age       = fmtAlter.),
+                             na.rm   = TRUE)
+
+# Sie meinen, das war schon alles? Na dann schauen Sie mal hin.
+dfMeinDatensatz |> any_table(rows       = c("sex",
+                                            "education",
+                                            "first_person",
+                                            "sex + first_person",
+                                            "education + first_person",
+                                            "sex + education",
+                                            "sex + education + first_person"),
+                             columns    = c("state",
+                                            "state + age",
+                                            "age + year",
+                                            "age",
+                                            "year",
+                                            "year + state + age",
+                                            "age + state + year"),
+                             by         = number_of_persons,
+                             weight     = weight,
+                             statistics = c("sum", "freq"),
+                             formats    = list(sex       = fmtGeschlecht.,
+                                               education = fmtQualifikation.,
+                                               state     = fmtLand.,
+                                               age       = fmtAlter.),
+                             style      = excel_output_style(by_as_subheaders = TRUE),
+                             na.rm      = TRUE)
+```
+:::
+
+Es kommt selbstverständlich der Punkt, wo eine Tabelle so groß wird, dass Sie schon keinen Sinn mehr macht. Das letzte Beispiel wird man so sicherlich nicht in der Praxis wiederfinden, aber zumindest zeigt es, dass [die Funktion](https://s3rdia.github.io/qol/reference/any_table.html) ihren Namen nicht umsonst trägt.
+
+Einen Trick gibt es noch, falls die Tabellen doch mal etwas komplexer werden sollten. Es kann durchaus vorkommen, dass man Merkmale nicht endlos ineinander verschachteln will, aber vielleicht will man mehrere unterschiedliche Merkmale in einem weiteren verschachteln. Hier kann man sich etwas Schreibarbeit sparen.
+
+::: {.callout-tip}
+# Beispiel
+
+```{r, eval = FALSE}
+dfMeinDatensatz <- dummy_data()
+
+# Zunächst wieder unsere Formate anlegen
+fmtGeschlecht. <- discrete_format(
+    "Insgesamt" = 1:2,
+    "Männer"    = 1,
+    "Frauen"    = 2)
+
+fmtQualifikation. <- discrete_format(
+    "Insgesamt" = c("low", "middle", "high"),
+    "Gering"    = "low",
+    "Mittel"    = "middle",
+    "Hoch"      = "high")
+
+fmtAlter. <- discrete_format(
+    "Insgesamt"       = 00:100,
+    "unter 18"        = 00:17,
+    "18 bis unter 25" = 18:24,
+    "25 bis unter 35" = 25:34,
+    "35 bis unter 55" = 35:54,
+    "55 bis unter 65" = 55:64,
+    "65 und mehr"     = 65:100)
+
+fmtLand. <- discrete_format(
+    "Insgesamt" = 1:16,
+    "West"      = 1:10,
+    "Ost"       = 11:16)
+
+# Nehmen wir an, wir wollten folgende Tabelle basteln
+dfMeinDatensatz |> any_table(rows    = c("sex + age",
+                                         "sex + education",
+                                         "sex + state"),
+                             formats = list(sex       = fmtGeschlecht.,
+                                            education = fmtQualifikation.,
+                                            state     = fmtLand.,
+                                            age       = fmtAlter.),
+                             na.rm   = TRUE)
+
+# Alle Kombinationen stehen wie angegeben untereinander. Es kann aber vorkommen,
+# dass man die Aufteilung nicht so strickt getrennt aufgeschrieben haben will,
+# sondern die vorangestellte Variable einmal als Oberkategorien in der Tabelle
+# stehen haben und dann die verschachtelten Merkmale direkt in einem Rutsch
+# untereinander. Klingt jetzt abstrakt, ich zeige Ihnen, was ich meine. Schreiben
+# Sie den Code mal so.
+dfMeinDatensatz |> any_table(rows    = "sex + (age, education, state)",
+                             formats = list(sex       = fmtGeschlecht.,
+                                            education = fmtQualifikation.,
+                                            state     = fmtLand.,
+                                            age       = fmtAlter.),
+                             na.rm   = TRUE)
+
+# Diese Schreibart wird vor allem noch in der zweiten Lektion zur Prozentuierung
+# interessant.
+```
+:::
+
+<!-- ####################################################################### -->
+<!-- # Praxis                                                                -->
+<!-- ####################################################################### -->
+
+## Praxis
+
+::: {.callout-warning}
+# Übung
+
+:::: {.columns}
+::: {.column width="25%"}
+[![](../../Logo/special/link.png "bX3vN6mH")](https://www.youtube.com/watch?v=sslj06K-Nlw)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+<br>
+
+Um ein besseres Gefühl für [die Funktion](https://s3rdia.github.io/qol/reference/any_table.html) und die Ergebnistabellen zu bekommen gibt es hier ein paar konkrete Schreibübungen. Experimentieren Sie aber auch wie immer gerne zusätzlich selber herum. Hier ist "Schreiben, schreiben, schreiben" wirklich der Weg zum Erfolg. Widerstehen Sie dem Drang Code zu kopieren und schreiben jede Übung per Hand neu.
+
+Erstellen Sie folgende Tabellen:
+
+* In den Zeilen stehen die Merkmale Bundesland und Qualifikation verschachtelt, in den Spalten die Altersjahre.
+* In den Zeilen stehen das Geschlecht und die Qualifikation unverschachtelt untereinander, in den Spalten das Bundesland und die Altersjahre verschachtelt.
+* In den Zeilen stehen die Jahre, Altersjahre und das Geschlecht verschachtelt und jeweils unverschachtelt, in den Spalten stehen das Bundesland und die Qualifikation verschachtelt und unverschachtelt.
+* In den Zeilen stehen das Geschlecht und die Qualifikation unverschachtelt untereinander, in den Spalten das Bundesland. Als Analysevariable wird das Alter angegeben und es soll der gewichtete Mittelwert berechnet werden.
+* In den Zeilen stehen das Geschlecht und die Einkommensklassen unverschachtelt und verschachtelt, in den Spalten das Bundesland und die Qualifiaktion auch unverschachtelt und verschachtelt. Als Analysevariable wird das Alter und das Einkommen angegeben. Die Ergebnisse sollen gewichtet werden. Es sollen als Statistiken der Mittelwert, der Median, Minimum und Maximum sowie die ungewichtete Häufigkeit ausgegeben werden. Für jedes Jahr soll ein einzelnes Tabellenblatt ausgegeben werden. Setzen Sie hier auch den "print_miss" Parameter auf TRUE.
+
+Herausforderung:
+
+Erlege das Teufelshühnchen El Pollo Diablo!
+:::
+::::
+:::
+
+::: {.callout-warning collapse=true}
+# Lösung
+
+:::: {.columns}
+::: {.column width="25%"}
+<br>
+
+![](../../Logo/open arms.png)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+```{r, eval = FALSE}
+dfMeinDatensatz <- dummy_data()
+
+# Wir definieren hier zunächst ein paar Formate, um uns unten nicht zu wiederholen
+# und die Tabellen kompakter darstellen zu können.
+fmtGeschlecht. <- discrete_format(
+    "Insgesamt" = 1:2,
+    "Männer"    = 1,
+    "Frauen"    = 2)
+
+fmtQualifikation. <- discrete_format(
+    "Insgesamt" = c("low", "middle", "high"),
+    "Gering"    = "low",
+    "Mittel"    = "middle",
+    "Hoch"      = "high")
+
+fmtAlter. <- discrete_format(
+    "Insgesamt"       = 00:100,
+    "unter 18"        = 00:17,
+    "18 bis unter 25" = 18:24,
+    "25 bis unter 35" = 25:34,
+    "35 bis unter 55" = 35:54,
+    "55 bis unter 65" = 55:64,
+    "65 und mehr"     = 65:100)
+
+fmtLand. <- discrete_format(
+    "Insgesamt" = 1:16,
+    "West"      = 1:10,
+    "Ost"       = 11:16)
+
+################################################################################
+# Aufgabe 1
+################################################################################
+
+# Die zu verschachtelnden Merkmale werden in den Zeilen angegeben und mit einem
+# "+" Zeichen verbunden. In den Spalten muss hier bei einer Variable nur der Name
+# angegeben werden.
+dfMeinDatensatz |> any_table(rows    = "state + education",
+                             columns = "age",
+                             values  = weight,
+                             formats = list(state     = fmtLand.,
+                                            education = fmtQualifikation.,
+                                            age       = fmtAlter.),
+                             na.rm   = TRUE)
+
+################################################################################
+# Aufgabe 2
+################################################################################
+
+# Hier werden die Variablen in den Spalten mit dem "+" Zeichen verschachtelt. Die
+# Merkmale in den Zeilen werden als Vektor aufgeführt, um sie unverschachtelt
+# untereinander zu setzen.
+dfMeinDatensatz |> any_table(rows    = c("sex", "education"),
+                             columns = "state + age",
+                             values  = weight,
+                             formats = list(sex       = fmtGeschlecht.,
+                                            education = fmtQualifikation.,
+                                            state     = fmtLand.,
+                                            age       = fmtAlter.),
+                             na.rm   = TRUE)
+
+################################################################################
+# Aufgabe 3
+################################################################################
+
+# Hier werden nun die Varianten von oben nicht mehr nur einzeln geschrieben,
+# sondern auch zusammen in einem Vektor.
+dfMeinDatensatz |> any_table(rows    = c("year + age + sex",
+                                         "year", "age", "sex"),
+                             columns = c("state + education",
+                                         "state", "education"),
+                             values  = weight,
+                             formats = list(sex       = fmtGeschlecht.,
+                                            education = fmtQualifikation.,
+                                            state     = fmtLand.,
+                                            age       = fmtAlter.),
+                             na.rm   = TRUE)
+
+################################################################################
+# Aufgabe 4
+################################################################################
+
+# Hier ist nun die Tabellenerstellen komplett ohne Verschachtelung, dafür werden
+# zusärtliche Parameter hinzugenommen. Die Tabelle wird also inhaltlich statt
+# optisch komplexer.
+dfMeinDatensatz |> any_table(rows       = c("sex", "education"),
+                             columns    = "state",
+                             values     = age,
+                             statistics = "mean",
+                             weight     = weight,
+                             formats    = list(sex       = fmtGeschlecht.,
+                                               education = fmtQualifikation.,
+                                               state     = fmtLand.),
+                             na.rm      = TRUE)
+
+################################################################################
+# Aufgabe 5
+################################################################################
+
+# Dieser Befehl sieht nun schon deutlich größer aus, als die vorherigen. Im Grunde
+# tun wir hier aber nicht mehr, als mehr von demselben hinzuzufügen. Anstatt eine
+# einzelne Analysevariable oder Statistik anzugeben, geben wir nun Vektoren an.
+dfMeinDatensatz |> any_table(rows       = c("sex + income_class", "sex", "income_class"),
+                             columns    = c("state + education", "state", "education"),
+                             values     = c(age, income),
+                             statistics = c("mean", "median", "min", "max", "freq"),
+                             weight     = weight,
+                             by         = year,
+                             formats    = list(sex       = fmtGeschlecht.,
+                                               education = fmtQualifikation.,
+                                               state     = fmtLand.),
+                             print_miss = TRUE,
+                             na.rm      = TRUE)
+```
+:::
+::::
+:::
+
+<!-- ####################################################################### -->
+<!-- # Herausforderung                                                       -->
+<!-- ####################################################################### -->
+
+### Herausforderung
+
+::: {.callout-tip collapse=true}
+# Tipps
+
+:::: {.columns}
+::: {.column width="25%"}
+![](../../Logo/point3.png)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+<br>
+Sieh nur da, es ist El Pollo Diablo!
+:::
+::::
+:::
+
+::: {.callout-note collapse=true}
+# Blaupause
+
+:::: {.columns}
+::: {.column width="25%"}
+[![](../../Logo/special/pollo.png "hG7sF3vR")](https://www.youtube.com/watch?v=IUmamcAg1Tk)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+<br>
+Das Teufelshühnchen! Das Teufelshühnchen!
+:::
+::::
+:::
+
+
+::: {.callout-important collapse=true}
+# Lösung
+
+[Du kämpfst wie ein dummer Bauer! Wie passend. Du kämpfst wie eine Kuh.]{style="text-align: center; display: block;"}
+
+[![](../../Logo/artwork/monkey.png){fig-align="center"}](https://www.youtube.com/watch?v=dKWT5wW4gdY)
+
+:::
+
+<!-- ####################################################################### -->
+<!-- # Abschluss                                                             -->
+<!-- ####################################################################### -->
+
+## Abschließen
++-------------------+----------+
+| Lektion           | Xty9K8cT |
++-------------------+----------+
+| Übung             | zR4pL9jY |
++-------------------+----------+

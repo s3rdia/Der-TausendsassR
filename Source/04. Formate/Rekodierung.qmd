@@ -1,0 +1,966 @@
+# Rekodierung {.unnumbered}
+
+Kommen wir dazu, was man eigentlich mit [Formaten](https://s3rdia.github.io/qol/reference/formats.html) machen kann. Die Kernoperation, die in allen Befehlen – die Formate nutzen – passiert, ist, dass original im Datensatz vorhandene Werte in neue Werte umgewandelt werden. Daher schauen wir uns dieses Kernprinzip direkt an, um den grundlegenden Mechanismus zu verstehen, den weitere [qol](https://s3rdia.github.io/qol/index.html) Funktionen automatisch durchführen.
+
+Rekodierung ist im einfachsten Fall eine 1:1 Übersetzung von Werten. Z.B. können wir sagen: Mach mir aus 1 "Männer" und aus 2 "Frauen". Damit hätten wir Werte in Texte übersetzt, um ein sprechenderes Merkmal zu erhalten. Gucken wir uns das direkt mal mit dem [recode.](https://s3rdia.github.io/qol/reference/recode.html) Befehl an.
+
+<!-- ####################################################################### -->
+<!-- # Theorie                                                               -->
+<!-- ####################################################################### -->
+
+## Theorie
+
+::: {.callout-note}
+# Codeaufbau
+
+```{r, eval = FALSE}
+# Bei "recode." gibt man immer den Variablennamen an, der die zu rekodierenden
+# Originalwerte enthält, und zusätzlich ein Format, welches die Übersetzung
+# übernimmt.
+<Data Frame>[["<Variable>"]] <- <Data Frame> |> recode.(<Variable> = <Format>)
+
+# Oder innerhalb von "compute."
+<Data Frame> <- <Data Frame> |> compute.(<Variable> = recode.(<Variable> = <Format>))
+```
+:::
+
+::: {.callout-tip}
+# Beispiel
+
+```{r, eval = FALSE}
+dfMeinDatensatz <- dummy_data()
+
+# Legen wir zunächst ein Format an
+fmtGeschlecht. <- discrete_format(
+    "Männer" = 1,
+    "Frauen" = 2)
+
+# Um es dann direkt auf unsere Daten anzuwenden. Mit diesem Befehl werden die
+# Werte aus der ursprünglichen Variable in eine neue Variable "Geschlecht"
+# gespeichert und bei der Gelegenheit übersetzt.
+dfMeinDatensatz[["Geschlecht"]] <- dfMeinDatensatz |> recode.(sex = fmtGeschlecht.)
+```
+:::
+
+Eigentlich ganz einfach. Wir können aber nicht nur Ausprägungen übersetzen, sondern auch Zusammenfassungen vornehmen. So ist es z.B. möglich aus Einzelaltersjahren Altersgruppen zu bilden. Der Clou: Die Schreibweise des [recode.](https://s3rdia.github.io/qol/reference/recode.html) Befehls ändert sich dadurch nicht.
+
+::: {.callout-tip}
+# Beispiel
+
+```{r, eval = FALSE}
+dfMeinDatensatz <- dummy_data()
+
+# Wir legen wieder zuerst ein Format für die Übersetzung an. In diesem Fall werden
+# die Einzelaltersjahre in Gruppen umgeformt.
+fmtAlter. <- discrete_format(
+    "unter 18"        = 00:17,
+    "18 bis unter 25" = 18:24,
+    "25 bis unter 35" = 25:34,
+    "35 bis unter 55" = 35:54,
+    "55 bis unter 65" = 55:64,
+    "65 und mehr"     = 65:100)
+
+# Zur Anwendung kommt das Format dann wieder mit recode.
+dfMeinDatensatz[["Alter"]] <- dfMeinDatensatz |> recode.(age = fmtAlter.)
+
+# Diese Umformungen können auch bei Bedarf direkt in einem Rutsch durchgeführt werden
+dfMeinDatensatz[,c("Geschlecht2","Alter2")] <- dfMeinDatensatz |>
+    recode.(sex = fmtGeschlecht.,
+            age = fmtAlter.)
+
+# Da diese Schreibweise etwas umständlich zu lesen ist, kann man auch "compute."
+# nutzen und die Operationen lieber nacheinander schreiben.
+dfMeinDatensatz <- dfMeinDatensatz |>
+    compute.(Geschlecht3 = recode.(sex = fmtGeschlecht.),
+             Alter3      = recode.(age = fmtAlter.))
+
+# Das Ganze funktioniert ebenso mit Intervallformaten
+fmtEinkommen. <- interval_format(
+    "00. kein Einkommen"      = 0,
+    "01. unter 500"           = c(0.000001, 500),
+    "02.  500 bis unter 1000" =  500:1000,
+    "03. 1000 bis unter 1500" = 1000:1500,
+    "04. 1500 bis unter 2000" = 1500:2000,
+    "05. 2000 bis unter 2500" = 2000:2500,
+    "06. 2500 bis unter 3000" = 2500:3000,
+    "07. 3000 bis unter 3500" = 3000:3500,
+    "08. 3500 bis unter 4000" = 3500:4000,
+    "09. 4000 bis unter 4500" = 4000:4500,
+    "10. 4500 bis unter 5000" = 4500:5000,
+    "11. 5000 und mehr"       = c(5000, 999999))
+
+dfMeinDatensatz[["Einkommen"]] <- dfMeinDatensatz |> recode.(income = fmtEinkommen.)
+
+# Schauen Sie sich das Ergebnis nachträglich auch immer in den Daten an
+dfMeinDatensatz |> View()
+```
+:::
+
+Wenn Sie direkt mehrere Variablen auf einmal rekodieren wollen und dabei gar kein Interesse haben, dafür extra neue Variablen anzulegen, dann können Sie mit [recode_multi](https://s3rdia.github.io/qol/reference/recode.html) Variablen direkt an Ort und Stelle umwandeln.
+
+::: {.callout-note}
+# Codeaufbau
+
+```{r, eval = FALSE}
+# Hier muss nicht extra ein neuer Variablenname in eckigen Klammern angegeben werden,
+# da die Originalvariable überschrieben wird.
+<Data Frame> <- <Data Frame> |> recode_multi(<Variable> = <Format>,
+                                             <Variable> = <Format>,
+                                             ...)
+```
+:::
+
+::: {.callout-tip}
+# Beispiel
+
+```{r, eval = FALSE}
+dfMeinDatensatz <- dummy_data()
+
+# Legen wir wieder die Formate an
+fmtQualifikation. <- discrete_format(
+    "1" = "low",
+    "2" = "middle",
+    "3" = "high")
+
+fmtAlter. <- discrete_format(
+    "unter 18"        = 00:17,
+    "18 bis unter 25" = 18:24,
+    "25 bis unter 35" = 25:34,
+    "35 bis unter 55" = 35:54,
+    "55 bis unter 65" = 55:64,
+    "65 und mehr"     = 65:100)
+
+# Dann überschreiben wir im Anschluss die Originalvariablen mit der rekodierten
+# Variante.
+dfRekodiert <- dfMeinDatensatz |> recode_multi(education = fmtQualifikation.,
+                                               age       = fmtAlter.)
+```
+:::
+
+Im Grunde ist das schon fast [das ganze Geheimnis](https://www.youtube.com/watch?v=dQw4w9WgXcQ "Gl7pH3wQ") hinter der Funktionsweise von Formaten. Dieses Prinzip, was wir hier manuell durchführen, können viele Funktionen automatisch im Hintergrund durchführen. Ob man sich nun selbst [neue Variablen bildet](../02. Data Frame Grundlagen/Neue Variablen anlegen.qmd) oder Variablen nur temporär bei der Tabellenausgabe umkodiert, bleibt letztlich jedem selbst überlassen. Wichtig ist aber zu verstehen, was mit den Daten passiert.
+
+Bleibt noch eine Frage offen: Was passiert eigentlich, wenn man [Multilabel-Formate](Multilabel.qmd) nutzen will? Im ersten Moment liegt die Antwort nicht unbedingt auf der Hand, denn jede Zelle in einem Datensatz kann nur einen Wert haben. Was ist aber, wenn man zwei zuweisen will (z.B. Frauen und Insgesamt bzw. Männer und Insgesamt)? Dies ist der entscheidende Punkt, in dem sich [recode.](https://s3rdia.github.io/qol/reference/recode.html) und [recode_multi](https://s3rdia.github.io/qol/reference/recode.html) unterscheiden.\
+[recode.](https://s3rdia.github.io/qol/reference/recode.html) erlaubt keine [Multilabels](Multilabel.qmd), um die Struktur der Originaldaten zu erhalten. [recode_multi](https://s3rdia.github.io/qol/reference/recode.html) hingegen verändert die Struktur, indem Fälle gedoppelt werden. Nimmt man z.B. das Merkmal "Geschlecht" mit den Ausprägungen "Männer" und "Frauen", und will nun noch die Kategorie "Insgesamt" hinzufügen, erhält man effektiv einen Datensatz, der die doppelte Anzahl an gültigen Fälle enthält.
+
+Im Normalfall sollte man diese geänderte Datenstruktur nur dann in Kauf nehmen, wenn man genau weiß, was man danach damit vor hat. Denn erstellt man mit der neuen Struktur eine Auswertung, ohne das [Multilabel](Multilabel.qmd) Merkmal einzuschließen, erhält man doppelt so hohe Fallzahlen, was nicht korrekt ist. In den meisten Fällen sollte man diesen Schritt gar nicht manuell vornehmen, sondern die jeweils genutzte Funktion diesen Schritt nur temporär durchführen lassen.
+
+In der Anwendung sind [Multilabel Formate](Multilabel.qmd) aber identisch zu normalen Formaten.
+
+::: {.callout-tip}
+# Beispiel
+
+```{r, eval = FALSE}
+dfMeinDatensatz <- dummy_data()
+
+# Zunächst wird ein Multilabel Format angelegt
+fmtGeschlechtMulti. <- discrete_format(
+    "Insgesamt" = 1:2,
+    "Männer"    = 1,
+    "Frauen"    = 2)
+
+# Und anschließend genauso benutzt, wie normale Formate. Achten Sie auf die
+# erhöhte Fallzahl. Das die Fallzahl nicht genau doppelt so hoch ist, liegt an
+# fehlenden Werten oder nicht erfassten Ausprägungen im Format, die entsprechend
+# nicht gedoppelt werden.
+dfRekodiertMulti <- dfMeinDatensatz |> recode_multi(sex = fmtGeschlechtMulti.)
+```
+:::
+
+<!-- ####################################################################### -->
+<!-- # Praxis                                                                -->
+<!-- ####################################################################### -->
+
+## Praxis
+
+::: {.callout-warning}
+# Übung
+
+:::: {.columns}
+::: {.column width="25%"}
+![](../../Logo/challenge2.png)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+<br>
+
+Rekodieren wir ein wenig. Erstellen Sie eine neue Variable, die ...
+
+* ... die 16 Bundesländer Deutschlands gelabelt ausgibt.
+* ... die im Spieldatensatz vorhandenen Einkommensklassen in numerische Werte umschlüsselt.
+* ... die Körpergröße in klein (0 bis unter 100), mittel (100 bis unter 180) und groß (180 bis unter 300) umschlüsselt.
+* ... das spitze Einkommen in wenig (0 bis unter 1000), mittel (1000 bis unter 2000) und viel (2000 bis unter 99999) rekodiert.
+* ... die 16 Bundesländer Deutschlands labelt und zugleich die Ausprägungen "Deutschland", "Westdeutschland" und "Ostdeutschland" erzeugt.
+
+Herausforderungen:
+
+Löse die letzte Aufgabe unter folgenden Bedingungen:
+
+1. [recode_multi](https://s3rdia.github.io/qol/reference/recode.html) darf nicht verwendet werden.
+2. Es dürfen nur [Formate](https://s3rdia.github.io/qol/reference/formats.html), der [recode.](https://s3rdia.github.io/qol/reference/recode.html) Befehl (jeweils beliebig oft) und ein weiterer, beliebiger Befehl genutzt werden, der aber nur einmal genutzt werden darf.
+3. [Formate](https://s3rdia.github.io/qol/reference/formats.html) und [recode.](https://s3rdia.github.io/qol/reference/recode.html) sind nicht erlaubt. Es dürfen beliebig viele [if.](https://s3rdia.github.io/qol/reference/if_else.html), [else_if.](https://s3rdia.github.io/qol/reference/if_else.html) und [else.](https://s3rdia.github.io/qol/reference/if_else.html) Befehle und ein weiterer, beliebiger Befehl genutzt werden, der aber nur einmal genutzt werden darf.
+4. Es ist nur [ifelse_multi](https://s3rdia.github.io/qol/reference/ifelse_multi.html) (beliebig oft) erlaubt und ein zusätzlicher beliebiger Befehl, der aber nur einmal genutzt werden darf.
+5. Es dürfen keine if-Bedingungen genutzt werden und insgesamt nur drei unterschiedliche Befehle, jeweils nur einmal.
+6. Es gelten die gleichen Bedingungen, wie in Herausforderung 5, aber es darf nur einmal "<-" verwendet werden. Für die Schlitzohren: "=" als Ersatz für "<-" ist ebenfalls nicht erlaubt.
+:::
+::::
+:::
+
+::: {.callout-warning collapse=true}
+# Lösung
+
+:::: {.columns}
+::: {.column width="25%"}
+<br>
+
+![](../../Logo/bow.png)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+```{r, eval = FALSE}
+dfMeinDatensatz <- dummy_data()
+
+################################################################################
+# Bundesländer labeln
+################################################################################
+
+# Eigentlich müsste man erstmal herausfinden, welches Land welches ist. Hier sei
+# einfach gesagt, dass die Länder gemäß ihrem amtlichen Schlüssel sortiert sind.
+fmtLänder. <- discrete_format(
+    "Schleswig-Holstein"     = 1,
+    "Hamburg"                = 2,
+    "Niedersachsen"          = 3,
+    "Bremen"                 = 4,
+    "Nordrhein-Westfalen"    = 5,
+    "Hessen"                 = 6,
+    "Rheinland-Pfalz"        = 7,
+    "Baden-Württemberg"      = 8,
+    "Bayern"                 = 9,
+    "Saarland"               = 10,
+    "Berlin"                 = 11,
+    "Brandenburg"            = 12,
+    "Mecklenburg-Vorpommern" = 13,
+    "Sachsen"                = 14,
+    "Sachsen-Anhalt"         = 15,
+    "Thüringen"              = 16)
+
+# Das Format wenden wir nun auf den Datensatz an und bilden eine neue Variable
+dfMeinDatensatz[["Land"]] <- dfMeinDatensatz |> recode.(state = fmtLänder.)
+
+# Die neu gebildete Variable sehen wir uns anschließend direkt mal an
+dfMeinDatensatz |> frequencies(Land)
+
+################################################################################
+# Numerische Einkommensklassen
+################################################################################
+
+# Hier haben wir die umgekehrte Umwandlung von Texten in numerische Werte.
+fmtEinkommenNumerisch. <- discrete_format(  
+    "0"  = "00. no income",
+    "1"  = "01.         under  500",
+    "2"  = "02.  500 to under 1000",
+    "3"  = "03. 1000 to under 1500",
+    "4"  = "04. 1500 to under 2000",
+    "5"  = "05. 2000 to under 2500",
+    "6"  = "06. 2500 to under 3000",
+    "7"  = "07. 3000 to under 3500",
+    "8"  = "08. 3500 to under 4000",
+    "9"  = "09. 4000 to under 4500",
+    "10" = "10. 4500 to under 5000",
+    "11" = "11. 5000 and more")
+
+# Das Format wenden wir wieder auf den Datensatz an und bilden eine neue Variable
+dfMeinDatensatz[["Einkommen"]] <- dfMeinDatensatz |>
+    recode.(income_class = fmtEinkommenNumerisch.)
+
+# Für die neu gebildete Variable lassen wir uns zur Kontrolle eine einfache Häufigkeit
+# anzeigen.
+dfMeinDatensatz |> frequencies(Einkommen)
+
+################################################################################
+# Körpergröße
+################################################################################
+
+# Solange numerische Werte keine Nachkommastellen aufweisen, können wir in der
+# Regel mit diskreten Formaten arbeiten. Ein Intervallformat würde hier ebenso
+# funktionieren.
+fmtGröße. <- discrete_format(  
+    "klein"  = 000:100,
+    "mittel" = 100:180,
+    "groß"   = 180:300)
+
+# Das Spiel sollte nun bekannt sein
+dfMeinDatensatz[["Körpergröße"]] <- dfMeinDatensatz |> recode.(body_height = fmtGröße.)
+
+dfMeinDatensatz |> frequencies(Körpergröße)
+
+################################################################################
+# Spitzes Einkommen
+################################################################################
+
+# Bei Merkmalen, die Nachkommastellen aufweisen, müssen wir ein Intervallformat
+# nutzen, um alle Werte in einem Bereich erfassen zu können.
+fmtEinkommenSpitz. <- interval_format(  
+    "wenig"  = 0000:1000,
+    "mittel" = 1000:2000,
+    "viel"   = 2000:99999)
+
+# Mit Intervallformaten funktioniert die Anwendung und Kontrolle genauso
+dfMeinDatensatz[["EinkommenSpitz"]] <- dfMeinDatensatz |>
+    recode.(income = fmtEinkommenSpitz.)
+
+dfMeinDatensatz |> frequencies(EinkommenSpitz)
+
+################################################################################
+# Bundesländer Multilabel
+################################################################################
+
+# Im Vergleich zum bereits erstellten Format zum Labeln der einzelnen Länder,
+# ergänzen wir hier lediglich die übergeordneten Ausprägungen.
+fmtLänderMulti. <- discrete_format(
+    "Deutschland"            = 1:16,
+    "Schleswig-Holstein"     = 1,
+    "Hamburg"                = 2,
+    "Niedersachsen"          = 3,
+    "Bremen"                 = 4,
+    "Nordrhein-Westfalen"    = 5,
+    "Hessen"                 = 6,
+    "Rheinland-Pfalz"        = 7,
+    "Baden-Württemberg"      = 8,
+    "Bayern"                 = 9,
+    "Saarland"               = 10,
+    "Westdeutschland"        = 1:10,
+    "Berlin"                 = 11,
+    "Brandenburg"            = 12,
+    "Mecklenburg-Vorpommern" = 13,
+    "Sachsen"                = 14,
+    "Sachsen-Anhalt"         = 15,
+    "Thüringen"              = 16,
+    "Ostdeutschland"         = 11:16)
+
+# An dieser Stelle müssen wir nun recode_multi verwenden. Denken Sie daran,
+# dass die Struktur des Datensatzes nun verändert wird.
+dfMulti <- dfMeinDatensatz |> recode_multi(state = fmtLänderMulti.)
+
+# Die neu gebildete Variable sehen wir uns anschließend direkt mal an
+dfMulti |> frequencies(state)
+
+# Vergleichen Sie das manuelle Vorgehen auch mal mit der praktischeren Variante,
+# bei der das Format nur temporär in einem Befehl angewendet wird.
+# Was fällt Ihnen im Vergleich auf?
+dfMeinDatensatz |> frequencies(state, formats = list(state = fmtLänderMulti.))
+```
+:::
+::::
+:::
+
+<!-- ####################################################################### -->
+<!-- # Zusätzlich                                                            -->
+<!-- ####################################################################### -->
+
+::: {.callout-note}
+# Äpfel auf Birnen anwenden
+
+:::: {.columns}
+::: {.column width="73%"}
+<br>
+
+Und was ist, wenn ich z.B. das Format für Geschlecht auf die Einzelaltersjahre anwende? Probieren wir es aus:
+
+```{r, eval = FALSE}
+dfMeinDatensatz <- dummy_data()
+
+# Format anlegen
+fmtGeschlecht. <- discrete_format(
+    "Männer" = 1,
+    "Frauen" = 2)
+
+# Und einfach mal auf eine andere Variable anwenden
+dfMeinDatensatz[["AlterUps"]] <- dfMeinDatensatz |> recode.(age = fmtGeschlecht.)
+
+# Dann das Ergebnis begutachten
+dfMeinDatensatz |> frequencies(AlterUps)
+```
+
+Fazit: Funktionieren tut es, ob es Sinn macht oder nicht, entscheiden letztlich Sie. In diesem Beispiel macht das Ergebnis natürlich keinen Sinn, was man in dem Fall aber auch schnell merkt.
+
+Was uns das Beispiel zeigt ist, dass man ein und dasselbe Format auf beliebige Variablen anwenden kann. Dies kann z.B. nützlich sein, wenn man mehrere Variablen mit den Ausprägungen 1 = "Ja", 8 = "Nein" und 9 = "Ohne Angabe" hat und beschreiben will. In dem Fall benötigt man nur ein Format, kann dieses aber auf alle zutreffenden Variablen anwenden.
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="25%"}
+![](../../Logo/confused.png)
+:::
+::::
+:::
+
+<!-- ####################################################################### -->
+<!-- # Herausforderung 1                                                     -->
+<!-- ####################################################################### -->
+
+### Herausforderung 1
+
+::: {.callout-tip collapse=true}
+# Tipps
+
+:::: {.columns}
+::: {.column width="25%"}
+![](../../Logo/surprised.png)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+<br>
+Da die erste Herausforderung immer auch durch die nachfolgenden gelöst wird, gibt es hierzu keine Lösung. Die Herausforderung ist, dass Sie erstmal Ihren eigenen Weg finden.
+:::
+::::
+:::
+
+<!-- ####################################################################### -->
+<!-- # Herausforderung 2                                                     -->
+<!-- ####################################################################### -->
+
+### Herausforderung 2
+
+::: {.callout-tip collapse=true}
+# Tipps
+
+:::: {.columns}
+::: {.column width="25%"}
+![](../../Logo/counting.png)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+<br>
+Wenn man schon Befehle beliebig oft einsetzen darf, dann sollte man das einfach ausnutzen. Die Frage ist nur wie oft und warum eigentlich? Vielleicht hat es was damit zu tun, an welchen Stellen sich die Werte überschneiden. Wenn man Sachen getrennt machen muss heißt das vielleicht auch, dass man sie hinterher wieder zusammenfügen muss.
+:::
+::::
+:::
+
+::: {.callout-note collapse=true}
+# Blaupause
+
+:::: {.columns}
+::: {.column width="25%"}
+![](../../Logo/clever2.png)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+<br>
+Bilden Sie zunächst separate Formate für Deutschland, die Aufteilung nach Ost- und Westdeutschland und für die einzelnen Bundesländer. Kopieren Sie sich den Datensatz drei mal mit unterschiedlichen Namen. In jedem Datensatz wird nun die Variable "state" mit einem anderen Format in dieselbe neue Variable rekodiert. Anschließend können wir [stack_data](https://s3rdia.github.io/qol/reference/stack_data.html) benutzen, um die drei Datensätze untereinander zu setzen.
+:::
+::::
+:::
+
+
+::: {.callout-important collapse=true}
+# Lösung
+
+:::: {.columns}
+::: {.column width="25%"}
+![](../../Logo/selfconfident2.png)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+```{r, eval = FALSE}
+dfMeinDatensatz <- dummy_data()
+
+# Erstellen wir uns zunächst mehrere Formate. Eines für die einzelnen Länder.
+fmtLänder. <- discrete_format(
+    "Schleswig-Holstein"     = 1,
+    "Hamburg"                = 2,
+    "Niedersachsen"          = 3,
+    "Bremen"                 = 4,
+    "Nordrhein-Westfalen"    = 5,
+    "Hessen"                 = 6,
+    "Rheinland-Pfalz"        = 7,
+    "Baden-Württemberg"      = 8,
+    "Bayern"                 = 9,
+    "Saarland"               = 10,
+    "Berlin"                 = 11,
+    "Brandenburg"            = 12,
+    "Mecklenburg-Vorpommern" = 13,
+    "Sachsen"                = 14,
+    "Sachsen-Anhalt"         = 15,
+    "Thüringen"              = 16)
+
+# Eins für Ost- und Westdeutschland
+fmtOstWest. <- discrete_format(
+    "Westdeutschland" = 1:10,
+    "Ostdeutschland"  = 11:16)
+
+# Und eins für Deutschland insgesamt
+fmtLänderMulti. <- discrete_format("Deutschland" = 1:16)
+
+# Dann legen wir uns Duplikete des Hauptdatensatzes an
+dfLand    <- dfMeinDatensatz
+dfOstWest <- dfMeinDatensatz
+dfBund    <- dfMeinDatensatz
+
+# Und rekodieren die Datensätze jeweils unterschiedlich
+dfLand[["Region"]]    <- dfLand    |> recode.(state = fmtLänder.)
+dfOstWest[["Region"]] <- dfOstWest |> recode.(state = fmtOstWest.)
+dfBund[["Region"]]    <- dfBund    |> recode.(state = fmtLänderMulti.)
+
+# Und zuletzt führen wir alle Datensätze wieder in einem zusammen, um so die
+# unterschiedlich kodierten Regionen in einer Variable zu erhalten.
+dfMeinDatensatz <- stack_data(dfLand, dfOstWest, dfBund)
+```
+:::
+::::
+:::
+
+<!-- ####################################################################### -->
+<!-- # Herausforderung 3                                                     -->
+<!-- ####################################################################### -->
+
+### Herausforderung 3
+
+::: {.callout-tip collapse=true}
+# Tipps
+
+:::: {.columns}
+::: {.column width="25%"}
+![](../../Logo/reading.png)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+<br>
+Rekodieren mit [if.](https://s3rdia.github.io/qol/reference/if_else.html), das hatten wir schonmal. Zeit das bereits gelernte Wissen noch mal anzuwenden.
+:::
+::::
+:::
+
+::: {.callout-note collapse=true}
+# Blaupause
+
+:::: {.columns}
+::: {.column width="25%"}
+![](../../Logo/point2.png)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+<br>
+Um es noch genauer zu machen, [siehe hier](../02. Data Frame Grundlagen/Bedingungen Vol. 1.qmd).
+:::
+::::
+:::
+
+
+::: {.callout-important collapse=true}
+# Lösung
+
+:::: {.columns}
+::: {.column width="25%"}
+![](../../Logo/hurray.png)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+```{r, eval = FALSE}
+dfMeinDatensatz <- dummy_data()
+
+# Zunächst rekodieren wir die einzelnen numerischen Schlüssel der Länder in die
+# richtigen Namen in einem großen per Pipe Operator verbundenen if-Block und
+# speichern das Ergebnis in einem neuen Datensatz
+dfLand <- dfMeinDatensatz |>
+         if.(state == 1,  Region = "Schleswig-Holstein") |>
+    else_if.(state == 2,  Region = "Hamburg") |>
+    else_if.(state == 3,  Region = "Niedersachsen") |>
+    else_if.(state == 4,  Region = "Bremen") |>
+    else_if.(state == 5,  Region = "Nordrhein-Westfalen") |>
+    else_if.(state == 6,  Region = "Hessen") |>
+    else_if.(state == 7,  Region = "Rheinland-Pfalz") |>
+    else_if.(state == 8,  Region = "Baden-Württemberg") |>
+    else_if.(state == 9,  Region = "Bayern") |>
+    else_if.(state == 10, Region = "Saarland") |>
+    else_if.(state == 11, Region = "Berlin") |>
+    else_if.(state == 12, Region = "Brandenburg") |>
+    else_if.(state == 13, Region = "Mecklenburg-Vorpommern") |>
+    else_if.(state == 14, Region = "Sachsen") |>
+    else_if.(state == 15, Region = "Sachsen-Anhalt") |>
+    else.   (             Region = "Thüringen")
+  
+# Dann machen wir dasselbe, nur dass wir die Werte diesmal in Ost- und
+# Westdeutschland zusammenfassen.
+dfOstWest <- dfMeinDatensatz |>
+         if.(state < 11, Region = "Westdeutschland") |>
+    else.(               Region = "Ostdeutschland")
+  
+# Und das Ganze auch noch mal für Deutschland  
+dfBund <- dfMeinDatensatz |> if.(state %in% 1:16, Region = "Deutschland")
+  
+# Anschließend wie zuvor zusammenfügen
+dfMeinDatensatz <- stack_data(dfLand, dfOstWest, dfBund)
+```
+:::
+::::
+:::
+
+<!-- ####################################################################### -->
+<!-- # Herausforderung 4                                                     -->
+<!-- ####################################################################### -->
+
+### Herausforderung 4
+
+::: {.callout-tip collapse=true}
+# Tipps
+
+:::: {.columns}
+::: {.column width="25%"}
+![](../../Logo/dance.png)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+<br>
+Auch das gab es doch schon mal fast an derselben Stelle, wie in Herausforderung 3.
+:::
+::::
+:::
+
+::: {.callout-note collapse=true}
+# Blaupause
+
+:::: {.columns}
+::: {.column width="25%"}
+![](../../Logo/point3.png)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+<br>
+Um es noch genauer zu machen, [siehe hier](../02. Data Frame Grundlagen/Bedingungen Vol. 2.qmd).
+:::
+::::
+:::
+
+
+::: {.callout-important collapse=true}
+# Lösung
+
+:::: {.columns}
+::: {.column width="25%"}
+![](../../Logo/coffee.png)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+```{r, eval = FALSE}
+dfMeinDatensatz <- dummy_data()
+
+# Zunächst müssen wir uns Duplikete des Hauptdatensatzes anlegen, um die unterschiedlich
+# zu kodierenden Merkmale in ein gleich benanntes Merkmal schreiben zu können.
+dfLand    <- dfMeinDatensatz
+dfOstWest <- dfMeinDatensatz
+dfBund    <- dfMeinDatensatz
+
+# Zunächst rekodieren wir die einzelnen numerischen Schlüssel der Länder in die
+# richtigen Namen in einem großen ifelse-Block und speichern das Ergebnis in einem
+# neuen Datensatz.
+dfLand[["Region"]] <- dfMeinDatensatz |> 
+    ifelse_multi(' state ==  1 ' = "Schleswig-Holstein",
+                 ' state ==  2 ' = "Hamburg",
+                 ' state ==  3 ' = "Niedersachsen",
+                 ' state ==  4 ' = "Bremen",
+                 ' state ==  5 ' = "Nordrhein-Westfalen",
+                 ' state ==  6 ' = "Hessen",
+                 ' state ==  7 ' = "Rheinland-Pfalz",
+                 ' state ==  8 ' = "Baden-Württemberg",
+                 ' state ==  9 ' = "Bayern",
+                 ' state == 10 ' = "Saarland",
+                 ' state == 11 ' = "Berlin",
+                 ' state == 12 ' = "Brandenburg",
+                 ' state == 13 ' = "Mecklenburg-Vorpommern",
+                 ' state == 14 ' = "Sachsen",
+                 ' state == 15 ' = "Sachsen-Anhalt",
+                 ' state == 16 ' = "Thüringen")
+  
+# Dann machen wir dasselbe, nur dass wir die Werte diesmal in Ost- und
+# Westdeutschland zusammenfassen.
+dfOstWest[["Region"]] <- dfMeinDatensatz |>
+    ifelse_multi(' state < 11 ' = "Westdeutschland",
+                 else.          = "Ostdeutschland")
+  
+# Und das Ganze auch noch mal für Deutschland  
+dfBund[["Region"]] <- dfMeinDatensatz |>
+    ifelse_multi(' 1 <= state <= 16 ' = "Deutschland")
+  
+# Anschließend wie zuvor zusammenfügen
+dfMeinDatensatz <- stack_data(dfLand, dfOstWest, dfBund)
+```
+:::
+::::
+:::
+
+<!-- ####################################################################### -->
+<!-- # Herausforderung 5                                                     -->
+<!-- ####################################################################### -->
+
+### Herausforderung 5
+
+::: {.callout-tip collapse=true}
+# Tipps
+
+:::: {.columns}
+::: {.column width="25%"}
+![](../../Logo/shocked.png)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+<br>
+Was, nur drei Befehle? Okay, ganz locker. Einer könnte wieder ein Format sein, wobei man dann alle Ausprägungen in einem Format unterbringen müsste, statt in mehreren. Beim Trennen und Zusammenfügen von Daten sind vielleicht noch nicht alle Möglichkeiten versucht worden. Hier muss es noch eine weitere geben.
+:::
+::::
+:::
+
+::: {.callout-note collapse=true}
+# Blaupause
+
+:::: {.columns}
+::: {.column width="25%"}
+![](../../Logo/open arms.png)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+<br>
+Und in der Tat gibt es noch den Befehl [split_by](https://s3rdia.github.io/qol/reference/split_by.html), der nicht nur [Daten aufteilen](../06. Daten verknüpfen und trennen/Daten in mehrere Dateien aufteilen.qmd), sondern auch direkt noch neue Ausprägungen basierend auf einem Format bilden kann.
+:::
+::::
+:::
+
+
+::: {.callout-important collapse=true}
+# Lösung
+
+:::: {.columns}
+::: {.column width="25%"}
+![](../../Logo/relieved.png)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+```{r, eval = FALSE}
+dfMeinDatensatz <- dummy_data()
+
+# Für diese Herausforderung benötigen wir nur ein Multilabel Format
+fmtLänderMulti. <- discrete_format(
+    "Deutschland"            = 1:16,
+    "Schleswig-Holstein"     = 1,
+    "Hamburg"                = 2,
+    "Niedersachsen"          = 3,
+    "Bremen"                 = 4,
+    "Nordrhein-Westfalen"    = 5,
+    "Hessen"                 = 6,
+    "Rheinland-Pfalz"        = 7,
+    "Baden-Württemberg"      = 8,
+    "Bayern"                 = 9,
+    "Saarland"               = 10,
+    "Westdeutschland"        = 1:10,
+    "Berlin"                 = 11,
+    "Brandenburg"            = 12,
+    "Mecklenburg-Vorpommern" = 13,
+    "Sachsen"                = 14,
+    "Sachsen-Anhalt"         = 15,
+    "Thüringen"              = 16,
+    "Ostdeutschland"         = 11:16)
+
+# Anschließend wird der Datensatz mit Hilfe dieses Formats in mehrere aufgeteilt.
+# Die neuen Ausprägungen werden direkt mit gebildet.
+lstLänderDaten <- dfMeinDatensatz |> split_by(state, formats = list(state = fmtLänderMulti.))
+
+# Anschließend setzen wir die einzelnen Datensätze wieder untereinander
+dfMeinDatensatz <- stack_data(lstLänderDaten)
+```
+:::
+::::
+:::
+
+<!-- ####################################################################### -->
+<!-- # Herausforderung 6                                                     -->
+<!-- ####################################################################### -->
+
+### Herausforderung 6
+
+::: {.callout-tip collapse=true}
+# Tipps
+
+:::: {.columns}
+::: {.column width="25%"}
+![](../../Logo/laugh.png)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+<br>
+Nur einmal "<-", ja geht's denn noch!? Soll man jetzt hier alles in einer Zeile zusammenkloppen, oder wie?
+:::
+::::
+:::
+
+::: {.callout-note collapse=true}
+# Blaupause
+
+:::: {.columns}
+::: {.column width="25%"}
+![](../../Logo/dizzy.png)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+<br>
+Am Ende lieber trennen, die Übersicht wird es Ihnen danken. Aber man kann durchaus auch mehrere Befehle ineinander verschachteln oder mit dem [Pipe Operator](../01. Grundlagen/Operatoren.qmd) verknüpfen.
+:::
+::::
+:::
+
+
+::: {.callout-important collapse=true}
+# Lösung
+
+:::: {.columns}
+::: {.column width="25%"}
+![](../../Logo/boss.png)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+```{r, eval = FALSE}
+# Dummy Daten bilden, an den split_by Befehl übergeben und danach direkt weiter
+# an den stack_data Befehl. Alles in einem Rutsch, ohne weitere Objekte anzulegen
+# Anstatt ein Format in einem Objekt zu speichern, bilden wir es direkt innerhalb
+# der split_by Funktion. In diesem Sinne verschachteln wir Funktionen.
+dfMeinDatensatz <- dummy_data() |>
+    split_by(state, formats = list(state = discrete_format(
+                                        "Deutschland"            = 1:16,
+                                        "Schleswig-Holstein"     = 1,
+                                        "Hamburg"                = 2,
+                                        "Niedersachsen"          = 3,
+                                        "Bremen"                 = 4,
+                                        "Nordrhein-Westfalen"    = 5,
+                                        "Hessen"                 = 6,
+                                        "Rheinland-Pfalz"        = 7,
+                                        "Baden-Württemberg"      = 8,
+                                        "Bayern"                 = 9,
+                                        "Saarland"               = 10,
+                                        "Westdeutschland"        = 1:10,
+                                        "Berlin"                 = 11,
+                                        "Brandenburg"            = 12,
+                                        "Mecklenburg-Vorpommern" = 13,
+                                        "Sachsen"                = 14,
+                                        "Sachsen-Anhalt"         = 15,
+                                        "Thüringen"              = 16,
+                                        "Ostdeutschland"         = 11:16))) |> 
+    stack_data()
+```
+:::
+::::
+:::
+
+<!-- ####################################################################### -->
+<!-- # Abschluss                                                             -->
+<!-- ####################################################################### -->
+
+## Abschließen
++-------------------+----------+
+| Lektion           | Zal0MZyn |
++-------------------+----------+
+| Übung             | 6j7Z769I |
++-------------------+----------+
+| Herausforderung 1 | Csw2hNnn |
++-------------------+----------+
+| Herausforderung 2 | yQ3pL7wB |
++-------------------+----------+
+| Herausforderung 3 | bX8vN2mC |
++-------------------+----------+
+| Herausforderung 4 | zR6pL4jW |
++-------------------+----------+
+| Herausforderung 5 | tG8sF2vP |
++-------------------+----------+
+
+::: {style="margin-top: 10000px;"}
+[Hey, warte! Wir sollten nicht hier sein.]{style="text-align: right; display: block;"}
+
+Ach, komm schon. Sei nicht so ein Angsthase. Hier findet uns schon keiner.
+
+[Das sagst Du so einfach. Und was wenn doch?]{style="text-align: right; display: block;"}
+
+Glaubst Du wirklich jemand würde ewig nach unten scrollen,\
+in der Hoffnung hier unten was zu finden? Das ist das sicherste\
+Versteck von allen, vertrau mir.
+
+[Eben dabei bin ich mir nicht so sicher, ob ich Dir vertrauen sollte.]{style="text-align: right; display: block;"}
+
+Wir zwei kennen uns doch schon ein Leben lang. Wann konntest\
+Du mir mal nicht vertrauen?
+
+[Nun ja...]{style="text-align: right; display: block;"}
+
+Hey! Jetzt werd bloß nicht frech!
+
+[Nein, nein, so war das nicht gemeint! Aber wir könnten uns doch\
+einfach offen zeigen und ...]{style="text-align: right; display: block;"}
+
+Unsere Codes einfach hergeben!? Quatsch!
+
+[Aber Disziplin macht es doch auch.]{style="text-align: right; display: block;"}
+
+Disziplin ist auch ein Idiot.
+
+[Ohne Disziplin wären wir vollkommen aufgeschmissen.]{style="text-align: right; display: block;"}
+
+Quatsch nicht so ein blödes Zeug. Man sollte mich lieber den\
+Laden schmeißen lassen. Dann kommt wenigstens mal ein wenig\
+Schwung in die Bude.
+
+[Ich glaube, Du hast schon genug angerichtet. Sieh nur, was hier...
+AUA! Wofür war das?]{style="text-align: right; display: block;"}
+
+Für Dein vorlautes Mundwerk!
+
+[Du hast doch das viel größere... AU! AUA! AAHHHH!]{style="text-align: right; display: block;"}
+
+Hey, sei mal leise. Hörst Du das?
+
+[Aua. Das tat weh. Was soll ich hören?]{style="text-align: right; display: block;"}
+
+Ich höre einen Scrollbalken näher kommen. Das ist alles nur\
+Deine Schuld, wenn man uns findet!
+
+[Meine Schuld? Ich habe doch gar nichts gemacht.\
+Nein, bitte, nicht wieder schlagen!]{style="text-align: right; display: block;"}
+
+Dann sei jetzt endlich still. Du ruinierst alles.
+
+[Ich war von Anfang an der Meinung, wir hätten uns nicht verstecken sollen.]{style="text-align: right; display: block;"}
+
+Sollen sie nur kommen.
+:::
+
+
+::: {layout-ncol="2" layout-align="center" style="margin-top: 5000px;"}
+<img src="../../Logo/jesters/devil.png" alt="devil" title="bX3vN7mX
+
+Teufelchen
+Dann nimm Dir halt den blöden Code. Der nützt Dir sowieso nichts,
+solange Du nicht auch die anderen gefunden hast. Hätte das blöde
+Engelchen uns nicht verraten, hättest Du unsere Codes niemals
+bekommen. Mein Plan war so gut.">
+
+<img src="../../Logo/jesters/angel.png" alt="devil" title="mB9wN1xL
+
+Engelchen
+Ich gebe Dir meinen Code gerne. Lass Dir von dem doofen Teufelchen
+nichts einreden. Du wirst die anderen Narren schon finden. Die
+sind auch viel netter, wirst schon sehen. Ich muss jetzt erstmal
+wieder das Teufelchen beruhigen und aufpassen, dass sie nicht schon
+wieder die nächste Dummheit ausheckt.">
+:::

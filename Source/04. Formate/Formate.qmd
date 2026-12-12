@@ -1,0 +1,11 @@
+# FORMATE {.unnumbered}
+
+Formate sind vermutlich ***die*** Kernkomponente von [qol](https://s3rdia.github.io/qol/reference/index.html). Sie sind ein sehr mächtiges Werkzeug, um effizient Daten beschriften und neue Ausprägungen generieren zu können. Ein Format kann man sich als ein Förmchen oder eine Schablone vorstellen. Diese Schablone lebt unabhängig von irgendwelchen Daten als kleine, handliche Referenz in der Schublade und wenn man sie braucht, holt man sie hervor und gießt seine Daten hindurch, um die gewünschte Form im Ergebnis zu erhalten.
+
+Der große Vorteil dabei ist, dass man Werte nicht nur [beschriften und umkodieren](Rekodierung.qmd), sondern auch sogenannte [Multilabel](Multilabel.qmd) definieren kann. Das bedeutet, dass ein einzelner Ausgangswert mehreren Zielkategorien zugeordnet werden kann. In den Daten selber ist dies nicht ohne weitere Bearbeitung möglich, da dort einer Zelle immer nur genau ein Wert zugeordnet sein kann.
+
+Formate und Daten werden erst unmittelbar vor der Ergebnisberechnung zusammengeführt, das bedeutet, dass der ursprüngliche Data Frame ohne vorherige Datentransformation zusammen mit Formaten an eine Funktion übergeben werden kann – die Formate unterstützt – welche sich dann um alles kümmert und alle gewünschten Kategorien ausgibt.
+
+Diese Methode ist äußerst speichereffizient, gut lesbar und benutzerfreundlich, wenn es darum geht, [umfangreichere und komplexere Ausgaben](../08. Individuelle Tabellen/Individuelle Tabellen.qmd) zu erstellen.
+
+![](../../Logo/sand mold.png){fig-align="center" width=60%}

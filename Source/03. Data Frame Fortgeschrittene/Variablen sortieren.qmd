@@ -1,0 +1,152 @@
+# Variablen sortieren {.unnumbered}
+
+Variablen lassen sich über den Befehl [retain_variables](https://s3rdia.github.io/qol/reference/retain.html) im Datensatz sortieren. Es kann teilweise nützlich sein bestimmte Variablen nach vorne oder hinten zu sortieren, um einen logischeren Aufbau vor Augen zu haben. In einem geordneten Datensatz findet man sich immer schneller zurecht, als wenn man sich zunächst durch eine chaotische Variablenabfolge wühlen muss.
+
+<!-- ####################################################################### -->
+<!-- # Theorie                                                               -->
+<!-- ####################################################################### -->
+
+## Theorie
+
+::: {.callout-note}
+# Codeaufbau
+
+```{r, eval = FALSE}
+<Data Frame> <- <Data Frame> |> retain_variables(<Variable>, <Variable>, ...,
+                                                 order_last = <TRUE/FALSE>)
+```
+:::
+
+::: {.callout-tip}
+# Beispiel
+
+```{r, eval = FALSE}
+dfMeinDatensatz <- dummy_data()
+
+# Einkommensvariablen nach vorne sortieren
+dfNeueOrdnung <- dfMeinDatensatz |> retain_variables(income_class, income, expenses, balance)
+
+# Regionale Ebenen nach hinten sortieren
+dfNeueOrdnung <- dfNeueOrdnung |> retain_variables(state, NUTS2, NUTS3, order_last = TRUE)
+```
+:::
+
+Manchmal möchte man mehrere Variablen auf einmal verschieben, wobei es mühselig sein kann, wenn man diese alle einzeln auflisten muss. Hierfür gibt es die Möglichkeit Variablenbereiche anzugeben. Dies ist dieselbe Vorgehensweise, wie Sie sie auch schon bei [keep](../02. Data Frame Grundlagen/Variablen selektieren.qmd) und [dropp](../02. Data Frame Grundlagen/Variablen selektieren.qmd) kennengelernt haben.
+
+::: {.callout-note}
+# Codeaufbau
+
+```{r, eval = FALSE}
+# Auswahl von:bis
+<Data Frame> <- <Data Frame> |> retain_variables(<Variable>:<Variable>,
+                                                 <Variable>-<Variable>)
+```
+:::
+
+::: {.callout-tip}
+# Beispiel
+
+```{r, eval = FALSE}
+dfMeinDatensatz <- dummy_data()
+
+# Alle Variablen in einem Bereich nach vorne oder hinten sortieren
+dfGruppeOrdnen1 <- dfMeinDatensatz |> retain_variables(age:body_weight)
+dfGruppeOrdnen2 <- dfMeinDatensatz |> retain_variables(age:body_weight,
+                                                       order_last = TRUE)
+
+# Gibt man die Variablennamen in umgekehrter Reihenfolge an, werden die Variablen
+# auch in umgekehrter Reihenfolge nach vorne sortiert.
+dfGruppeOrdnen3 <- dfMeinDatensatz |> retain_variables(body_weight:age)
+
+# Gibt man Variablennamen an, die noch gar nicht im Datensatz vorhanden sind,
+# so werden diese automatisch angelegt und beinhalten ausschließlich fehlende
+# Werte.
+dfNeueVariablen <- dfMeinDatensatz |> retain_variables(Status1:Status5,
+                                                       order_last = TRUE)
+
+# Es gibt noch eine weitere Variante Variablen zu ordnen. Und zwar können wir
+# durchnummerierte Variablen, mit gleichem Stamm, selektieren, unabhängig davon,
+# wo sie im Datensatz stehen. Selbst wenn noch andere Variablen zwischen diesen
+# stehen, werden nur die erfasst, die auf das angegebene Muster passen. Hierfür
+# muss einfach nur ein "-" zwischen zwei Variablennamen mit gleichem Muster
+# geschrieben werden.
+dfWeit <- dummy_data(1000, wide = TRUE)
+
+dfWeitOrdnen <- dfWeit |> retain_variables(age_1-age_5)
+```
+:::
+
+Eine weitere Möglichkeit der Selektion besteht darin, Variablen, die eine bestimmte Gemeinsamkeit im Variablennamen tragen, zusammen auszuwählen und zu sortieren. Hierfür kann der Doppelpunkt ":" als Platzhalter für jeglichen beliebigen Text genutzt werden.
+
+::: {.callout-note}
+# Codeaufbau
+
+```{r, eval = FALSE}
+# Auswahl gemäß Gemeinsamkeiten im Variablennamen
+<Data Frame> <- <Data Frame> |> retain_variables("<Text>:")  # fängt an mit
+<Data Frame> <- <Data Frame> |> retain_variables(":<Text>")  # endet mit
+<Data Frame> <- <Data Frame> |> retain_variables(":<Text>:") # beinhaltet
+```
+:::
+
+::: {.callout-tip}
+# Beispiel
+
+```{r, eval = FALSE}
+dfMeinDatensatz <- dummy_data()
+
+# Alle Variablen mit Gemeinsamkeit nach vorne sortieren
+dfFängtAnMit <- dfMeinDatensatz |> retain_variables("NUTS:")
+dfEndetMit   <- dfMeinDatensatz |> retain_variables(":id")
+dfBeinhaltet <- dfMeinDatensatz |> retain_variables(":person:")
+```
+:::
+
+Und wenn Sie wollen, können Sie auch alles auf einmal machen.
+
+::: {.callout-tip}
+# Beispiel
+
+```{r, eval = FALSE}
+dfMeinDatensatz <- dummy_data()
+
+# Alle Variablen mit Gemeinsamkeit nach vorne sortieren
+dfAllesAufEinmal <- dfMeinDatensatz |> retain_variables("NUTS:", Status1:Status5,
+                                                        age:body_weight,
+                                                        income, balance)
+```
+:::
+
+<!-- ####################################################################### -->
+<!-- # Praxis                                                                -->
+<!-- ####################################################################### -->
+
+## Praxis
+
+::: {.callout-warning}
+# Übung
+
+:::: {.columns}
+::: {.column width="25%"}
+![](../../Logo/challenge2.png)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+<br>
+
+Schnappen Sie sich einen eigenen Datensatz und probieren die verschiedenen Möglichkeiten aus. Versuchen Sie dabei auch immer mal explizit auf Gemeinsamkeiten in den Variablennamen zu achten. Überlegen Sie auch im Vorhinein, wenn Sie neue Variablen anlegen, wie diese benannt werden, damit man diese gegebenenfalls später einfacher selektieren kann.
+:::
+::::
+:::
+
+<!-- ####################################################################### -->
+<!-- # Abschluss                                                             -->
+<!-- ####################################################################### -->
+
+## Abschließen
++-------------------+----------+
+| Lektion           | doGm7tVW |
++-------------------+----------+
+| Übung             | kAM4evG7 |
++-------------------+----------+

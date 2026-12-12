@@ -1,0 +1,18 @@
+# TEXTVARIABLEN {.unnumbered}
+
+Was die [Rechenoperationen](../02. Data Frame Grundlagen/Rechenoperationen.qmd) bei numerischen Werten sind, dass sind [Zeichenketten auslesen](Teile von Zeichenketten.qmd), [Leerzeichen entfernen](Leerzeichen entfernen.qmd), [Texte verketten](Mehrere Variablen als String verbinden.qmd), usw. für Textvariablen. Man mag es anfangs nicht glauben, aber man kommt häufiger in Situationen, in denen man Texte auseinandernehmen oder wieder zusammensetzen muss, als man meint. Dieses Kapitel beleuchtet in ein paar kurzen Lektionen einige der zentralen Textverarbeitungsmöglichkeiten. 
+
+<div style="text-align:center;">
+<img src="../../Logo/jesters/discipline.png" alt="discipline" title="zR1pL9jQ
+
+Disziplin
+Ohne die nötige Disziplin, wäre all das hier nicht möglich gewesen.
+Struktur ist wichtig. All die verschiedenen Gedankengänge unter
+einen Hut zu bringen, zu ordnen und das bestmögliche herauszuholen,
+ist nicht immer einfach. Viele Gedanken lenken einen vom Wesentlichen
+ab. Es ist nicht immer leicht den Fokus zu halten. Man kann sich
+leicht verlieren. Umso wichtiger ist es, sich selbst zu disziplinieren
+und sich immer wieder darauf zu besinnen, was man kann.
+Was die anderen Narren angeht: Du wirst schon früh genug über sie
+stolpern. Mach einfach diszipliniert weiter, der Rest kommt von selbst."style="width:60%;display:block; margin-left:auto; margin-right:auto;">
+</div>

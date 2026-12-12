@@ -1,0 +1,41 @@
+# Das wichtigste zuerst {.unnumbered}
+
+Muss man SAS beherrschen, um dieses Paket nutzen zu können? Die Antwort ist simpel: Nein!
+
+Wenn man SAS kann, wird man auf jeden Fall einen [Wiedererkennungswert](https://s3rdia.github.io/qol/articles/SAS_compare.html) haben und sich ein wenig "zu Hause" fühlen. Aber man muss das Programm keineswegs können. Es geht bei [qol](https://s3rdia.github.io/qol/index.html) nicht darum SAS in R nachzubilden, sondern viel mehr darum, Konzepte zu übernehmen, die einem das Leben leichter machen.
+
+![](../../Logo/smile.png){style="float:right" width=30%}
+
+SAS bietet gegenüber R – mit der geballten Macht all seiner Pakete – die wesentlich stärkeren High-Level Funktionen an. Guckt man sich im Internet aber nach "R vs. SAS" um, so wird man vermutlich stets darauf stoßen, dass SAS doof und R das einzige wahre Programm ist. Diese Artikel sind meist von eingefleischten R Nutzern verfasst, die kaum Berührungspunkte mit SAS hatten. Es wäre genauso einfach einen Artikel zu verfassen, der R nicht so gut dastehen lässt. Die entscheidende Frage ist nur: Wo ist der Sinn?
+
+Ein Programm wird ja nicht deshalb besser, weil man es im Vergleich in ein besseres Licht rückt, sondern dadurch, dass man gute Werkzeuge liefert. Das ist zumindest auch der Anspruch von [qol](https://s3rdia.github.io/qol/index.html), eben gute Werkzeuge zu liefern. Gehen Sie daher ganz unbedarft an diese Unterlage heran und lassen sich davon überzeugen, dass einige Dinge mit einer etwas anderen Logik doch durchaus einfacher funktionieren.
+
+![](../../Logo/laugh.png){style="float:left" width=30%}
+
+<br>
+
+Falls Sie sich darüber hinaus denken, dass Sie sich in der Unterlage geirrt haben müssen, und sich fragen "Begleitet mich diese komische Witzfigur jetzt die ganze Zeit?", dann ist die Antwort ebenfalls simpel: Oh ja, das tut sie. Sie sollten sich lieber folgendes Fragen: [Wo sind die Clowns?](https://www.youtube.com/watch?v=7J6_YCLj5zg)
+
+Vielleicht stellen Sie ja im Verlauf fest, dass mit ein wenig Spaß an der Sache manches ein wenig einfacher ist und besser haften bleibt. Und wenn nicht, dann probieren Sie mal das Handbuch für Ihren Kühlschrank zu lesen, vielleicht stimmt Sie das um. Emotionen sind immer gut, um etwas in Erinnerung zu behalten und es hat noch nie geschadet mit einem Lächeln begrüßt zu werden.
+
+<br>
+
+::: {.callout-important collapse=true}
+# Hier sind sie
+![](../../Logo/artwork/band.png "bX6vN4mA"){fig-align="center"}
+:::
+
+Mein Ziel ist es auf jeden Fall hiermit etwas einzigartiges zu erschaffen. Ob man das am Ende mag oder nicht, sei mal dahingestellt. Da bin ich aber Egoist und mache das auch für mich. Mich hat jedenfalls schon immer in dem, was ich sage oder tue, ein Gedanke begleitet, den ich sehr schön finde und ich war umso erstaunter, dass ich diesen Gedanken letztens von einer Person, die ich sehr inspirierend finde, [gehört habe](https://youtu.be/EPAGXfHkBLA?t=2602 "zR4pL6jT"). Wenn ich in diesem Sinne auch nur einer einzigen Person, mit irgendetwas in dieser Unterlage, einen kleinen positiven Moment bescheren kann, dann hat sich der Aufwand schon gelohnt.
+
+Ob es sich am Ende auch für Sie lohnt, entscheiden natürlich immer noch Sie selbst. Sie haben die Wahl.
+
+![](../../Logo/special/matrix.png "fgW1V9Uz"){fig-align="center" width=60%}
+
+<!-- ####################################################################### -->
+<!-- # Abschluss                                                             -->
+<!-- ####################################################################### -->
+
+## Abschließen
++-------------------+----------+
+| Lektion           | vf5iviAo |
++-------------------+----------+

@@ -1,0 +1,162 @@
+# Interatkive Grafiken {.unnumbered}
+
+Kommen wir zu einer der unspektakulärsten Lektionen der gesamten Unterlage. Warum fragen Sie sich? Nun, weil wir im Grunde nur lernen, wie wir einen Schalter von FALSE auf TRUE setzen, mehr ist nicht nötig, um aus einer statischen eine interaktive Grafik zu machen. Die benötigte Option versteckt sich in der [Ausgabefunktion](https://github.com/s3rdia/qol/blob/graphics/docs/reference/graphic_output.md). Schauen wir es uns an.
+
+<!-- ####################################################################### -->
+<!-- # Theorie                                                               -->
+<!-- ####################################################################### -->
+
+## Theorie
+
+::: {.callout-note}
+# Codeaufbau
+
+```{r, eval = FALSE}
+<Liste> <- graphic_output(interactive = <FALSE/TRUE>, ...)
+```
+:::
+
+::: {.callout-tip}
+# Beispiel
+
+```{r, eval = FALSE}
+dfMeinDatensatz <- dummy_data(insert_na = FALSE)
+
+fmtAlter. <- discrete_format(
+    "under 18"       = 0:17,
+    "18 to under 65" = 18:64,
+    "65 and older"   = 65:100)
+
+fmtGeschlecht. <- discrete_format(
+    "Male"   = 1,
+    "Female" = 2)
+
+fmtLänder. <- discrete_format(
+    "Deutschland"            = 1:16,
+    "Schleswig-Holstein"     = 1,
+    "Hamburg"                = 2,
+    "Niedersachsen"          = 3,
+    "Bremen"                 = 4,
+    "Nordrhein-Westfalen"    = 5,
+    "Hessen"                 = 6,
+    "Rheinland-Pfalz"        = 7,
+    "Baden-Württemberg"      = 8,
+    "Bayern"                 = 9,
+    "Saarland"               = 10,
+    "West"                   = 1:10,
+    "Berlin"                 = 11,
+    "Brandenburg"            = 12,
+    "Mecklenburg-Vorpommern" = 13,
+    "Sachsen"                = 14,
+    "Sachsen-Anhalt"         = 15,
+    "Thüringen"              = 16,
+    "Ost"                    = 11:16)
+
+set_titles("Dies ist Überschrift Nummer 1",
+           "Dies ist Überschrift Nummer 2",
+           "Dies ist Überschrift Nummer 3")
+set_footnotes("Dies ist Fußnote Nummer 1",
+              "Dies ist Fußnote Nummer 2",
+              "Dies ist Fußnote Nummer 3")
+
+# Wir erstellen unsere Grafik, wie bisher gelernt und setzen in der Ausgabefunktion
+# den Parameter "interactive" auf TRUE. Fertig. Im Gegensatz zu statischen Grafiken,
+# müssen wir interaktive zwingend als html abspeichern, da wir sonst das Ergebnis
+# nicht zu Gesicht bekommen.
+dfMeinDatensatz |>
+    design_graphic(axes_variables = age,
+                   segments       = sex,
+                   formats        = list(sex = fmtGeschlecht.,
+                                         age = fmtAlter.),
+                   output         = graphic_output(save_path   = tempdir(),
+                                                   file        = "MeinDiagramm.html",
+                                                   interactive = TRUE))
+
+# Sie werden feststellen, dass diverse Tooltips automatisch erstellt wurden und
+# wir auch da nichts weiter machen brauchen. Wir können diese aber über die visuellen
+# Einstellungsmöglichkeiten optisch anpassen, wenn wir wollen. Wenn Sie möchten,
+# können Sie auch ein individuelles Variablenlabel für das Wertmerkmal vergeben,
+# welches dann im Tooltip sichtbar wird.
+lstAusgabe <- graphic_output(save_path   = tempdir(),
+                             file        = "Einzel.html",
+                             interactive = TRUE)
+
+lstVisuell <- graphic_visuals(tooltip_background_color   = "#FF0000",
+                              tooltip_group_back_color   = "#FFFF00",
+                              tooltip_background_opacity = 0.65,
+                              tooltip_behaviour          = "static",
+                              tooltip_corner_radius      = 0,
+                              group_hover_color          = "#FF00FF",
+                              segment_label_type         = "legend",
+                              legend_x_pos               = "right")
+
+# Setzen wir by-Variablen ein, werden auch hier zunächst einzelne interaktive
+# Grafiken gespeichert.
+dfMeinDatensatz |>
+    design_graphic(axes_variables = age,
+                   segments       = sex,
+                   values         = weight,
+                   by             = state,
+                   formats        = list(sex   = fmtGeschlecht.,
+                                         age   = fmtAlter.,
+                                         state = fmtLänder.),
+                   var_labels     = list(weight = "Prozentualer Anteil"),
+                   visuals        = lstVisuell,
+                   output         = lstAusgabe)
+
+# Wenn wir keine einzelnen Grafiken wollen, sondern lediglich eine, bei der sich
+# die verschiedenen Abbildungen per Dropdown Menü wechseln lassen, brauchen wir
+# auch nur wieder einen bekannten Schalter zusätzlich umlegen.
+set_graphic_options(save_path   = tempdir(),
+                    file        = "Dropdown.html",
+                    interactive = TRUE,
+                    by_as_grid  = TRUE)
+
+dfMeinDatensatz |>
+    design_graphic(axes_variables = age,
+                   segments       = sex,
+                   by             = state,
+                   formats        = list(sex   = fmtGeschlecht.,
+                                         age   = fmtAlter.,
+                                         state = fmtLänder.))
+
+# Nicht vergessen die globalen Einstellungen wieder zurückzusetzen
+reset_graphic_options()
+set_titles(NULL)
+set_footnotes(NULL)
+```
+:::
+
+<!-- ####################################################################### -->
+<!-- # Praxis                                                                -->
+<!-- ####################################################################### -->
+
+## Praxis
+
+::: {.callout-warning}
+# Übung
+
+:::: {.columns}
+::: {.column width="25%"}
+![](../../Logo/rscratching head.png)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+<br>
+
+Und, zu viel versprochen? War doch gar nicht so schwer. Legen Sie einfach mal den Schalter um.
+:::
+::::
+:::
+
+<!-- ####################################################################### -->
+<!-- # Abschluss                                                             -->
+<!-- ####################################################################### -->
+
+## Abschließen
++-------------------+----------+
+| Lektion           | Hf5dS1jH |
++-------------------+----------+
+| Übung             | Qt7pK2wL |
++-------------------+----------+

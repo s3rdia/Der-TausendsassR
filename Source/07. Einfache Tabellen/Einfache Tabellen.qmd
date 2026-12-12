@@ -1,0 +1,11 @@
+# EINFACHE TABELLEN {.unnumbered}
+
+Einfache Tabellen hört sich so schön einfach an. Und sie sind auch gar nicht schwer zu erstellen. Dennoch gibt es viele unterschiedliche Möglichkeiten, wie man sie erzeugen und gestalten kann. Aber was ist überhaupt eine "einfache Tabelle" im Sinne dieses Kapitels?
+
+Einfache Tabellen sind in erster Linie [einfache Häufigkeiten](Einfache Häufigkeiten1.qmd) oder [Kreuztabellen](Kreuztabellen1.qmd). Beide sind zentrale Werkzeuge, um sich einen Überblick über die genutzten Daten zu verschaffen. Mit [einfachen Häufigkeiten](Einfache Häufigkeiten1.qmd) kann man sich den besten Überblick verschaffen, um erstmal ein Gefühl für [Größenordnungen und Verteilungen](Verteilungen.qmd) zu bekommen. Das ist eine der wesentlichsten Fähigkeiten, die man besitzen sollte, wenn man mit Daten umgeht, denn wie will man sonst einschätzen, ob die Zahlen passen oder nicht? In diesem Kapitel erwartet Sie daher auch ein wenig mehr Theorie, als sonst, weil bevor wir anfangen in die Tasten zu hauen, versuchen wir erstmal Muster zu erkennen.
+
+[Kreuztabellen](Kreuztabellen1.qmd) gehen noch einen Schritt weiter und setzen zwei Merkmale miteinander in Beziehung. Sie sind ein wichtiges Instrument, um z.B. zu überprüfen, ob [Filterungen](../02. Data Frame Grundlagen/Daten filtern.qmd) oder [Rekodierungen](../04. Formate/Rekodierung.qmd) geklappt haben. Auch hier schauen wir uns zunächst mal einige [Verteilungen](Verteilungen.qmd) an und wie diese zu interpretieren sind.
+
+Beide Arten werden am Ende ihre größten Verbündeten sein, wenn es darum geht, ein grundlegendes Datenverständnis aufzubauen. In diesem Sinne: Lassen Sie uns einfach mal loslegen!
+
+![](../../Logo/dreaming.png){fig-align="center" width=60%}

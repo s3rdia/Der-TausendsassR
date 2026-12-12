@@ -1,0 +1,5 @@
+# GRUNDLAGEN {.unnumbered}
+
+Wie der Name vermuten lässt, werden in diesem Kapitel ganz grundlegende Dinge angesprochen, um sich erstmal ein wenig mit den Begrifflichkeiten und Schreibweisen vertraut zu machen. Was sind eigentlich überhaupt Pakete und wie kann man an sie herankommen und sie nutzen? Woher weiß ich, wie ich einzelne Befehle anwenden muss? Was sind Objekte und Operatoren? Und was hat Senf in einem Programmcode zu suchen? All das sind Fragen, denen dieses Kapitel auf den Grund geht.
+
+![](../../Logo/red/thinking.gif){fig-align="center" width=60%}

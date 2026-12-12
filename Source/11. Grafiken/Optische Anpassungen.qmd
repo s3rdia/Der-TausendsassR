@@ -1,0 +1,450 @@
+# Optische Anpassungen {.unnumbered}
+
+Nun, da wir wissen, wie wir grundsätzlich [Diagramme erstellen](https://github.com/s3rdia/qol/blob/graphics/docs/reference/design_graphic.md), schauen wir uns an, wie wir diese optisch anpassen können. Hier gibt es einige Einstellungsmöglichkeit, die wir im Einzelnen gar nicht alle betrachten können, daher gucken wir uns eine Auswahl exemplarisch an. Die Anpassungsmöglichkeiten sind in fünf große Bereiche unterteilt: [Dimensionierung](https://github.com/s3rdia/qol/blob/graphics/docs/reference/graphic_dimensions.md), [Achsen](https://github.com/s3rdia/qol/blob/graphics/docs/reference/graphic_axes.md), [Visuelles](https://github.com/s3rdia/qol/blob/graphics/docs/reference/graphic_visuals.md), [Ausgabe](https://github.com/s3rdia/qol/blob/graphics/docs/reference/graphic_output.md) und [Fine Tuning](https://github.com/s3rdia/qol/blob/graphics/docs/reference/graphic_fine_tuning.md). Den [Fine Tuning](https://github.com/s3rdia/qol/blob/graphics/docs/reference/graphic_fine_tuning.md) Bereich lassen wir hier außen vor, da wir diesen im Idealfall gar nicht nutzen müssen.
+
+Fangen wir mit der [Dimensionierung](https://github.com/s3rdia/qol/blob/graphics/docs/reference/graphic_dimensions.md) an. Hier geht es darum die Grafik in ihrer Größe anzupassen, Schriftgrößen zu ändern, Linienstärken anzupassen oder auch Abstände zu bestimmen.
+
+<!-- ####################################################################### -->
+<!-- # Theorie                                                               -->
+<!-- ####################################################################### -->
+
+## Theorie
+
+::: {.callout-note}
+# Codeaufbau
+
+```{r, eval = FALSE}
+<Data Frame> |> design_graphic(...,
+                               dimensions  = graphic_dimensions(...),
+                               axes        = graphic_axes(...),
+                               visuals     = graphic_visuals(...),
+                               output      = graphic_output(...),
+                               fine_tuning = graphic_fine_tuning(...))
+
+# Stil in eine Liste speichern und modifizieren
+<Liste> <- graphic_dimensions(...)
+<Liste> <- graphic_axes(...)
+<Liste> <- graphic_visuals(...)
+<Liste> <- graphic_output(...)
+<Liste> <- graphic_fine_tuning(...)
+<Liste> <- <Liste> |> modify_graphic_options(...)
+
+# Schauen Sie sich in Ruhe die ganzen verfügbaren Parameter an
+?graphic_dimensions
+?graphic_axes
+?graphic_visuals
+?graphic_output
+?graphic_fine_tuning
+
+# Oder global mit einer weiteren Funktion
+set_graphic_options(...)
+
+# Und zum Zurücksetzen
+reset_graphic_options()
+```
+:::
+
+::: {.callout-tip}
+# Beispiel
+
+```{r, eval = FALSE}
+dfMeinDatensatz <- dummy_data(insert_na = FALSE)
+
+fmtAlter. <- discrete_format(
+    "unter 18"        = 0:17,
+    "18 bis unter 65" = 18:64,
+    "65 und mehr"     = 65:100)
+
+fmtAlter2. <-discrete_format(
+    "unter 18"        = 0:17,
+    "18 bis unter 25" = 18:24,
+    "25 bis unter 55" = 25:54,
+    "55 bis unter 65" = 55:64,
+    "65 und mehr"     = 65:100)
+
+fmtGeschlecht. <- discrete_format(
+    "Männer" = 1,
+    "Frauen" = 2)
+
+ftmGeschlecht2. <- discrete_format(
+    "Insgesamt" = 1:2,
+    "Männer"    = 1,
+    "Frauen"    = 2)
+
+# Probieren wir direkt mal das Auffälligste zu ändern, nämlich die Größe der Grafik.
+# Wenn diese verändert wird, passen sich die übrigen Inhalte innerhalb der Grafik
+# automatisch an die neuen Gegebenheiten an.
+set_titles("Dies ist Überschrift Nummer 1",
+           "Dies ist Überschrift Nummer 2",
+           "Dies ist Überschrift Nummer 3")
+set_footnotes("Dies ist Fußnote Nummer 1",
+              "Dies ist Fußnote Nummer 2",
+              "Dies ist Fußnote Nummer 3")
+
+dfMeinDatensatz |>
+    design_graphic(axes_variables = age,
+                   segments       = sex,
+                   formats        = list(sex = fmtGeschlecht.,
+                                         age = fmtAlter.),
+                   dimensions     = graphic_dimensions(graphic_width  = 20,
+                                                       graphic_height = 14))
+
+# Wir können aber auch die Dimensionierung des inneren Diagramms manuell steuern
+lstDimension <- graphic_dimensions(graphic_width      = 20,
+                                   graphic_height     = 14,
+                                   diagram_start_top  = 3,
+                                   diagram_start_left = 2,
+                                   diagram_width      = 10,
+                                   diagram_height     = 6)
+
+dfMeinDatensatz |>
+    design_graphic(axes_variables = age,
+                   segments       = sex,
+                   formats        = list(sex = fmtGeschlecht.,
+                                         age = fmtAlter.),
+                   dimensions     = lstDimension)
+
+# Wenn wir mal die Situation haben, dass wir mehr Segmente darstellen müssen, als
+# eigentlich Platz in der Grafik vorhanden ist, können wir diese auch noch ein wenig
+# zusammenstauchen.
+set_graphic_options(bar_overlap         = 15,
+                    segment_line_length = 2,
+                    segment_line_offset = 1.2,
+                    space_between_bars  = -10)
+
+dfMeinDatensatz |>
+    design_graphic(axes_variables = sex,
+                   segments       = age,
+                   formats        = list(sex = ftmGeschlecht2.,
+                                         age = fmtAlter2.))
+
+# Nicht vergessen die globalen Einstellungen wieder zurückzusetzen
+reset_graphic_options()
+set_titles(NULL)
+set_footnotes(NULL)
+```
+:::
+
+Wie Sie gerade bei der letzten Grafik sehen, kann es passieren, dass die Veränderung der [Dimensionierung](https://github.com/s3rdia/qol/blob/graphics/docs/reference/graphic_dimensions.md) alleine nicht immer ausreicht, um die Bestandteile eines Diagrams ordentlich auszurichten. Standardmäßig wird versucht, dass die Segmente den größtmöglichen Platz einnehmen, das Maximum der y-Achse also möglichst klein ist. Falls wir daran etwas ändern wollen, können wir die Einstellungen der [y-Achse](https://github.com/s3rdia/qol/blob/graphics/docs/reference/graphic_axes.md) anpassen. Hierzu zählen die Einstellungen für das Minimum und Maximum, die Intervallgrößen und auch die Formatierung der Werte selber.
+
+::: {.callout-tip}
+# Beispiel
+
+```{r, eval = FALSE}
+dfMeinDatensatz <- dummy_data(insert_na = FALSE)
+
+fmtAlter2. <-discrete_format(
+    "unter 18"        = 0:17,
+    "18 bis unter 25" = 18:24,
+    "25 bis unter 55" = 25:54,
+    "55 bis unter 65" = 55:64,
+    "65 und mehr"     = 65:100)
+
+ftmGeschlecht2. <- discrete_format(
+    "Insgesamt" = 1:2,
+    "Männer"    = 1,
+    "Frauen"    = 2)
+
+set_titles("Dies ist Überschrift Nummer 1",
+           "Dies ist Überschrift Nummer 2",
+           "Dies ist Überschrift Nummer 3")
+set_footnotes("Dies ist Fußnote Nummer 1",
+              "Dies ist Fußnote Nummer 2",
+              "Dies ist Fußnote Nummer 3")
+
+# Nehmen wir uns noch mal das letzte Beispiel zur Hand und versuchen uns ein wenig
+# mehr Luft nach oben zu verschaffen, um die Segmentlabel vernünftig darstellen zu
+# können. Hierzu verstellen wir das Maximum der y-Achse. Gleichzeitig probieren
+# wir auch einfach mal aus die Anzahl der Schritte auf er Achse zu verringern.
+set_graphic_options(bar_overlap         = 15,
+                    segment_line_length = 2,
+                    segment_line_offset = 1.2,
+                    space_between_bars  = -10)
+
+dfMeinDatensatz |>
+    design_graphic(axes_variables = sex,
+                   segments       = age,
+                   formats        = list(sex = ftmGeschlecht2.,
+                                         age = fmtAlter2.),
+                   axes           = graphic_axes(primary_axes_max   = 100,
+                                                 primary_axes_steps = 2))
+
+# Wir können die Darstellung der Werte auf der y-Achse auf vielfältige Art und Weise
+# anpassen.
+lstAchse <- graphic_axes(primary_values_decimals = 0,
+                         primary_axes_prefix     = "+")
+
+dfMeinDatensatz |>
+    design_graphic(axes_variables = sex,
+                   segments       = education,
+                   values         = income,
+                   statistics     = "mean",
+                   formats        = list(sex = ftmGeschlecht2.),
+                   axes           = lstAchse)
+
+# Oder wir lassen die Achse gleich ganz verschwinden
+lstAchse <- lstAchse |> modify_graphic_options(primary_axes_visible = FALSE)
+
+dfMeinDatensatz |>
+    design_graphic(axes_variables = sex,
+                   segments       = age,
+                   formats        = list(sex = fmtGeschlecht.,
+                                         age = fmtAlter.),
+                   axes           = lstAchse)
+
+# Nicht vergessen die globalen Einstellungen wieder zurückzusetzen
+reset_graphic_options()
+set_titles(NULL)
+set_footnotes(NULL)
+```
+:::
+
+Nehmen wir uns als nächstes den dicksten Brocken vor, nämlich [visuelle Anpassungen](https://github.com/s3rdia/qol/blob/graphics/docs/reference/graphic_visuals.md). Darunter fallen vor allem farbliche Anpassungen der Schrift, der Linien und der Segmente, die Auswahl verschiedener Linientypen, die Rotation von Labeln und Werten oder auch der Einsatz einer Legende statt den direkten Segmentlabeln.
+
+::: {.callout-tip}
+# Beispiel
+
+```{r, eval = FALSE}
+dfMeinDatensatz <- dummy_data(insert_na = FALSE)
+
+fmtAlter2. <-discrete_format(
+    "unter 18"        = 0:17,
+    "18 bis unter 25" = 18:24,
+    "25 bis unter 55" = 25:54,
+    "55 bis unter 65" = 55:64,
+    "65 und mehr"     = 65:100)
+
+ftmGeschlecht2. <- discrete_format(
+    "Insgesamt" = 1:2,
+    "Männer"    = 1,
+    "Frauen"    = 2)
+
+set_titles("Dies ist Überschrift Nummer 1",
+           "Dies ist Überschrift Nummer 2",
+           "Dies ist Überschrift Nummer 3")
+set_footnotes("Dies ist Fußnote Nummer 1",
+              "Dies ist Fußnote Nummer 2",
+              "Dies ist Fußnote Nummer 3")
+
+# Probieren wir das Platzproblem mit den direkten Segmentlabeln auf eine andere
+# Art und Weise in den Griff zu bekommen. Und zwar mit einer Legende. Wir können
+# diese zunächst über die visuellen Einstellungen einschalten und dann die Position
+# entweder über vorbestimme Schlüsselwörter für oben, unten, links und rechts setzen
+# oder wir geben numerische Werte an, um die Legende präzise auszurichten.
+dfMeinDatensatz |>
+    design_graphic(axes_variables = sex,
+                   segments       = age,
+                   formats        = list(sex = ftmGeschlecht2.,
+                                         age = fmtAlter2.),
+                   visuals        = graphic_visuals(segment_label_type = "legend",
+                                                    legend_x_pos       = "right"))
+
+dfMeinDatensatz |>
+    design_graphic(axes_variables = sex,
+                   segments       = age,
+                   formats        = list(sex = ftmGeschlecht2.,
+                                         age = fmtAlter2.),
+                   visuals        = graphic_visuals(segment_label_type = "legend",
+                                                    legend_x_pos       = 5,
+                                                    legend_y_pos       = 1,
+                                                    legend_columns     = 3))
+
+# Wenn Sie bis jetzt noch nicht anfangen zu rotieren, dann spätestens jetzt. Wir
+# versuchen jetzt eine optisch sauberere Darstellung hinzubekommen, indem wir sowohl
+# die Werte, als auch die Segmentlabel um 90° rotieren. Dieses mal stellen wir
+# Werte zudem außerhalb der Säulen dar.
+lstVisuell <- graphic_visuals(bar_values_inside     = FALSE,
+                              rotate_values         = TRUE,
+                              rotate_segment_labels = TRUE)
+
+dfMeinDatensatz |>
+    design_graphic(axes_variables = sex,
+                   segments       = age,
+                   formats        = list(sex = ftmGeschlecht2.,
+                                         age = fmtAlter2.),
+                   visuals        = lstVisuell,
+                   axes           = graphic_axes(primary_axes_max = 100))
+
+# Und zu guter Letzt machen wir einfach noch ein bisschen Alarm. Lassen Sie die
+# bunte Farbwelt einfach wirken.
+set_graphic_options(font                     = "Times New Roman",
+                    color_theme              = "violet_fire",
+                    title_font_color         = "#00FF00",
+                    primary_axes_font_color  = "#00FFFF",
+                    footnote_font_face       = "italic",
+                    reverse_segments         = TRUE,
+                    graphic_background_color = "#FF00FF",
+                    diagram_background_color = "#F9999F",
+                    guiding_lines_y          = TRUE,
+                    guiding_lines_x          = TRUE,
+                    origin                   = "Graphic: Der TausendsassR")
+
+dfMeinDatensatz |>
+    design_graphic(axes_variables = sex,
+                   segments       = age,
+                   formats        = list(sex = ftmGeschlecht2.,
+                                         age = fmtAlter2.))
+
+# Nicht vergessen die globalen Einstellungen wieder zurückzusetzen
+reset_graphic_options()
+set_titles(NULL)
+set_footnotes(NULL)
+
+# Na gut, einen haben wir noch. Wir können nämlich auch bestimmte Segmente unabhängig
+# vom gewählten Farbschema anders einfärben, um diese hervorzuheben. Hierzu gibt es
+# den "theme_override" Parameter an den wir eine Liste aus "override_theme" Funktionen
+# übergeben können. Hier geben wir einfach nur an, welches Segment wir ansteuern
+# wollen und wie es einzufärben ist.
+lstVisuell <- lstVisuell |>
+    modify_graphic_options(theme_override = list(
+        override_theme(number = 3, color = "#FF0000", border_color = "#00FF00", font_color = "#FF00FF"),
+        override_theme(number = 7, color = "#00FFFF", border_color = "#FFFF00", font_color = "#0000FF")))
+
+dfMeinDatensatz |>
+    design_graphic(axes_variables = sex,
+                   segments       = age,
+                   formats        = list(sex = ftmGeschlecht2.,
+                                         age = fmtAlter2.),
+                   visuals        = lstVisuell,
+                   axes           = graphic_axes(primary_axes_max = 100))
+```
+:::
+
+Zuletzt sehen wir uns noch kurz an, wie wir unsere [Grafiken abspeichern](https://github.com/s3rdia/qol/blob/graphics/docs/reference/graphic_output.md) können. Bei einzelnen Grafiken ist es so, wie wir es schon von den [Tabellen](../07. Einfache Tabellen/Excel Ausgabe1.qmd) her kennen: wir legen einen Speicherpfad und einen Dateinamen fest und schon kann es losgehen. Nutzen wir den `by` Parameter, können wir noch zusätzlich entscheiden, ob wir alle Abbildungen als ein grpßes Gitter exportieren wollen oder jede Grafik einzeln.
+
+::: {.callout-tip}
+# Beispiel
+
+```{r, eval = FALSE}
+dfMeinDatensatz <- dummy_data(insert_na = FALSE)
+
+fmtAlter. <- discrete_format(
+    "unter 18"        = 0:17,
+    "18 bis unter 65" = 18:64,
+    "65 und mehr"     = 65:100)
+
+fmtGeschlecht. <- discrete_format(
+    "Männer" = 1,
+    "Frauen" = 2)
+
+fmtLänder. <- discrete_format(
+    "Deutschland"            = 1:16,
+    "Schleswig-Holstein"     = 1,
+    "Hamburg"                = 2,
+    "Niedersachsen"          = 3,
+    "Bremen"                 = 4,
+    "Nordrhein-Westfalen"    = 5,
+    "Hessen"                 = 6,
+    "Rheinland-Pfalz"        = 7,
+    "Baden-Württemberg"      = 8,
+    "Bayern"                 = 9,
+    "Saarland"               = 10,
+    "West"                   = 1:10,
+    "Berlin"                 = 11,
+    "Brandenburg"            = 12,
+    "Mecklenburg-Vorpommern" = 13,
+    "Sachsen"                = 14,
+    "Sachsen-Anhalt"         = 15,
+    "Thüringen"              = 16,
+    "Ost"                    = 11:16)
+
+set_titles("Dies ist Überschrift Nummer 1",
+           "Dies ist Überschrift Nummer 2",
+           "Dies ist Überschrift Nummer 3")
+set_footnotes("Dies ist Fußnote Nummer 1",
+              "Dies ist Fußnote Nummer 2",
+              "Dies ist Fußnote Nummer 3")
+
+# Als mögliche Dateiformate stehen "png", "svg", "jpeg", "jpg", "bmp", "tiff",
+# und "pdf" zur Verfügung. Wir nutzen den "output" Parameter, um Speicherpfad und
+# Dateinamen festzulegen.
+dfMeinDatensatz |>
+    design_graphic(axes_variables = age,
+                   segments       = sex,
+                   formats        = list(sex = fmtGeschlecht.,
+                                         age = fmtAlter.),
+                   output         = graphic_output(save_path = tempdir(),
+                                                   file      = "MeinDiagramm.png"))
+
+# Mit dem "by" Parameter können wir uns entscheiden, ob wir den Export in einem
+# großen Gitter nutzen oder als Einzeldateien. Standardmäßig wird der Einzelexport
+# genutzt. Zur Unterscheidung der Dateien wird dem angegebenen Dateinamen noch
+# die jeweilige Ausprägung der by-Variable als suffix mitgegeben.
+lstExport <- graphic_output(save_path = tempdir(),
+                            file      = "Länder.pdf")
+    
+dfMeinDatensatz |>
+    design_graphic(axes_variables = age,
+                   segments       = sex,
+                   by             = state,
+                   formats        = list(sex   = fmtGeschlecht.,
+                                         age   = fmtAlter.,
+                                         state = fmtLänder.),
+                   output         = lstExport)
+
+# Schauen wir uns nun noch das Gitter an. Ohne weitere Angaben versucht der Befehl
+# das Gitter gleichmäßig aufzubauen, so dass möglichst ein Quadrat entsteht. Wir
+# können aber auch selbst bestimmen, wie viele Spalten verwendet werden sollen.
+set_graphic_options(save_path   = tempdir(),
+                    file        = "Gitter.bmp",
+                    by_as_grid  = TRUE)
+    
+dfMeinDatensatz |>
+    design_graphic(axes_variables = age,
+                   segments       = sex,
+                   by             = state,
+                   formats        = list(sex   = fmtGeschlecht.,
+                                         age   = fmtAlter.,
+                                         state = fmtLänder.))
+
+set_graphic_options(file         = "Gitter2.tiff",
+                    grid_columns = 2)
+    
+dfMeinDatensatz |>
+    design_graphic(axes_variables = age,
+                   segments       = sex,
+                   by             = state,
+                   formats        = list(sex   = fmtGeschlecht.,
+                                         age   = fmtAlter.,
+                                         state = fmtLänder.))
+
+# Nicht vergessen die globalen Einstellungen wieder zurückzusetzen
+reset_graphic_options()
+set_titles(NULL)
+set_footnotes(NULL)
+```
+:::
+
+<!-- ####################################################################### -->
+<!-- # Praxis                                                                -->
+<!-- ####################################################################### -->
+
+## Praxis
+
+::: {.callout-warning}
+# Übung
+
+:::: {.columns}
+::: {.column width="25%"}
+![](../../Logo/rbicep.png)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+<br>
+
+Da gibt es ja jede Menge zu verstellen. Und genau das sollten Sie einfach mal ausprobieren. Alle hier vorgestellten Einstellungsmöglichkeiten und auch die ausgelassenen sind rein kosmetisch. Stellen Sie sich vor, dass Sie alle Optionen, die Sie verändern möchten, einfach in eine lange Liste packen, die dann von der Funktion abgearbeitet wird. Wenn Sie einen interessanten Stil gefunden haben, können Sie sich die entsprechende Liste auch schon mal in die Schublade legen, wer weiß, wann die Einstellungen wieder gebraucht werden.
+:::
+::::
+:::
+
+<!-- ####################################################################### -->
+<!-- # Abschluss                                                             -->
+<!-- ####################################################################### -->
+
+## Abschließen
++-------------------+----------+
+| Lektion           | oTA9jO54 |
++-------------------+----------+
+| Übung             | Kj4sF5vP |
++-------------------+----------+

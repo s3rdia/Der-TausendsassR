@@ -1,0 +1,26 @@
+# Kommentare {.unnumbered}
+
+```{r, eval = FALSE}
+# Kommentare werden mit # eingeleitet und erscheinen in einer anderen Farbe im
+# Vergleich zum übrigen Code und dienen der Erläuterung von Codeabschnitten, damit
+# auch andere Personen den Syntaxablauf nachvollziehen können. Auch für sich selbst
+# ist es sinnvoll, dass man nicht mit Kommentaren geizt. Glauben Sie mir, Ihr
+# zukünftiges Ich wird Ihnen dankbar sein.
+
+# In diesem Sinne:
+```
+
+![](../../Logo/bow.png){style="float:left" width=30%}
+
+<br><br><font size="25">Geben Sie Ihren Senf dazu!</font>
+
+<br><br><br><br><br><br>
+
+<!-- ####################################################################### -->
+<!-- # Abschluss                                                             -->
+<!-- ####################################################################### -->
+
+## Abschließen
++-------------------+----------+
+| Lektion           | 3T6jr5lf |
++-------------------+----------+

@@ -1,0 +1,155 @@
+# Verteilungen {.unnumbered}
+
+![](../../Logo/magic.png){style="float:right" width=30%}
+Bevor wir uns mechanisch damit beschäftigen, wie wir eigentlich [einfache Häufigkeiten](Einfache Häufigkeiten1.qmd) erstellen können, gucken wir uns zunächst einmal ein paar Verteilungsmuster an, um ein Gefühl für unsere Daten zu bekommen. Dieses Gefühl aufzubauen ist wichtig, da wir dadurch gleichzeitig eine Erwartungshaltung aufbauen, anhand der wir unsere Daten messen. Erwartet man beispielsweise eine Gleichverteilung, sieht aber auf dem Bildschirm eine rechtsschiefe Verteilung, dann stimmt etwas nicht. Hat man den Geist aber nicht darauf vorbereitet, auf solche Sachen zu achten, kann man lange auf [eine Häufigkeit](Einfache Häufigkeiten1.qmd) starren, ohne eine Erkenntnis daraus zu gewinnen.
+
+Neben Verteilungsmustern zu erkennen, ist es zusätzlich wichtig, Größenordnungen unterscheiden zu können. Versuchen Sie sich immer, wenn Sie auf eine Verteilung gucken, ungefähr die Größenordnungen zu merken. Nehmen wir z.B. die Bevölkerung von Deutschland, das sind ganz grob 80 Millionen. Männer und Frauen kann man rund 50:50 aufteilen in je 40 Millionen. Die durchschnittliche Haushaltsgröße liegt grob bei 2, heißt wir haben auch rund 40 Millionen Haushalte. Und das können Sie auch auf noch viele weitere Merkmale runterbrechen. Das ist nicht exakt, aber hilft ungemein sich zurechtzufinden und zu Wissen, auf welcher Analysebene man sich bewegt.\
+Würden Sie nun z.B. [eine Häufigkeit](Einfache Häufigkeiten1.qmd) Ihrer Daten erstellen und sehen, dass im Ergebnis nur 800.000 Fälle herauskommen, statt 80 Millionen, wüssten Sie sofort, dass irgendetwas nicht stimmt, obwohl z.B. prozentuale Verteilungen gar nicht mal so verkehrt aussehen. Es fehlt aber vielleicht der Hochrechnungsfaktor in der Auswertung.
+
+Versuchen wir daher erstmal die Muster zu erkennen und Zeichen zu deuten.
+
+### Gleichverteilung
+
+```{r, eval = FALSE}
+dfMeinDatensatz <- dummy_data(insert_na = FALSE)
+
+dfMeinDatensatz |> frequencies(year)
+```
+
+![](../../Logo/tables/tab1.png){style="float:left" width=25%}
+
+In unseren Spieldaten finden wir eine Gleichverteilung in der `Jahresvariable` wieder. Hier ist in allen Ausprägungen die Größenordnung nahezu identisch, was sich grafisch als ein Rechteck darstellt. Dies deutet darauf hin, dass hier Methode hintersteckt und es sich nicht um individuell erhobene Daten handelt. In realen Daten findet sich dieses Muster häufig wieder, wenn z.B. immer ungefähr gleich viele Personen pro Monat über das ganze Jahr hinweg befragt werden. Eine Gleichverteilung ist also explizit gewollt. Ansonsten kommt diese Art der Verteilung selten bis gar nicht vor, Ausnahmen stellen da oft nur dichotome Merkmale, wie z.B. das Geschlecht dar.
+
+<br>
+
+### Bogen
+
+```{r, eval = FALSE}
+dfMeinDatensatz |> frequencies(number_of_persons)
+```
+
+![](../../Logo/tables/tab2.png){style="float:right" width=25%}
+
+Einen bogenförmigen – eigentlich rechtsschiefen – Verlauf können wir beim Merkmal zur `Anzahl der Personen` beobachten. Anzahlmerkmale – oft von 1 bis 9 und mehr – weisen häufig eine Verteilung auf, bei der die erste oder zweite Ausprägung am Häufigsten vorkommt und danach schnell abflacht. Ein oder zwei Personen kommen recht regelmäßig in einem Haushalt vor, fünf oder mehr eher seltener. Die zweite Ausprägung kann in diesem konkreten Beispiel größer ausfallen, da ein Zweipersonenhaushalt häufig vorkommt und eben zwei Personen diesen Wert tragen, statt nur eine. Zudem kann es vorkommen, dass die letzte Ausprägung, bei der die Abschneidegrenze ("... und mehr") zum Tragen kommt, etwas höher ausfällt, als die davor. Die Summe der noch folgenden Teile ist dann doch etwas größer, als die einzelne Ausprägung davor.
+
+<br>
+
+### Bauch
+
+```{r, eval = FALSE}
+fmtAlter. <- discrete_format(  
+    " 0 bis   9" = 00:09,  
+    "10 bis  19" = 10:19,  
+    "20 bis  29" = 20:29,  
+    "30 bis  39" = 30:39,  
+    "40 bis  49" = 40:49,  
+    "50 bis  59" = 50:59,  
+    "60 bis  69" = 60:69,  
+    "70 bis  79" = 70:79,  
+    "80 bis  89" = 80:89,  
+    "90 bis 100" = 90:100)
+
+dfMeinDatensatz |> frequencies(age, formats = list(age = fmtAlter.))
+```
+
+![](../../Logo/tables/tab3.png){style="float:left" width=25%}
+
+Eine bauchige Verteilung zeigt sich oft bei Auswertungen zum `Alter` der Bevölkerung. Daran kann man – gerade im Zeitverlauf – schön erkennen, wie dieser Bauch auch wandert. Wenn es z.B. in einem bestimmten Zeitraum geburtenstarke Jahrgänge gab, kann man an diesem Bauch sehr gut abschätzen, wann dieser z.B. auf das Rentensystem zurollt. Genauso könnte man auch umgekehrt nach einem Tal suchen, also nach einem Zeitraum, in dem nicht so viele Menschen geboren wurden. Das eine Verteilung über die Jahre so gleichmäßig wandert, hat man nur sehr selten. Hier muss man sich also auch bei der Interpretation seiner Daten immer wieder neu darauf einstellen.
+
+<br>
+
+### Glockenkurve
+
+Eine echte Glockenkurve oder Normalverteilung hat eher Seltenheitswert bei Daten, die aus Befragungen heraus entstehen, die Verteilungen sind meist doch ein wenig schief. Diese Art der Verteilung kommt eher bei gemessenen Daten vor. Misst man beispielsweise Körpergröße und -gewicht von verschiedenen Testpersonen, so wird man je nach Altersgruppe und Geschlecht feststellen, dass sich der Durchschnitt irgendwo mittig ballt und sich die Verteilung an den Rändern ausdünnt.
+
+### Zacken
+
+```{r, eval = FALSE}
+dfMeinDatensatz |> if.(" 160 <= body_height <= 190 ") |> frequencies(body_height)
+```
+
+![](../../Logo/tables/tab4.png){style="float:right" width=25%}
+![](../../Logo/tables/tab5.png){style="float:left" width=25%}
+
+Wir gucken uns hier nur einen Ausschnitt an, bei dem wir erkennen können, dass wenn wir z.B. die Körpergröße erfragen (rechts), statt sie zu messen, wir eine ganz andere Art von Verteilung erhalten. In den Ergebnissen sind ganz eindeutig Zacken zu erkennen. Kleine Zacken bei Werten, die auf 5 enden und große Zacken bei Werten die auf 0 enden. Warum ist das so? Ganz einfach: Der Mensch neigt zum [Runden](../02. Data Frame Grundlagen/Werte runden.qmd). Statt 1,68m ist man auf einmal rund 1,70m. genauso läuft es beim Körpergewicht, hier vielleicht mehr in die umgekehrte Richtung.
+
+Eine besondere Verteilung, was die Zacken angeht, kann man z.B. bei der Abfrage der wöchentlichen Arbeitszeit sehen (links). Hier konzentriert sich die überwiegende Mehrheit auf die Zahl 40 aufgrund der üblichen 40 Stunden Vollzeit Tätigkeit. An jeder anderen Stelle würde man meinen, die Verteilung wäre irgendwie kaputt, aber hier ist sie genau typisch.
+
+<br><br><br><br><br>
+
+### Es muss nicht immer so eindeutig sein
+
+Oft findet man auch gar kein so eindeutiges Muster, wie oben dargestellt, vor. Heißt nicht, dass es nicht doch welche gibt. Z.B. bei Merkmalen mit einer "Ohne Angabe" Kategorie kann man darauf achten, wie groß diese ausfällt. Vielleicht lässt sich hier über mehrere Variablen hinweg ein Muster erkennen, dass z.B. bestimmte Fragen häufiger nicht beantwortet wurden, als andere.\
+Oder wenn man sich regionale Verteilungen anguckt, kann es sein, dass die [einfache Häufigkeit](Einfache Häufigkeiten1.qmd) recht uneindeutig aussieht, wenn man aber die Regionen in ländlich und städtisch einteilt, ergibt sich wieder ein eindeutiges Muster.
+
+Oft ergeben sich Muster auch erst im Zeitverlauf, wenn man dasselbe Merkmal über mehrere Jahre beobachtet. Z.B. Quoten, die langsam ansteigen oder fallen. Vielleicht entdeckt man auch in dem Zuge Ausreißer, die aus irgendeinem Grund scheinbar nicht ins Bild passen.
+
+Soll heißen, man muss sich in jedem Fall mit seinen Daten beschäftigen, es reicht nicht einfach nur aus vor den Bildschirm zu gucken.
+
+### Zwei wichtige Faustformeln
+
+![](../../Logo/challenge.png){style="float:right" width=30%}
+
+**1. Traue nicht den Daten!**
+
+Man sollte niemals Bedingunglos den Daten, die man vor sich hat, trauen. Es können immer mal Erhebungsfehler, Erfassungsfehler, Kodierfehler und wer weiß, was noch alles für Fehler passieren. Die schlimmsten sind systematische Fehler, denn dann ist der Datensatz oder einzelne Merkmale unbrauchbar. Hier ist es umso wichtiger, dass man ein Gefühl für Daten bekommt, um abschätzen zu können, ob das, was man vor sich sieht, auch wirklich sein kann. Sieht man ein Anzahlmerkmal, findet aber eine Gleichverteilung oder eine Glockenkurve vor, kann das ganz sicher nicht sein.\
+Oder wenn Sie sich Daten im Zeitverlauf angucken und in einem Merkmal Ausprägung 1 immer rund 1.000 Fälle aufweist, nur in einem Jahr sind es 200, dann kann irgendetwas nicht stimmen.
+
+**2. Traue nicht den Metadaten!**
+
+In Metadaten steht manchmal auch viel, wenn der Tag lang ist. Hier sind die Probleme oft leicht zu erkennen, wenn in der Datensatzbeschreibung von den Schlüsseln 1 und 2 geredet wird, aber in den Daten tatsächlich die Codes "a" und "b" enthalten sind. Oder es gibt Schlüssel in den Daten, die in den Metadaten gar nicht beschrieben sind. Oder in den Metadaten steht mehr drin, als in den Daten vorhanden ist.
+
+Das große Problem dabei ist, dass man ohne Übersetzung teilweise die Daten nicht mehr einwandfrei entschlüsseln kann. Man kann dann nur hoffen, dass es einen Versatz gibt, oder man das falsche Dokument erwischt hat, aber falsche Beschriftungen können einen schon mehr als nur in die Irre führen.
+
+![](../../Logo/confused3.png){style="float:left" width=30%}
+
+**Wem oder was soll ich dann trauen!?**
+
+Trauen Sie nur sich selber und Ihrem Gefühl für die Daten. Wenn Beschriftung und Daten nicht zusammen passen, sagt Ihnen Ihr Gefühl beispielweise: In der Datensatzbeschreibung steht "Alter", in den Daten sind aber Zacken zu sehen, passt also nicht zusammen. Vielleicht kann man aber anhand der Zacken die richtige Beschriftung finden. Oder anhand vom Alter den Bauch in den Daten. In jedem Fall sollte sich die Struktur in Ihrem Kopf ergeben und Sie sollten sich auch ein Stück weit ohne Zusatzinformationen in den Daten zurechtfinden können. Das sollte das Ziel sein.
+
+<br><br><br>
+
+### Ergebnisse einordnen
+
+Was die Interpretation der Ergebnisse anbelangt sagt eine Tabelle allein ohne Kontext oft immer nur die halbe Wahrheit. Um die Ergebnisse richtig einordnen zu können, müssen wir immer mit bedenken, wie die genutzte Datengrundlage beschaffen ist. Hierbei gibt es einige Fälle, die wir unterscheiden können:
+
+**Einzeldaten vs. Aggregatdaten**
+
+Der Umgang mit Einzeldaten ist stets angenehmer, als der Umgang mit Aggregatdaten. Einzeldaten können wir beliebig kombinieren und filtern. Heißt, wir  können ein und dieselbe [Häufigkeit](Einfache Häufigkeiten1.qmd) z.B. nach Altersjahren oder Geschlecht [filtern](../02. Data Frame Grundlagen/Daten filtern.qmd) und uns so spezifische Verteilungen angucken. Bei Aggregatdaten ist das nicht möglich, weil hier bereits bestimmte Kombination vorab erstellt und aufsummiert wurden, welche nicht wieder neu kombiniert werden können. Hier sind wir also strickt an das gebunden, was uns vorliegt.
+
+**Voll- vs. Teilerhebung**
+
+Vollerhebungen geben uns die gesamte Wahrheit wieder und zeigen uns genau, wie der Stand ist. Da es aber alles andere als einfach ist, alle Merkmalsträger zu befragen, gibt es diese Form nur selten. In der Regel arbeiten wir mit Daten aus Teilerhebungen. Merkmalsträger werden dabei nach unterschiedlichen Verfahren ausgewählt und gegebenenfalls mit einem Hochrechnungsfaktor bestückt, um den Rückschluss auf alle Merkmalsträger zuzulassen. Ein Hochrechnungsfaktor ist vereinfacht ein Multiplikator, der besagt, dass z.B. eine Person im Datensatz mit all den zugehörigen Merkmalen stellvertretend für 100 Personen steht.
+
+**Abschneidegrenzen**
+
+Eine Form der Teilerhebung arbeitet mit Abschneidegrenzen. Dies kann z.B. bedeuten, dass bei einer Erhebung nur Unternehmen befragt werden, die eine mindest Personalstärke aufweisen, um kleinere Unternehmen nicht unnötig zu belasten. Abschneiden kann man natürlich auch am oberen Rand. Hierbei handelt es sich um eine bewusste Entscheidung im Vorfeld der Befragung. Man ist sich also darüber im Klaren, dass nur eine bestimmte Menge an Merkmalsträgern in die Erhebung miteinbezogen wird.
+
+**Stichprobe**
+
+Stichprobenerhebungen sind eine weitere Form der Teilerhebung. Eine Stichprobe kann auf ganz unterschiedliche Art und Weise gezogen werden. Die einzig repräsentative Form ist, wenn es nach einem Zufallsprinzip erfolgt. Man versucht hierbei auf Basis einer kleineren Teilmenge ein repräsentatives Bild z.B. der Bevölkerung zu erhalten. Die gewonnenen Informationen kann man dann wieder auf die gesamte Bevölkerung hochrechnen. Dies spart im Vergleich zu einer Vollerhebung enorm Zeit und Kosten. Allerdings kann es hier passieren, dass auf kleinräumigen Ebenen oder wenn man sehr detaillierte Auswertungen vornehmen will, die Fallzahlen sehr schnell sehr klein werden. Man muss also auch immer die ungewichtete Fallzahl im Blick behalten, um entscheiden zu können, wie Aussagekräftig ein Ergebnis ist.
+
+**Freiwillig vs. Auskunftspflicht**
+
+Bei einer freiwilligen Erhebung liegt es in der Natur der Sache, dass nicht alle Fragen beantwortet werden. Dies gilt gerade für sensible Fragen, wie z.B. nach dem Einkommen. Man hat hier je nach Frage einen unterschiedlich hohen Verlust an Fällen und muss immer im Einzelfall gucken, wie groß der Graubereich ist und entsprechend wie verwertbar die [Häufigkeiten](Einfache Häufigkeiten1.qmd) sind. Ist eine Befragung hingegen mit einer Auskunftspflicht belegt, so sollten im Optimalfall alle Befragten einen gültigen Wert angegeben haben. In jedem Fall hat man meist deutlich mehr verwertbare Angaben zur Verfügung und kann sich ein vollständiges Bild machen.
+
+**Ausschöpfungsquote**
+
+Ist eine Befragung freiwillig kommt noch ein weiterer Faktor hinzu, nämlich, wie viele Merkmalsträger überhaupt den Fragebogen beantworten. Werden z.B. 1.000 Merkmalsträger angeschrieben, aber nur 200 füllen den Fragebogen aus, dann liegt die Ausschöpfungsquote bei 20%. Auch hier muss man sich beim Blick auf die [Häufigkeitsverteilungen](Einfache Häufigkeiten1.qmd) bewusst machen, dass man eben nicht auf [die ganze Wahrheit](https://www.youtube.com/watch?v=dQw4w9WgXcQ "Gl7pH3wQ") blickt.
+
+### Und nun?
+
+![](../../Logo/dizzy.png){style="float:right" width=30%}
+
+Wem sich jetzt noch nicht der Kopf dreht ist stark im Nehmen. Nach der ganzen Theorie wird es Zeit sich damit zu befassen, wie wir nun eigentlich [einfache Häufigkeiten](Einfache Häufigkeiten1.qmd) erstellen können. Wichtig ist, dass es nicht einfach nur darum gehen soll, mechanisch Befehle auszuführen, sondern auch direkt ein Blick auf die erzeugten Ergebnisse zu haben, Muster zu erkennen und diese zu interpretieren. Also ran an die Tasten!
+
+<br><br><br><br>
+
+<!-- ####################################################################### -->
+<!-- # Abschluss                                                             -->
+<!-- ####################################################################### -->
+
+## Abschließen
++-------------------+----------+
+| Lektion           | tG2sF8vN |
++-------------------+----------+

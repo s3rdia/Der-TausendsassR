@@ -1,0 +1,315 @@
+# Daten filtern {.unnumbered}
+
+Um Daten zu filtern benötigt man ebenfalls Bedingungen, die darüber entscheiden, ob ein Fall im Datensatz verbleibt oder entfernt wird. Zum Filtern nutzen wir denselben [if.](https://s3rdia.github.io/qol/reference/if_else.html) Befehl, wie wir ihn eben schon im Abschnitt [Bedingungen Vol. 1](Bedingungen Vol. 1.qmd) kennengelernt haben, mit einem Unterschied: Wir lassen am Ende einfach den Teil, mit dem eine neue Variable gebildet wird, weg. Das führt dazu, dass die Bedingung direkt auf die Daten angewendet wird und jeder Fall, der die Bedingung nicht erfüllt, wird entfernt.
+
+<!-- ####################################################################### -->
+<!-- # Theorie                                                               -->
+<!-- ####################################################################### -->
+
+## Theorie
+
+::: {.callout-note}
+# Codeaufbau
+
+```{r, eval = FALSE}
+<Data Frame> <- <Data Frame> |> if.(<Bedingung>)
+```
+:::
+
+::: {.callout-tip}
+# Beispiel
+
+```{r, eval = FALSE}
+dfMeinDatensatz <- dummy_data()
+
+# Daten gemäß der Bedingungen behalten. Diese Bedingung besagt so viel wie:
+# Behalte alle Fälle im Datensatz, die ein Alter von unter 18 Jahren aufweisen.
+dfGefiltert <- dfMeinDatensatz |> if.(age < 18)
+
+# Um das Ergebnis zu überprüfen, kann man sich auch hier wieder einer einfachen
+# Häufigkeit bedienen. Der ursprüngliche Datensatz weist Altersjahre bis an die 100 
+# auf, während der gefilterte nur noch Personen im Alter von unter 18 Jahren beinhaltet.
+dfMeinDatensatz |> frequencies(age)
+dfGefiltert     |> frequencies(age)
+```
+:::
+
+Wer lieber Fälle direkt per Bedingung löschen will, statt zu sagen, welche Fälle im Datensatz verbleiben sollen, kann sich dem Schlüsselwort `delete` bedienen. Dieses wird einfach an der Stelle eingesetzt, wo sonst eine neue Variable gebildet wird.
+
+::: {.callout-note}
+# Codeaufbau
+
+```{r, eval = FALSE}
+<Data Frame> <- <Data Frame> |> if.(<Bedingung>, delete)
+```
+:::
+
+::: {.callout-tip}
+# Beispiel
+
+```{r, eval = FALSE}
+dfMeinDatensatz <- dummy_data()
+
+# Daten gemäß der Bedingungen entfernen.
+dfGefiltertA <- dfMeinDatensatz |> if.(sex == 1, delete)
+
+# Beachten Sie, dass der Code oben nicht ganz identisch zu folgendem ist. Oben
+# werden explizit nur die Fälle ausgeschlossen, die die angegebene Ausprägung haben.
+# Verneint man einfach nur die Bedingung wird mehr ausgeschlossen, abhängig davon,
+# wie viele Ausprägungen in den angegebenen Merkmalen vorhanden sind. Welche Variante
+# letztlich die richtige ist, ist Situationsabhängig.
+dfGefiltertB <- dfMeinDatensatz |> if.(sex != 1)
+
+# Kurze Kontrolle im Nachgang
+dfGefiltertA |> frequencies(sex)
+dfGefiltertB |> frequencies(sex)
+```
+:::
+
+Manchmal will man auch einfach nur alle gültigen Werte – bezogen auf ein bestimmtes Merkmal – im Datensatz behalten. Heißt, die fehlenden Werte sollen entfernt werden. Dies kann man ganz einfach erledigen, indem man lediglich einen einzelnen Variablennamen ohne weitere Operatoren oder Bedingungen in die Klammern schreibt.
+
+::: {.callout-note}
+# Codeaufbau
+
+```{r, eval = FALSE}
+<Data Frame> <- <Data Frame> |> if.(<Variable>)
+    
+```
+:::
+
+::: {.callout-tip}
+# Beispiel
+
+```{r, eval = FALSE}
+dfMeinDatensatz <- dummy_data()
+
+# Es sollen nur Fälle im Datensatz verbleiben, die eine gültige Angabe zum
+# Qualifikationsniveau aufweisen. Oder anders ausgedrückt: Alle Fälle mit NA
+# werden entfernt.
+dfGefiltert <- dfMeinDatensatz |> if.(education)
+
+# Wenn Sie die beiden einfachen Häufigkeiten vergleichen, stellen Sie fest, dass
+# die einzelnen gültigen Ausprägungen identisch geblieben sind, aber die fehlenden
+# Werte verschwunden sind.
+dfMeinDatensatz |> frequencies(education)
+dfGefiltert     |> frequencies(education)
+```
+:::
+
+Auch beim Filtern gibt es die Möglichkeit mehrere Bedingungen über [logische Operatoren](../01. Grundlagen/Operatoren.qmd) miteinander zu verknüpfen. Das Vorgehen ist identisch zu dem im Abschnitt [Bedingungen Vol. 1](Bedingungen Vol. 1.qmd).
+
+Fälle können nicht nur in der permanenten Form, wie oben, gefiltert werden, sondern auch nur temporär für bestimmte Auswertungen. In diesem Fall wird nicht extra ein neuer Datensatz angelegt, sondern nur unmittelbar vor der Tabellenerstellung ein Filter angewendet.
+
+::: {.callout-note}
+# Codeaufbau
+
+```{r, eval = FALSE}
+<Data Frame> |> if.(<Bedingung> & <Bedingung> | <Bedingung>) |> <Weitere Befehle>
+```
+:::
+
+::: {.callout-tip}
+# Beispiel
+
+```{r, eval = FALSE}
+dfMeinDatensatz <- dummy_data()
+
+# Hier werden temporär die Personen im erwerbsfähigen Alter selektiert und
+# anschließend die Altersjahre ausgezählt.
+dfMeinDatensatz |>
+    if.(age >= 15 & age < 65) |> 
+    frequencies(age)
+
+# Wir erstellen die gleiche Häufigkeit ohne Filter, um zu bestätigen, dass die
+# Selektion wirklich nur temporär war.
+dfMeinDatensatz |> frequencies(age)
+```
+:::
+
+Es kann durchaus zu Situationen kommen, in denen der Blick auf fertige Tabellen nicht hilft, um Fehler zu identifizieren. Hier hilft dann nur ein direkter Blick in die Daten. Um sich einen schnellen Überblick über bestimmte Konstellationen zu verschaffen, kann der Befehl [where.](https://s3rdia.github.io/qol/reference/where..html) eingesetzt werden. Dieser ermöglicht es gleichzeitig Fälle zu filtern und [Variablen zu selektieren](Variablen selektieren.qmd).
+
+::: {.callout-note}
+# Codeaufbau
+
+```{r, eval = FALSE}
+<Data Frame> |> where.(<Bedingung> & <Bedingung> | <Bedingung>,
+                       keep = c(<Variable>, <Variable>, ...))
+```
+:::
+
+::: {.callout-tip}
+# Beispiel
+
+```{r, eval = FALSE}
+dfMeinDatensatz <- dummy_data()
+
+# Hier werden temporär die Personen im erwerbsfähigen Alter selektiert und
+# anschließend die Altersjahre ausgezählt.
+dfMeinDatensatz |>
+    where.(state == 5 & age >= 15 & age < 65,
+           keep = c(state, household_id, person_id, age, education))
+
+# Die Filterung durch where. ist auch wieder nur temporär
+dfMeinDatensatz |> frequencies(state)
+
+# Man kann sich das Ergebnis aber auch wieder in ein neues Objekt speichern
+dfGefiltert <- dfMeinDatensatz |>
+    where.(state == 5 & age >= 15 & age < 65,
+           keep = c(state, household_id, person_id, age, education))
+```
+:::
+
+<!-- ####################################################################### -->
+<!-- # Praxis                                                                -->
+<!-- ####################################################################### -->
+
+## Praxis
+
+::: {.callout-warning}
+# Übung
+
+:::: {.columns}
+::: {.column width="25%"}
+![](../../Logo/challenge2.png)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+<br>
+
+Dann mal ran an den Frühjahrsputz. Filtern Sie die Daten wie folgt:
+
+* Es sollen nur Personen im Alter von 65 und mehr Jahren im Datensatz verbleiben.
+* Es sollen nur Männer im Alter von 65 und mehr Jahren im Datensatz verbleiben.
+* Der Datensatz soll auf Haushaltsebene ausgegeben werden, heißt, es darf nur ein Fall pro Haushalt im Datensatz verbleiben.
+* Es sollen nur die Stadtstaaten (2, 4 und 11) selektiert werden.
+* Nur Personen mit gültigen Einkommensangaben sollen im Datensatz verbleiben.
+:::
+::::
+:::
+
+::: {.callout-warning collapse=true}
+# Lösung
+
+:::: {.columns}
+::: {.column width="25%"}
+<br>
+
+![](../../Logo/open arms.png)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+```{r, eval = FALSE}
+dfMeinDatensatz <- dummy_data()
+
+################################################################################
+# Personen im Alter von 65 und mehr Jahren
+################################################################################
+
+# Hier ist im Grunde eine Selektion gemäß dem ersten Beispiel oben gefragt, nur
+# dass hier das angegebene Altersjahr mit eingeschlossen wird.
+dfÄltere <- dfMeinDatensatz |> if.(age >= 65)
+
+dfÄltere |> frequencies(age)
+
+################################################################################
+# Männer im Alter von 65 und mehr Jahren
+################################################################################
+
+# Gleiches Spiel, wie zuvor, nur dass wir zusätzlich die Männer selektieren müssen-
+# Hierzu werden zwei Bedingungen mit einem logischen Operator verbunden.
+dfÄltereMänner <- dfMeinDatensatz |> if.(age >= 65 & sex == 1)
+
+dfÄltereMänner |> frequencies(sex, age)
+
+################################################################################
+# Haushaltsebene
+################################################################################
+
+# Es gibt bereits ein Merkmal im Datensatz, welches die erste Person im Haushalt
+# markiert. Dieses machen wir uns zunutze, um nur eine Person pro Haushalt im
+# Datensatz zu behalten.
+dfHaushalte <- dfMeinDatensatz |> if.(first_person == 1)
+
+dfHaushalte |> frequencies(first_person)
+
+################################################################################
+# Stadtstaaten
+################################################################################
+
+# Im Falle nicht zusammenhängender Werte bietet es sich an den %in% Operator zu
+# nutzen.
+dfStadtstaaten <- dfMeinDatensatz |> if.(state %in% c(2, 4, 11))
+
+dfStadtstaaten |> frequencies(state)
+
+# Alternativ könnte man auch mehrere Bedingungen mit OR verknüpfen
+dfStadtstaaten <- dfMeinDatensatz |> if.(state == 2 | state == 4 | state == 11)
+
+dfStadtstaaten |> frequencies(state)
+
+################################################################################
+# Gültige Einkommen
+################################################################################
+
+# In diesem Fall nutzen wir die Selektionsvariante, bei der wir nur einen Variablen-
+# namen angeben, in diesem Falle den des Einkommens.
+dfGültigesEinkommen <- dfMeinDatensatz |> if.(income)
+
+# Achtung: Man sollte vermeiden eine einfache Häufigkeit von stetigen Werten zu
+#          erstellen, da dies in der Regel den Rahmen sprengt. Was wir stattdessen
+#          machen können ist, die Summen der Einkommen aus beiden Datensätzen zu
+#          vergleichen. Erhalten wir TRUE im Ergebnis, so hat alles geklappt.
+sum(dfMeinDatensatz[["income"]], na.rm = TRUE) == sum(dfGültigesEinkommen[["income"]])
+```
+:::
+::::
+:::
+
+<!-- ####################################################################### -->
+<!-- # Zusätzlich                                                            -->
+<!-- ####################################################################### -->
+
+::: {.callout-note}
+# Warum sollte ich eigentlich überhaupt Fälle aus den Daten entfernen?
+
+:::: {.columns}
+::: {.column width="73%"}
+<br>
+
+Prinzipiell kann man sich auch eine Filtervariable bilden, die zu einem späteren Zeitpunkt nur temporär zur Selektion der Fälle genutzt wird.
+
+```{r, eval = FALSE}
+# Statt direkt
+dfGefiltert <- dfMeinDatensatz |> if.(age < 18)
+
+# Macht man
+dfMeinDatensatz <- dfMeinDatensatz |> if.(age < 18, AlterFilter = 1)
+```
+
+Mit dieser Variante kann man ganz genau in den Daten ablesen, welche Fälle im Datensatz bei einer möglichen Filterung verbleiben und welche entfernt werden. Dies hat vor allem dann den größten nutzen, wenn man noch nicht so sicher im Umgang mit den Daten ist oder sich nur schwer vorstellen kann, was ein Filter letztlich bewirkt. Das ist in diesem Sinne die visuellere Variante. Also warum Fälle entfernen?
+
+Dies lohnt sich immer dann, wenn man weiß, dass sich alle nachfolgenden Auswertungen auf eine kleinere, gemeinsame Grundgesamtheit beziehen. Solche grundsätzlichen Filterungen haben immer den größten Nutzen, wenn sie möglichst früh durchgeführt werden. Der Datensatz ist dann in jedem Fall kleiner, was schnellere Programmdurchläufe ermöglicht.\
+Wenn man zusätzlich den Filter nur temporär einsetzt, statt extra neue Variablen zu bilden, verbleibt der Datensatz immer möglichst klein, wodurch Ressourcen geschont, Laufzeiten kurz und die Daten übersichtlich gehalten werden.
+
+Heißt: Seien sie sparsam, dann geht es schneller und Sie behalten den Durchblick.
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="25%"}
+![](../../Logo/confused.png)
+:::
+::::
+:::
+
+<!-- ####################################################################### -->
+<!-- # Abschluss                                                             -->
+<!-- ####################################################################### -->
+
+## Abschließen
++-------------------+----------+
+| Lektion           | ztaoty7Q |
++-------------------+----------+
+| Übung             | MTrHgRDM |
++-------------------+----------+

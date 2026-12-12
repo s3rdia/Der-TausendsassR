@@ -1,0 +1,53 @@
+# Wissenswertes {.unnumbered}
+
+### Dateitypen
+
+R unterscheidet jede Menge verschiedene Dateitypen. Ein paar grundlegende, die in diesem Dokument vorkommen, sind:
+
+* `*.fst`: Datendatei. Beinhaltet die Einzel- oder Aggregatdaten, mit denen gearbeitet wird. In der Regel werden die einzelnen Variablen in den Spalten und die Beobachtungen in den Zeilen dargestellt.
+* `*.R`:   R-Code Datei. Beinhaltet die geschriebene Syntax zur Veränderung oder Auswertung von Datendateien. Dient außerdem der Dokumentation einzelner Programmabläufe.
+* `*.csv`: Mit einem bestimmten Zeichen – meist Kommas oder Semikola – getrennte Werte. Eines der simpelsten und gängigsten Formate, um Daten zur Weiterverarbeitung bereitzustellen.
+* `*.xlsx`: Excel-Dateien für stilisierte Tabellenausgaben.
+
+### Nützliche Tastenkürzel in RStudio
+
+* `Alt + Enter`:      Markierten Code ausführen.
+* `Alt + -`:          [Zuweisungsoperator](../01. Grundlagen/Operatoren.qmd) "<-" einfügen.
+* `Strg + Shift + M`: [Pipe-Operator](../01. Grundlagen/Operatoren.qmd) "|>" einfügen.
+
+### Objekttypen
+
+R bietet viele verschiedene Objekttypen, wobei man diese im Alltag oft gar nicht alle benutzen muss. Dieses Dokument beschränkt sich daher meist auf den erstgenannten Typen:
+
+* Data Frames
+* Variablen
+* Vektoren
+* Faktoren
+* Matrizen
+* Listen
+* Funktionen
+* Calls
+* Symbole
+* Environment
+
+### Variablentypen
+
+Innerhalb eines Datensatzes gibt es auch wiederum mehrere Variablentypen, im Wesentlichem beschränkt sich das Dokument auf die ersten beiden:
+
+* `Numerisch`: Zahlenwerte
+* `Character`: Textvariablen. Werte werden mit einfachen (') oder doppelten Anführungszeichen (") umgeben.
+* `Faktor`: Im Hintergrund ist dies eine numerische Variable, die nach außen, wie eine Textvariable aussieht. Man kann sich das so vorstellen, dass der angezeigte Text das Label für die dahinterliegende Zahl ist. Dieser Variablentyp kann beispielsweise dazu verwendet werden Texte in einer bestimmten Reihenfolge darzustellen, statt einfach nur alphabetisch.
+* `Datum`: Verschiedene Datumsformate.
+
+### Fehlende Werte
+
+Fehlende Werte werden in R grundsätzlich als NA dargestellt.
+
+<!-- ####################################################################### -->
+<!-- # Abschluss                                                             -->
+<!-- ####################################################################### -->
+
+## Abschließen
++-------------------+----------+
+| Lektion           | lhWqgCT9 |
++-------------------+----------+

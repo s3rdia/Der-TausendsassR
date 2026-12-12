@@ -1,0 +1,591 @@
+# Eigene Funktionen {.unnumbered}
+
+Nun haben wir im Verlauf dieser Unterlage so viele verschiedene Funktionen benutzt, da wird es langsam mal Zeit unsere eigenen zu basteln. Aber, wozu soll das eigentlich gut sein? Da diese Lektion im Kapitel zur [Automatisierung](Automatisierung.qmd) untergebracht ist, geht es auch hier darum, dass wir vermeiden, denselben Code mehrfach zu schreiben.
+
+In einer Funktion kann man beliebig viel oder wenig Code unterbringen. Es können im einfachsten Fall kleine Helferlein sein und im komplexesten Fall riesige Programme. Eines haben sie aber alle gemeinsam, nämlich, wie wir grundlegend gedanklich vorgehen: Egal, was für eine Funktion man schreibt, es geht immer darum, feste von flexiblen Bestandteilen zu trennen.
+
+Feste Bestandteile sind unumstößlich und müssen genau so passieren. Nehmen wir beispielsweise die Funktion zur Erstellung [einfacher Häufigkeiten](../07. Einfache Tabellen/Einfache Häufigkeiten1.qmd): Es wird immer eine Tabelle nach einem festgelegten Prinzip in der Konsole ausgegeben. Dieses Prinzip bleibt immer gleich, egal welches Merkmal man tabelliert. Aber welches Merkmal man tabelliert, kann man als Benutzer flexibel über die [Parameter](../00. Einführung/Funktionsparameter.qmd) angeben. Heißt, die [Parameter](../00. Einführung/Funktionsparameter.qmd) greifen innerhalb der Funktion an dafür vorgesehenen Stellen ein und sorgen für eine inhaltlich individuelle Tabelle mit einem festgelegten Design.
+
+Welche Teile einer Funktion fest oder flexibel sein sollen, ergibt sich im Grunde aus ihrer Aufgabe heraus. Wollen Sie Daten einlesen und nach einem bestimmten Schema weiterverarbeiten, aber immer für ein anderes Jahr? Dann ist die Verarbeitung fest und das Jahr flexibel. Die einfachste Möglichkeit eine Funktion gemäß dieses Gedankens aufzubauen, ist es, zunächst den Code für ein Jahr zu schreiben und anschließend einfach überall dort, wo eine Jahreszahl vorkommt einen Platzhalter einzusetzen, welcher dann unser [Parameter](../00. Einführung/Funktionsparameter.qmd) wird.
+
+Nun haben wir schon wieder viel vorab geredet, Zeit auch mal in die Tasten zu hauen.
+
+<!-- ####################################################################### -->
+<!-- # Theorie                                                               -->
+<!-- ####################################################################### -->
+
+## Theorie
+
+::: {.callout-note}
+# Codeaufbau
+
+```{r, eval = FALSE}
+# Der Inhalt einer Funktion wird immer von zwei geschweiften Klammern eingeschlossen.
+# Alles dazwischen gehört zu unserer Funktion.
+<Objekt> <- function(<Parameter>, <Parameter>, ...){
+    <Code>
+    <Rückgabewert>/return(<Rückgabewert>)
+}
+```
+:::
+
+::: {.callout-tip}
+# Beispiel
+
+```{r, eval = FALSE}
+# Testen wir zunächst mal etwas ganz einfaches aus. Wir schreiben zunächst einmal
+# eine Funktion, die die Welt begrüßt. Wenn Sie diesen Code ausführen, passiert
+# erstmal nichts weiter, als dass dem Objekt "hallo_welt" die selbstgeschriebene
+# Funktion zugewiesen wird.
+hallo_welt <- function(){
+    print("Hallo Welt!")
+}
+
+# Aufrufen tun wir sie dann separat über den Objektnamen und den runden Klammern
+# dahinter. Sie sehen, man kann auch Funktionen ganz ohne Parameter erstellen.
+hallo_welt()
+
+# Wenn wir nun einmal unsere Funktion einem Objekt zuweisen, stellen Sie fest,
+# dass wir den Text "Hallo Welt!" zugewiesen haben.
+Hallo <- hallo_welt()
+
+# Dies liegt daran, dass die "print" Funktion den eingegebenen Text als Text selber
+# zurückgibt und wir diesen dann wiederum als Rückgabewert unserer Funktion haben,
+# weil "print" die letzte Anweisung unserer Funktion ist. Würden wir die Funktion
+# wie folgt ergänzen, erhalten wir einen anderen Rückgabewert.
+hallo_welt <- function(){
+    print("Hallo Welt!")
+    1
+}
+
+Hallo <- hallo_welt()
+
+# "Hallo Welt!" wird immer noch wie zuvor ausgegeben, aber, der letzte Wert, den
+# wir in unserer Funktion angegeben haben, ist der Rückgabewert der Funktion.
+# Heißt, man kann im Grunde irgendwas zurückgeben, was aber nicht sonderlich
+# sinnvoll ist. Am Ende sollte immer das Ergebnis unserer Berechnungen innerhalb
+# der Funktion zurückgegeben werden.
+# Geben wir unserer Funktion einen Parameter und lassen diese flexible Grüße ausrichten.
+hallo_name <- function(name){
+    # Wir flexibilisieren unsere Grüße in der "print" Anweisung und greifen den
+    # kompletten Satz ab.
+    Satz <- print(paste0("Hallo ", name, "!"))
+    
+    # Anschließend geben wir eine Liste zurück, die sowohl den Namen, als auch den
+    # kompletten Grußsatz enthält. Einfach, weil wir es können. Wir müssen hier
+    # beim Rückgabewert keinen Zuweisungsoperator nutzen, sondern einfach nur das
+    # Objekt angeben, was zurückgegeben werden soll.
+    list(Name = name,
+         Gruß = Satz)
+}
+
+# Ausführen können wir die Funktion nun so
+Hallo1 <- hallo_name("TausendsassR")
+Hallo2 <- hallo_name("Tim")
+Hallo3 <- hallo_name("Baum")
+Hallo4 <- hallo_name(123)
+
+# Vielleicht ist Ihnen aufgefallen, dass das Objekt "Satz" gar nicht in Ihrer
+# Objektliste auftaucht. Das liegt daran, dass alle Objekte, die innerhalb einer
+# Funktion erstellt werden lokal sind. Heißt, sie existieren nur solange, wie die
+# Funktion läuft. Sie existieren aber nicht außerhalb der Funktion und wir haben
+# auch von außen keinerlei Zugriff darauf.
+# In den obigen Beispielen sind alle Rückgabewerte implizit, wir können aber auch
+# explizit Werte zurückgeben. Das Ergbnis ist letztlich dasselbe, der entscheidende
+# Unterschied ist, dass eine explizite "return" Anweisung die Funktion an der
+# entsprechenden Stelle abbricht. Am Ende einer Funktion bricht die Ausführung
+# sowieso ab, daher ist ein "return" dort nicht zwingend notwendig.
+# Explizite "return" Anweisungen benötigen wir immer dann, wenn es keinen Sinn
+# macht, dass eine Funktion weiter läuft, z.B. weil falsche Angaben in den Parametern
+# gemacht wurden. Oben beispielsweise haben wir auch eine Zahl angegeben. Versuchen
+# wir dies nun zu verhindern.
+hallo_name <- function(name){
+    # Um unzulässige Angaben sollten wir uns immer als erstes kümmern, weil es
+    # hier wesentlich einfacher abzuprüfen ist, als später. Wir prüfen also,
+    # ob der Parameter "name" numerisch ist.
+    if (is.numeric(name)){
+        # Ist dies der Fall, geben wir eine Hinweismeldung aus und geben einfach
+        # FALSE explizit zurück. Wir könnten auch irgendetwas anderes zurückgeben,
+        # so sollte aber klar sein, dass irgendwas schiefgegangen ist. Die Funktion
+        # bricht dann bei "return" ab und läuft nicht weiter.
+        print("Keine Zahlen erlaubt!")
+        return(FALSE)
+    }
+    
+    # Für alle anderen Objekttypen geben wir wieder unseren Grußsatz aus
+    print(paste0("Hallo ", name, "!"))
+}
+
+Hallo5 <- hallo_name(c("irgendein Name", "und noch ein Name"))
+Hallo6 <- hallo_name(123)
+```
+:::
+
+Spielen Sie ruhig schon mal mit diesen einfach Beispielen herum. Geben Sie eigene Sätze zurück, verbieten Sie auch logische Werte und Vektoren oder fügen Sie noch mehr flexible Satzteile ein. Machen Sie sich mit diesem Grundprinzip vertraut.
+
+Erstellen wir uns ein weiteres Beispiel, welches wir nach und nach vergrößern.
+
+::: {.callout-tip}
+# Beispiel
+
+```{r, eval = FALSE}
+# Nehmen wir an, wir wollen eine neue Tabellierungsfunktion bauen, die für eine
+# beliebige Variable immer sowohl eine einfache Häufigkeit, als auch eine bestimmte
+# Kreuztabelle erzeugt. Dies könnte ganz einfach so aussehen.
+auswertung <- function(data_frame, merkmal){
+    tabFreq   <- data_frame |> frequencies(merkmal)
+    tab_Kreuz <- data_frame |> crosstabs(merkmal, education)
+    
+    list(Häufigkeit   = tabFreq,
+         Kreuztabelle = tab_Kreuz)
+}
+
+# Testen wir es aus
+dfMeinDatensatz <- dummy_data()
+
+lstLand       <- dfMeinDatensatz |> auswertung("state")
+lstGeschlecht <- dfMeinDatensatz |> auswertung("sex")
+
+# Bauen wir weiter darauf auf. Nun wollen wir die Auswertungen nur für ein bestimmtes
+# Jahr ausgeben. Dieses machen wir über einen weiteren Parameter flexibel. Jeder
+# Parameter kann einen Standardwert tragen. Hierzu weisen wir einfach in der
+# Funktionsdefinition einem Parameter einen Wert zu, hier beispielsweise das aktuelle
+# Jahr. Die Selektion des Jahres bauen wir dann in der Funktion als Filter ein.
+# Zusätzlich wollen wir sicherstellen, dass das angegebene Merkmal auch wirklich
+# Teil unseres Datensatzes ist.
+auswertung <- function(data_frame, merkmal, jahr = as.numeric(format(Sys.Date(), "%Y"))){
+    # Für den Fall, dass das angegebene Merkmal nicht im Datensatz vorhanden ist,
+    # geben wir eine entsprechende Meldung aus und brechen die Funktion vorzeitig ab.
+    if (!merkmal %in% names(data_frame)){
+        print(paste0("Das Merkmal '", merkmal, "' ist nicht Teil des Datensatzes."))
+        return(FALSE)
+    }
+    
+    # Wir bauen den Filter direkt zu Beginn ein, um unnötigen Ballast frühzeitig
+    # loszuwerden.
+    data_frame <- data_frame |> if.(year == jahr)
+    
+    # Der Rest bleibt, wie gehabt, nur dass wir im Titel das Jahr benennen, damit
+    # wir auch als Nutzer erkennen können, für welches Jahr die Tabellen erzeugt wurden.
+    tabFreq   <- data_frame |> frequencies(merkmal,
+                                           titles = "Ausgewertet wird das Jahr &jahr")
+    tab_Kreuz <- data_frame |> crosstabs(merkmal, education,
+                                         titles = "Ausgewertet wird das Jahr &jahr")
+    
+    list(Häufigkeit   = tabFreq,
+         Kreuztabelle = tab_Kreuz)
+}
+
+# Wenn ein Parameter einen Standardwert erhalten hat, müssen wir diesen nicht angeben.
+# Er wird immer automatisch für uns eingesetzt. Nur, wenn wir ein anderes Jahr, als
+# das aktuelle auswerten wollen, müssen wir den Parameter aktiv setzen.
+# Wenn wir nun Merkmale angeben, die gar nicht im Datensatz vorhanden sind, erhalten
+# wir unsere eigens erstellte Warnmeldung.
+lstLandAktuell <- dfMeinDatensatz |> auswertung("state")
+lstLandFrüher  <- dfMeinDatensatz |> auswertung("state", as.numeric(format(Sys.Date(), "%Y")) - 2)
+lstAlter       <- dfMeinDatensatz |> auswertung("Alter")
+
+# Bauen wir uns nun noch zwei weitere Parameter ein, die separat steuern, welche
+# Tabellen überhaupt ausgegeben werden. Es kann ja schließlich sein, dass wir
+# nur die Daten der Tabellen abfangen wollen, aber gar keine Ausgabe in der Konsole
+# benötigen. Apropos Konsolenausgabe: Warum nicht auch steuern können, ob wir nicht
+# vielleicht doch lieber eine Excel-Ausgabe haben wollen?
+auswertung <- function(data_frame,
+                       merkmal,
+                       jahr  = as.numeric(format(Sys.Date(), "%Y")),
+                       freq  = TRUE,
+                       kreuz = TRUE,
+                       excel = FALSE){
+    if (!merkmal %in% names(data_frame)){
+        print(paste0("Das Merkmal '", merkmal, "' ist nicht Teil des Datensatzes."))
+        return(FALSE)
+    }
+    
+    # Wir prüfen zunächst ab, ob überhaupt eine Tabelle erstellt werden soll. Dies
+    # können wir tun, indem wir die neuen Parameter "freq" und "kreuz" aufaddieren
+    # und prüfen, ob der Wert mindestens 1 ist. Aber warum funktioniert das? Weil
+    # logische Werte nichts weiter als 1 und 0 sind. Heißt, ist das Ergebnis der
+    # Addition mindestens 1, dann muss eine der beiden Tabellen ausgegeben werden
+    # und wir benötigen entsprechend den Ausgabetyp.
+    if (freq + kreuz >= 1){
+        # Als Standard legen wir die Konsolenausgabe fest
+        Ausgabe <- "console"
+        
+        # Um zu überprüfen, ob ein Wert TRUE ist, müssen wir nur das Objekt in der
+        # Bedingung benennen. Das ist gleichbedeutend mit "excel == TRUE". Falls wir
+        # hingegen abprüfen wollten, ob ein Wert FALSE ist, würden wir ein Ausrufezeichen
+        # als Verneinung vor den Objektnamen setzen "!excel".
+        if (excel){
+            Ausgabe <- "excel"
+        }
+    }
+    
+    data_frame <- data_frame |> if.(year == jahr)
+    
+    # Nun bauen wir noch die neuen Parameter zur Ausgabensteuerung ein. Dies tun wir
+    # im Grunde wie oben beim Ausgabetyp, da wir auch hier einen logischen Wert
+    # abfragen. Den Ausgabetyp von oben übergeben wir derweil als Parameter an
+    # die beiden Funktionen.
+    # Egal, ob die Tabelle ausgegeben werden soll oder nicht, müssen wir für das
+    # Tabellenobjekt einen Wert festlegen, da sonst unten der Rückgabewert auf
+    # einen Fehler läuft, wenn das Objekt nicht vorhanden ist.
+    tabFreq <- NULL
+    
+    if (freq){
+        tabFreq <- data_frame |> frequencies(merkmal,
+                                             titles = "Ausgewertet wird das Jahr &jahr",
+                                             output = Ausgabe)
+    }
+    
+    tab_Kreuz <- NULL
+    
+    if (kreuz){
+        tab_Kreuz <- data_frame |> crosstabs(merkmal, education,
+                                             titles = "Ausgewertet wird das Jahr &jahr",
+                                             output = Ausgabe)
+    }
+    
+    # Und wir wollen mal nicht so geizig sein und geben den Datensatz direkt mit zurück
+    list(Datensatz    = data_frame,
+         Häufigkeit   = tabFreq,
+         Kreuztabelle = tab_Kreuz)
+}
+
+# Da wir den neuen Parametern wieder Standardwerte mitgegeben haben, müssen wir
+# diese auch nicht zwingend angeben. Im Standardfall erhalten wir also immer noch
+# die gewohnte Ausgabe. Spielen wir ein wenig mit den verschiedenen Parametern
+# herum und gucken, was passiert.
+lstLandBeide      <- dfMeinDatensatz |> auswertung("state")
+lstGeschlechtFreq <- dfMeinDatensatz |> auswertung("sex", kreuz = FALSE)
+lstAlterKreuz     <- dfMeinDatensatz |> auswertung("age", freq  = FALSE)
+lstNurDaten       <- dfMeinDatensatz |> auswertung("income_class", freq  = FALSE, kreuz = FALSE)
+lstLandExcel      <- dfMeinDatensatz |> auswertung("state", excel = TRUE)
+```
+:::
+
+<!-- ####################################################################### -->
+<!-- # Praxis                                                                -->
+<!-- ####################################################################### -->
+
+## Praxis
+
+::: {.callout-warning}
+# Übung
+
+:::: {.columns}
+::: {.column width="25%"}
+![](../../Logo/challenge2.png)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+<br>
+
+Wie Sie sehen, kann man sich mit eigenen Funktionen ganz schön austoben. Wenn man aber klein anfängt und stetig größer wird, wächst die Logik organisch und wirkt vielleicht gar nicht mehr so überwältigend, wie am Anfang. Das einfachste, was Sie machen können ist, erstmal zu versuchen die Logik für einen Fall hinzuschreiben. Wenn der funktioniert, dann separieren Sie die flexiblen von den festen Bestandteilen. Probieren wir es doch mal mit ein paar konkreten Aufgabenstellungen aus:
+
+Erstellen Sie eine Funktion, die ...
+
+* ... den [Dummydatensatz](../02. Data Frame Grundlagen/Spieldaten erstellen.qmd) auf ein beliebiges Jahr [reduziert](../02. Data Frame Grundlagen/Daten filtern.qmd), anschließend anhand zwei beliebiger Merkmale [aggregiert](../05. Daten verarbeiten/Daten aggregieren Vol. 1.qmd) und das Ergebnis als Excel-Datei an einen beliebigen Ort [exportiert](../09. Daten einlesen und exportieren/Daten exportieren.qmd). [Stellen Sie sicher](Bedingungen Vol. 4.qmd), dass das Jahr und die Merkmale im Datensatz vorhanden sind und auch der Ausgabepfad existiert. Falls nicht, soll die Funktion vorzeitig abbrechen.
+* ... die soeben erstellten Export-Dateien [einlesen](../09. Daten einlesen und exportieren/Daten importieren.qmd) kann, anschließend die Aggregate daraus an einen neuen Dummydatensatz [anspielt](../06. Daten verknüpfen und trennen/Daten verknüpfen.qmd) und zuletzt den Nutzer informiert, anhand welcher Merkmale die Daten zusammengespielt wurden. [Stellen Sie vorab sicher](Bedingungen Vol. 4.qmd), dass die Datei existiert und genau zwei Merkmale für das [Zusammenspielen](../06. Daten verknüpfen und trennen/Daten verknüpfen.qmd) angegeben wurden, die auch im [importierten](../09. Daten einlesen und exportieren/Daten importieren.qmd) Datensatz vorhanden sind.
+* ... die Label eines beliebigen [Formats](../04. Formate/Formate.qmd) mit den Mekmalsausprägungen eines zugehörigen Merkmals aus dem Dummydatensatz [verknüpft](../06. Daten verknüpfen und trennen/Daten verknüpfen.qmd). Wahlweise kann auch das [Originalmerkmal mit den Labeln überschrieben werden](../04. Formate/Rekodierung.qmd).
+* ... für ein beliebiges metrisches Merkmal (z.B. Einkommen, Körpergröße, etc.) gruppiert nach einem beliebigen Strukturmerkmal (z.B. Region, Geschlecht, etc.) [eine frei wählbare Kennzahl berechnet](../05. Daten verarbeiten/Daten aggregieren Vol. 1.qmd) (z.B. Mittelwert, Summe, etc.) und das Ergebnis [absteigend sortiert](../05. Daten verarbeiten/Fälle sortieren.qmd) zurückgibt.
+:::
+::::
+:::
+
+::: {.callout-warning collapse=true}
+# Lösung
+
+:::: {.columns}
+::: {.column width="25%"}
+<br>
+
+![](../../Logo/clever2.png)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+```{r, eval = FALSE}
+################################################################################
+# Exportfunktion
+################################################################################
+
+# Wir legen unsere Funktion mit vier Parametern an. Einen, um das Jahr zu bestimmen,
+# zwei für die Merkmalsaggregation und einen weiteren für den Ausgabepfad.
+flex_export <- function(jahr, var1, var2, ausgabe){
+    # Wir legen zunächst den Datensatz an
+    data_frame <- dummy_data()
+  
+    # Dann gleichen wir das Jahr aus unserem Parameter mit den Jahren aus unserem
+    # Datensatz ab. Hier gleichen wir nur mit den einzigartigen Werten ab, damit
+    # die Prüfung schneller funktioniert. Ist das Jahr nicht vorhanden, bricht die
+    # Funktion ab.
+    if (!jahr %in% unique(data_frame[["year"]])){
+        print("Jahr ist nicht im Datensatz enthalten.")
+        return(FALSE)
+    }
+    
+    # Bei den Merkmalen überprüfen wir, ob eines der beiden nicht im Datensatz
+    # vorhanden ist. Fehlt eines, wird die Funktion abgebrochen. Wollten wir
+    # eine genauere Angabe haben, welches Merkmal von beiden fehlt, müssten wir
+    # diese einzeln abprüfen oder vor der Bedingung ermitteln, welches fehlt.
+    # Wir gehen hier aber einfach pragmatisch vor.
+    if (!var1 %in% names(data_frame) || !var2 %in% names(data_frame)){
+        print("Es kommen nicht alle Merkmale im Datensatz vor.")
+        return(FALSE)
+    }
+  
+    # Hier extrahieren wir den Pfad der gegebenen Ausgabedatei und prüfen, ob dieser
+    # existiert. Wenn nicht, wird auch hier die Funktion abgebrochen.
+    if (!dir.exists(dirname(ausgabe))){
+        print("Ausgabepfad existiert nicht.")
+        return(FALSE)
+    }
+    
+    # Die eigentliche Auswertung ist dann relativ harmlos. Selektieren, aggregieren
+    # und exportieren, alles in den einfachsten Varianten.
+    data_frame |>
+        if.(year == jahr) |>
+        summarise_plus(class = c(var1, var2)) |>
+        export_data(ausgabe)
+}
+  
+# Aufrufen können wir die Funktion dann so
+flex_export(jahr    = as.numeric(format(Sys.Date(), "%Y")),  
+            var1    = "sex",  
+            var2    = "education",  
+            ausgabe = file.path(tempdir(), "Exportfunktion.xlsx"))
+
+# Oder auch so, um die Funktion zum vorzeitigen Abbruch zu bringen
+flex_export(jahr    = 1990,  
+            var1    = "sex",  
+            var2    = "education",  
+            ausgabe = file.path(tempdir(), "Exportfunktion.xlsx"))
+
+flex_export(jahr    = as.numeric(format(Sys.Date(), "%Y")),  
+            var1    = "Alter",  
+            var2    = "education",  
+            ausgabe = file.path(tempdir(), "Exportfunktion.xlsx"))
+
+flex_export(jahr    = as.numeric(format(Sys.Date(), "%Y")),  
+            var1    = "sex",  
+            var2    = "education",  
+            ausgabe = "X:/Testpfad/MeineDatei.xlsx")
+
+################################################################################
+# Importfunktion
+################################################################################
+
+# Wir legen eine Funktion mit zwei Parametern an, einen für den vollen Dateipfad
+# und einen weiteren für einen Vektor mit Merkmalsnamen.
+import_join <- function(datei, vars){
+    # Zunächst prüfen wir, ob die Datei, die wir importieren wollen, überhaupt
+    # existiert. Ist dies nicht der Fall, bricht die Funktion vorzeitig ab.
+    if (!file.exists(datei)){
+        print("Datei existiert nicht.")
+        return(FALSE)
+    }
+  
+    # Anschließend müssen wir die Datei importieren, damit wir überprüfen können,
+    # ob die angegebenen Merkmale für das Zusammnespielen auch existieren.
+    df_import <- import_data(datei)
+    
+    # Wir haben oben nur einen Parameter für die Merkmale angegeben, was bedeutet,
+    # dass wir hier einen Vektor mit zwei Elementen erwarten. Neben der Länge 2
+    # müssen auch alle Merkmale aus dem Vektor im Datensatz vorhanden sein. Trifft
+    # eine der Bedingungen nicht zu, bricht die Funktion vorzeitig ab.
+    if (length(vars) != 2 || !all(vars %in% names(df_import))){
+        print("Es müssen genau zwei Merkmale angegeben werden.")
+        return(FALSE)
+    }
+  
+    # Anschließend spielen wir die importierten Daten mit dem Dummydatensatz zusammen
+    data_frame <- multi_join(list(dummy_data(), df_import),
+                             on = vars)
+  
+    # Und geben dann noch eine Nachricht in der Konsole aus
+    print(paste0("Daten wurden zusammengespielt über: ",
+                 paste(unlist(vars), collapse = ", ")))
+    
+    # Hier zuletzt auch den Datensatz als Rückgabewert nicht vergessen, ansonsten
+    # würde der Text der Nachricht zurückgegeben.
+    data_frame
+}
+
+# Wir testen erst wieder den funktionierenden Fall
+dfImport <- import_join(datei = file.path(tempdir(), "Exportfunktion.xlsx"),
+                        vars  = c("sex", "education"))
+
+# Und dann die beiden Fälle, wenn wir absichtlich einen Fehler verursachen
+dfImport <- import_join(datei = file.path(tempdir(), "Importfunktion.xlsx"),
+                        vars  = c("sex", "education"))
+
+dfImport <- import_join(datei = file.path(tempdir(), "Exportfunktion.xlsx"),
+                        vars  = c("sex", "Alter"))
+
+################################################################################
+# Rekodieren
+################################################################################
+
+# Diesmal benötigen wir einen Eingabedatensatz, den Namen der Variable, die umkodiert
+# werden soll und das zugehörige Format. Zuletzt nutzen wir noch einen logischen
+# Parameter, der angibt, ob die Originalvariable überschrieben werden soll oder nicht.
+rekodieren <- function(data_frame,
+                       variable,
+                       format,
+                       ersetzen = FALSE){
+    # Schlitzohren würden nun einfach die Angaben an die "recode." Funktion übergeben,
+    # aber so einfach machen wir uns das Leben hier nicht. Wir gehen den Weg manuell
+    # und erstellen erstmal einen neuen Variablennamen.
+    neue_variable <- paste0(variable, "_label")
+    
+    # Anschließend passen wir das Format bezüglich der Variablenbenennung an, so
+    # dass die Werte innerhalb des Formats den Namen der Variable im Datensatz
+    # und die Label den oben ergänzten Namen tragen.
+    format <- format |> rename_multi(value = variable,
+                                     label = paste0(neue_variable))
+    
+    # Anschließend spielen wir die Label als neue Variable an den Datensatz an
+    data_frame <- multi_join(list(data_frame, format),
+                             on = variable)
+  
+    # Wenn die Funktion zum ersetzen der Originalvariable aktiviert wurde, so
+    # entfernen wir diese und geben anschließend der Labelvariable den Namen der
+    # Originalveraible.
+    if (ersetzen){
+        data_frame <- data_frame |> 
+            dropp(variable) |> 
+            rename_multi(neue_variable = variable)
+    }
+  
+    # Und natürlich den Rückgabewert nicht vergessen
+    data_frame
+}
+
+# Wir legen uns zum Tessten einen Datensatz und ein Format an
+dfMeinDatensatz <- dummy_data()
+
+fmtAlter. <- discrete_format(
+    "under 18"       = 0:17,
+    "18 to under 25" = 18:24,
+    "25 to under 55" = 25:54,
+    "55 to under 65" = 55:64,
+    "65 and older"   = 65:100)
+
+# Und rufen die Funktion in beiden Varianten auf
+dfRekode1 <- dfMeinDatensatz |> rekodieren("age", fmtAlter.)
+dfRekode2 <- dfMeinDatensatz |> rekodieren("age", fmtAlter., TRUE)
+
+################################################################################
+# Aggregieren
+################################################################################
+
+# Wie das mit den Parametern funktioniert, wissen Sie ja bereits
+aggregieren <- function(data_frame,
+                        wert,
+                        struktur,
+                        kennzahl = "mean"){
+    # Im Grunde geben wir hier einfach unsere Parameter an eine andere Funktion
+    # weiter.
+    data_frame |> 
+        summarise_plus(class      = struktur,
+                       values     = wert,
+                       statistics = kennzahl) |> 
+        # Das Wertmerkmal erhält beim aggregieren einen Namenszusatz, den wir für
+        # die Sortiervariable temporär angeben.
+        sort_plus(by = paste0(wert, "_", kennzahl), order = "descending")
+}
+
+# Das war es auch schon. Datensatz anlegen und austesten.
+dfMeinDatensatz <- dummy_data()
+
+dfAggregat1 <- dfMeinDatensatz |> aggregieren("income", "state")
+dfAggregat2 <- dfMeinDatensatz |> aggregieren("weight", "education", "sum")
+```
+:::
+::::
+:::
+
+<!-- ####################################################################### -->
+<!-- # Zusätzlich                                                            -->
+<!-- ####################################################################### -->
+
+::: {.callout-note}
+# Muss man immer alle Parameter überprüfen?
+
+:::: {.columns}
+::: {.column width="73%"}
+<br>
+
+Nein. Oft schreiben wir Funktionen als "kleine Helferlein", wo es meist eher übertrieben ist jeden Parameter zu überprüfen. Hier lohnt es sich eher den pragmatischen Weg zu gehen und die Überprüferei einfach wegzulassen, weil wir in einer spezifischen und einmaligen Situation genau wissen, wie wir die Funktion anzuwenden haben.
+
+Anders ist es dann, wenn wir eine größere, auch von anderen Personen wiederverwendbare Funktion schreiben. Hier zielt dieses "Error Handling" auch auf eine höhere Nutzerfreundlichkeit ab. Anstatt dass wir unsere Funktionen auf kryptische Fehlermeldungen auflaufen lassen, können wir so absehbare Fehler abfangen und eine leicht verständliche Nachricht nach außen weitergeben.
+
+Entscheiden Sie also immer Situationsabhängig, wie detailliert die Funktion im inneren aufgebaut sein sollte.
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="25%"}
+![](../../Logo/scratching head.png)
+:::
+::::
+:::
+
+::: {.callout-note}
+# Irgendwas funktioniert nicht richtig, aber wo genau?
+
+:::: {.columns}
+::: {.column width="73%"}
+<br>
+
+Wenn man eigene Funktionen schreibt bleibt es nicht aus, dass diese meist nicht im ersten Rutsch so funktionieren, wie man es gerne hätte. Zur Fehlerbehebung ist es äußerst hilfreich, die Funktion [Schritt für Schritt](https://www.youtube.com/watch?v=ay6GjmiJTPM) durchzugehen, damit man genau erkennen kann, woran es scheitert. Um einen sogenannten `Haltepunkt` zu setzen, können wir die Funktion `browser()` in unserer Funktion unterbringen. Wenn wir die Funktion dann aufrufen, hält der Programmdurchlauf genau an dieser Stelle an und wir können mit `F10` einzelne Codezeilen voranschreiten.
+
+```{r, eval = FALSE}
+test_funktion <- function(){
+    browser()
+    Wert <- 5
+    
+    if (Wert <= 5){
+        break
+    }
+    
+    print("Warum kommt meine Nachricht nicht in der Konsole an?")
+}
+
+# Wenn Sie die Funktion nun ausführen, hält der Funktionsdurchlauf an und Sie können
+# selber bestimmen, ob Sie in Einzelschritten weiter vorgehen wollen oder die Funktion
+# einfach komplett durchlaufen soll oder ob Sie den Vorgang abbrechen wollen.
+test_funktion()
+```
+
+Dies ist natürlich nur ein kleines, abstraktes Beispiel. Je komplexer die Funktion, desto weniger hat man jede einzelne Konstellation auf dem Schirm, die eintreten kann. Wenn die Gehirnwindungen den Funktionsdurchlauf nicht mehr vor dem inneren Auge hinkriegen, schauen Sie sich lieber direkt am Bildschirm an, wo es haken könnte.
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="25%"}
+<div>
+<img src="../../Logo/jesters/nerd.png" alt="nerd" title="bV8cX3zM
+
+Nerd
+Es gibt immer was zu basteln und zu schrauben. Nie ist man wirklich fertig.
+1 Jahr kontinuierliche Arbeit hat es für Version 1.0 dieses Werks gebraucht.
+Mal sehen, wie viele Patches es braucht, um auch noch den letzten Bug zu fixen.
+Bei dem Paket genauso: Vor einem Jahr kam schon der Gedanke auf 'Jetzt ist es
+aber fertig' und seitdem gab es noch hunderte Bugfixes. Das schöne ist, selbst
+wenn man drei Bugs behebt, baut man garantiert wieder einen neuen ein, damit
+man auch morgen noch etwas zu tun hat. Es soll ja nicht langweilig werden."style="width:100%;">
+</div>
+:::
+::::
+:::
+
+<!-- ####################################################################### -->
+<!-- # Abschluss                                                             -->
+<!-- ####################################################################### -->
+
+## Abschließen
++-------------------+----------+
+| Lektion           | bOyLWt6s |
++-------------------+----------+
+| Übung             | tG3sF7vF |
++-------------------+----------+

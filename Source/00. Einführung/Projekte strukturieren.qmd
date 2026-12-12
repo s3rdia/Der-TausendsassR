@@ -1,0 +1,71 @@
+# Projekte strukturieren {.unnumbered}
+
+Der bestgeschriebenste Code der Welt nutzt niemandem etwas, wenn er ohne Struktur an einem Stück heruntergeschrieben ist und das Programm im Ganzen keinerlei System aufweist. Um ein R-Projekt zu strukturieren, gibt es mit Sicherheit viele unterschiedliche Möglichkeiten und nicht den einen idealen Weg.
+
+![](../../Logo/thinking.png){style="float:right" width=30%}
+Eine gute Strukturierung zeichnet sich dadurch aus, dass der gesamte Code, der für das Projekt benötigt wird, in Sinnabschnitte heruntergebrochen wird, die auch für eine weitere projektfremde Person nachvollziehbar sind. Wie diese Sinnabschnitte aussehen und wie groß oder klein diese sind, hängt wiederum vom Projekt selber ab. Vom Grundprinzip her wird man jedes Projekt aber in folgende Oberpunkte einteilen können:
+
+*	Pfade und allgemeingültige Variablen festlegen
+*	Daten einlesen
+*	Daten verarbeiten
+*	Beschriftungen festlegen
+*	Tabellenausgabe
+
+Diese Punkte können dann wiederum auf mehrere Programme aufgeteilt werden, welche sich zur weiteren Strukturierung in mehreren Ordnern befinden können. Wenn man die Gliederung von außen betrachtet, sollte im Grunde bereits eine Erwartungshaltung entstehen, so dass wenn man in den Programmcode des jeweiligen Sinnabschnitts einsteigt, gedanklich auf das vorbereitet ist, was kommt.
+
+Betitelt man ein Programm beispielsweise mit "Daten einlesen" und findet darin aber nur Tabellenausgaben, so entsteht Verwirrung. Finde ich aber wirklich nur eine Einleseroutine vor, so kann man sich gedanklich auch wirklich auf das konzentrieren, was man bereits erwartet hat. Dieser relativ einfache Mechanismus ermöglicht es anderen Personen und gerade auch Neueinsteigern, einzelne Programmschritte leichter zu erfassen und zu verstehen, da man nicht direkt mit zu vielen Informationen überladen wird, sondern diese quasi Schubladenweise aufnimmt.
+
+![](../../Logo/distant look.png){style="float:left" width=30%}
+Man muss dann eigenständig nach Projektumfang schauen, an welchen Stellen man separate Programme aufmacht und wo man lieber Unterteilungen im jeweiligen Programm selber vornimmt. Bei einfachen Kundenanfragen kann sich z.B. obige Aufteilung bereits anbieten, da man dort meist nicht so viele Unterteilungen hat. Bearbeitet man aber ein größeres Berichtssystem mit 40 Indikatoren, ist es durchaus verwirrender, wenn jeder Indikator in fünf weitere Programme unterteilt wird. Dort bietet es sich eher an ein separates Programm pro Indikator zu haben, welches dann unterteilte Sinnabschnitte für die Datenaufbereitung und Auswertung enthält.
+
+Hier noch zwei Strukturierungsbeispiele ohne konkreten Projektbezug, anhand derer man seine eigenen Erwartungen überprüfen kann. Wie Sie für solche Projektstrukturen automatisch eine eigene [Master Datei](../12. Automatisierung/Master Datei.qmd) als Steuerzentrale generieren können, schauen wir uns später an.
+
+<br><br>
+
+:::: {.columns}
+::: {.column width="50%"}
+**Beispiel 1**
+
+*	(Ordner) a. Global
+    +	(Programm) Pfade
+    +	(Programm) Globale Variablen
+*	(Ordner) b. Daten einlesen
+    +	(Programm) CSV-Dateien einlesen
+    +	(Programm) Daten zusammenspielen
+*	(Ordner) c. Daten verarbeiten
+    +	(Programm) Variablen selektieren
+    +	(Programm) Variablen Labeln
+    +	(Programm) Analysevariablen bilden
+*	(Ordner) d. Tabellenausgabe
+    +	(Programm) Ausgabeformate festlegen
+    +	(Programm) Funktion für Tabellenausgabe
+    +	(Programm) Tabellenausgabe
+*	(Programm) Master-Script
+:::
+::: {.column width="50%"}
+**Beispiel 2**
+
+*	(Ordner) a. Global
+    +	(Programm) Pfade
+    +	(Programm) Globale Variablen
+*	(Ordner) b. Kapitel 1
+    +	(Programm) Bevölkerung
+    +	(Programm) Demographie
+*	(Ordner) b. Kapitel 2
+    +	(Programm) Erwerbstätigkeit
+    +	(Programm) Arbeitsmarkt
+*	(Ordner) b. Kapitel 3
+    +	(Programm) Gesundheit
+    +	(Programm) Soziales
+*	(Programm) Master-Script
+:::
+::::
+
+<!-- ####################################################################### -->
+<!-- # Abschluss                                                             -->
+<!-- ####################################################################### -->
+
+## Abschließen
++-------------------+----------+
+| Lektion           | 8BXmOGAb |
++-------------------+----------+

@@ -1,0 +1,364 @@
+# Teile von Zeichenketten {.unnumbered}
+
+Texte oder Zahlen können nicht nur miteinander verbunden werden, sondern auch wieder getrennt werden bzw. wir können [Teile von Zeichenketten](https://s3rdia.github.io/qol/reference/sub_string.html) auslesen. Nehmen wir das Beispiel aus der letzten Lektion, nur dass wir dieses Mal, statt [mehrere einzelne Merkmale zu einer eindeutigen Nummer zu verbinden](Mehrere Variablen als String verbinden.qmd), aus einer eindeutigen Nummer bestimmte Teile extrahieren wollen. Wenn diese Nummer über alle Fälle hinweg [dieselbe Länge](Anzahl der Zeichen.qmd) hat, funktioniert dies ganz einfach.
+
+<!-- ####################################################################### -->
+<!-- # Theorie                                                               -->
+<!-- ####################################################################### -->
+
+## Theorie
+
+::: {.callout-note}
+# Codeaufbau
+
+```{r, eval = FALSE}
+<Data Frame>[["<Variable>"]] <- <Data Frame> |> sub_string(<Variable>,
+                                                           from = <Nummer>,
+                                                           to   = <Nummer>)
+
+# Oder innerhalb von "compute."
+<Data Frame> <- <Data Frame> |> compute.(<Variable> = sub_string(<Variable>,
+                                                                 from = <Nummer>,
+                                                                 to   = <Nummer>)
+```
+:::
+
+::: {.callout-tip}
+# Beispiel
+
+```{r, eval = FALSE}
+dfMeinDatensatz <- dummy_data()
+
+# Wir erstellen uns zunächst eine eindeutige Nummer mit fester Länge
+dfMeinDatensatz[["PersNr"]] <- dfMeinDatensatz |> concat(year, state, household_id, person_id,
+                                                         padding_char   = "0",
+                                                         padding_length = c(4, 2, 3, 1))
+
+# Wenn wir nun z.B. die Personennummer extrahieren wollen, wissen wir, dass diese
+# an letzter Stelle steht. Es reicht also anzugeben, von wo aus bis zum Ende wir
+# Zeichen extrahieren wollen. In unserem Fall zählen wir die Anzahl an Stellen
+# zusammen, bis wir die Stelle haben, an der die laufende Personennummer anfängt
+# und geben diese Zahl bei "from" an.
+dfMeinDatensatz[["PersID"]] <- dfMeinDatensatz |> sub_string(PersNr, from = 10)
+
+# Zur Überprüfung, ob alles richtig geklappt hat, können wir eine Kreuztabelle
+# von unserem Originalmerkmal und unserer extrahierten Zahl erstellen. Erhalten
+# wir im Ergebnis eine Diagonale, hat alles funktioniert.
+dfMeinDatensatz |> crosstabs(person_id, PersID)
+
+# Nehmen wir nun den umgekehrten Fall, dass wir Zeichen vom Anfang der Nummer
+# extrahieren wollen. Hier müssen wir entsprechend angeben, bis zu welcher Stelle
+# wir Zeichen erfassen wollen. Bei uns steht die Jahresangabe am Anfang und ist
+# vier Stellen lang. Also geben wir diese Zahl bei "to" ein.
+dfMeinDatensatz[["Jahr"]] <- dfMeinDatensatz |> sub_string(PersNr, to = 4)
+
+# Kurze Kontrolle
+dfMeinDatensatz |> crosstabs(year, Jahr)
+
+# Nun versuchen wir mal den Länderschlüssel zu extrahieren. Dieser steht in der
+# Mitte. Hier müssen wir entsprechend "from" und "to" nutzen, um einen sauber
+# abgesteckten Bereich zu definieren. Wir starten demnach nach der Jahresangabe
+# und nehmen die Zeichen bis einschließlich der nachfolgenden Stelle, da unser
+# Länderschlüssel zweistellig ist.
+dfMeinDatensatz[["Land"]] <- dfMeinDatensatz |> sub_string(PersNr, from = 5, to = 6)
+
+# Kurze Kontrolle
+dfMeinDatensatz |> crosstabs(state, Land)
+
+# Um noch ein weiteres Zahlenbeispiel zu nehmen, können wir den NUTS3 Regionalschlüssel
+# ebenfalls in seine Bestandteile zerlegen. Wir nutzen dieses Mal die Schreibweise
+# über die "compute." Funktion. Wir müssen den Schlüssel ebenfalls zunächst in seiner
+# Länge vereinheitlichen, um ein leichteres Spiel beim Extrahieren zu haben.
+dfMeinDatensatz <- dfMeinDatensatz |> 
+    compute.(NUTS3     = concat(NUTS3, padding_char = "0"),
+             NUTSLand  = sub_string(NUTS3,           to = 2),
+             NUTSRB    = sub_string(NUTS3, from = 3, to = 3),
+             NUTSKreis = sub_string(NUTS3, from = 4))
+
+# Hier können wir auch wieder kurz den Länderschlüssel überprüfen
+dfMeinDatensatz |> crosstabs(state, NUTSLand)
+
+```
+:::
+
+Wir können aber nicht nur mit Zahlen die Anfangs- und Endpositionen bestimmen, sondern auch mit Zeichenketten. Geben wir also ein Zeichen oder Wort bei `from` oder `to` an, so wird dieses Wort innerhalb des Ausprägungen des angegebenen Merkmals [gesucht](Suchen und ersetzen.qmd) und ab der bzw. bis zur gefunden Stelle Text extrahiert. Schauen wir uns dies einmal bei Textvariablen an
+
+::: {.callout-note}
+# Codeaufbau
+
+```{r, eval = FALSE}
+<Data Frame>[["<Variable>"]] <- <Data Frame> |> sub_string(<Variable>,
+                                                           from            = "<Text>",
+                                                           to              = "<Text>",
+                                                           include_from    = <TRUE/FALSE>,
+                                                           include_to      = <TRUE/FALSE>,
+                                                           search_from_end = <FALSE/TRUE>,
+                                                           case_sensitive  = <TRUE/FALSE>)
+
+# Oder innerhalb von "compute."
+<Data Frame> <- <Data Frame> |> compute.(<Variable> = sub_string(<Variable>,
+                                                                 from            = "<Text>",
+                                                                 to              = "<Text>",
+                                                                 include_from    = <TRUE/FALSE>,
+                                                                 include_to      = <TRUE/FALSE>,
+                                                                 search_from_end = <FALSE/TRUE>,
+                                                                 case_sensitive  = <TRUE/FALSE>)
+```
+:::
+
+::: {.callout-tip}
+# Beispiel
+
+```{r, eval = FALSE}
+dfMeinDatensatz <- dummy_data()
+
+# Nehmen wir uns das Merkmal der Einkommensklassen vor und schauen uns dieses an
+dfMeinDatensatz |> frequencies(income_class)
+
+# Hier steht vorweg immer eine laufende Nummer. Diese können wir ganz wunderbar
+# als Nummer der jeweiligen Klasse extrahieren. Unser fester Partner ist hier
+# der ".", der nach jeder Nummer steht. Diesen können wir als "to" Angabe nutzen.
+# Achtung: Das reine Zeichen "." steht stellvertretend für jeglichen Text, wenn man
+#          nach Zeichen sucht. Um aber wirklich nach einem "." zu suchen, bleiben
+#          uns in diesem Beispiel zwei Möglichkeiten. Entweder wir suchen nach ". "
+#          oder wir suchen nach "\\.". Die zwei Backslashes sorgen dafür, dass wir
+#          nur nach dem reinen Zeichen suchen.
+dfMeinDatensatz[["EinkommenKlasse"]] <- dfMeinDatensatz |> sub_string(income_class, to = ". ")
+
+# Standardmäßig wird das gesuchte Zeichen in die neuen Ausprägungen mit einbezogen.
+# Wenn wir das nicht wollen, sondern nur alle Zeichen vor dem gesuchten mitnehmen
+# wollen, dann setzen wir den Parameter "include_to" einfach auf FALSE.
+dfMeinDatensatz[["EinkommenKlasse2"]] <- dfMeinDatensatz |> sub_string(income_class, to = "\\.",
+                                                                       include_to = FALSE)
+
+# Probieren wir es nun einmal mit "from". Wir versuchen nun die Zahl am Ende der
+# Einkommensklasse zu extrahieren, praktisch die Klassenobergrenzen. Hierfür
+# extrahieren wir alles vom letzten Leerzeichen an. Dazu suchen wir bei "from"
+# nach einem Leerzeichen und geben gleichzeitig an, dass wir vom Ende der Zeichenkette
+# das erste Leerzeichen erfassen wollen, statt von vorne.
+dfMeinDatensatz[["Obergrenze"]] <- dfMeinDatensatz |> sub_string(income_class, from = " ",
+                                                                 search_from_end = TRUE)
+
+# Nun wurde die Obergrenze so erfasst, dass am Anfang des Textes ein Leerzeichen
+# steht, was unschön ist und hinderlich sein kann. Daher machen wir das Ganze
+# erneut, erfassen den Text nun aber erst nach dem Leerzeichen.
+dfMeinDatensatz[["Obergrenze"]] <- dfMeinDatensatz |> sub_string(income_class, from = " ",
+                                                                 include_from    = FALSE,
+                                                                 search_from_end = TRUE)
+
+# Sie werden feststellen, dass dies keine 100 prozentige Lösung ist. Also arbeiten
+# wir kurz nach und kodieren die Texte manuell in Zahlen um.
+dfMeinDatensatz <- dfMeinDatensatz |>
+         if.(Obergrenze == "income", Obergrenze = "0") |> 
+    else_if.(Obergrenze == "more",   Obergrenze = "9999") |> 
+    compute.(Obergrenze = as.integer(Obergrenze))
+```
+:::
+
+<!-- ####################################################################### -->
+<!-- # Praxis                                                                -->
+<!-- ####################################################################### -->
+
+## Praxis
+
+::: {.callout-warning}
+# Übung
+
+:::: {.columns}
+::: {.column width="25%"}
+![](../../Logo/laugh.png)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+<br>
+
+Sie haben wohl schon gedacht, dass es in diesem Kapitel keine konkreten Aufgaben gibt. Zu früh gefreut! Gegeben ist folgender Datensatz:
+
+```{r, eval = FALSE}
+dfSeriennummern <- data.frame(Code = c("AB-1234_DE-XY", "cd_9876 -de_ZW",
+                                       "EF- 555_DE-qr", "gh_ 00  01 _de_ST",
+                                       "IJ-2 4-DE-uv"))
+```
+
+Extrahieren Sie folgende Texte und nutzen dafür bei `from` und `to` ausschließlich Zahlen:
+
+* Die ersten beiden Buchstaben der Seriennummer. Alle Buchstaben sollen groß geschrieben werden.
+* Die letzten beiden Buchstaben der Seriennummer. Alle Buchstaben sollen klein geschrieben werden.
+* Die Zahlen nach dem ersten Trennzeichen. Es soll eine zusammenhängende, insgesamt vierstellige Zahl dargestellt werden.
+
+Extrahieren Sie folgende Texte und nutzen dafür bei `from` und `to` ausschließlich Texte:
+
+* Die ersten beiden Buchstaben der Seriennummer. Alle Buchstaben sollen klein geschrieben werden.
+* Die letzten beiden Buchstaben der Seriennummer. Alle Buchstaben sollen groß geschrieben werden.
+* Die Zahlen nach dem ersten Trennzeichen. Es soll eine zusammenhängende, insgesamt vierstellige Zahl dargestellt werden.
+
+Extrahieren Sie folgende Texte und nutzen dafür bei `from` und `to` jeweils eine Zahl und einen Text:
+
+* Die Zahlen nach dem ersten Trennzeichen, einschließlich der Buchstaben "DE" (immer groß schreiben). "DE" soll mit einem Unterstrich abgetrennt werden.
+* Jetzt das gleiche nochmal, nur dass `from` und `to` in Sachen Zahl und Text tauschen.
+:::
+::::
+:::
+
+::: {.callout-warning collapse=true}
+# Lösung
+
+:::: {.columns}
+::: {.column width="25%"}
+![](../../Logo/bow.png)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+```{r, eval = FALSE}
+dfSeriennummern <- data.frame(Code = c("AB-1234_DE-XY", "cd_9876 -de_ZW",
+                                       "EF- 555_DE-qr", "gh_ 00  01 _de_ST",
+                                       "IJ-2 4-DE-uv"))
+
+# Hinweis: Am besten überlegt man sich bereits an dieser Stelle, ob man die
+#          obenstehenden Codes nicht irgendwie vorab vereinheitlichen kann, um
+#          sich das Leben etwas einfacher zu machen. Hier einmal ein kurzes
+#          Beispiel, was damit gemeint ist. Die untenstehenden Lösungen behandeln
+#          die Ausgangssituation aber immer so, als wäre keine Bereinigung im
+#          Vorhinein geschehen.
+dfSeriennummern <- dfSeriennummern |>
+    compute.(Bereinigt = tolower(gsub("-", "_", remove_blanks(Code))))
+
+################################################################################
+# Nur Zahlen - Die ersten beiden Buchstaben
+################################################################################
+
+# Um die ersten beiden Buchstaben abzugreifen, müssen wir nur den "to" Parameter
+# bis zur zweiten Stelle angeben. Außen herum setzen wir direkt in einem Rutsch
+# alle Texte in Großbuchstaben um.
+dfSeriennummern[["ZahlAnfang"]] <- toupper(dfSeriennummern |> sub_string(Code, to = 2))
+
+################################################################################
+# Nur Zahlen - Die letzten beiden Buchstaben
+################################################################################
+
+# Da die Texte eine unterschiedliche Stellenanzahl haben, ist diese Aufgabe schon
+# deutlich kniffliger. Wir können nicht einfach eine feste Zahl für "from" eintragen,
+# sondern müssen die Zahl individuell bestimmen. Hier kommt uns der Trick zur Hilfe,
+# dass wir einfach vom Ende aus rückwärts zählen. Wir nehmen also die Anzahl der Zeichen
+# und ziehen zwei ab. Drumherum setzen wir alle Texte in Kleinbuchstaben um.
+dfSeriennummern <- dfSeriennummern |>
+    compute.(ZahlEnde = tolower(sub_string(Code, from = nchar(Code) - 1)))
+
+################################################################################
+# Nur Zahlen - Die Zahlen nach dem ersten Trennzeichen
+################################################################################
+
+# Hier müssen wir uns erst einmal ein wenig das Muster zurecht stricken. Als erstes
+# lohnt es sich die Leerzeichen zu entfernen. Wir sehen dann, dass vorne alle Codes
+# immer zweistellig sind gefolgt von einem Trennzeichen. Wir können also sicher
+# sagen, dass die mittlere Zahl immer bei der vierten Stelle anfängt. Danach sind
+# die Zahlen uneinheitlich lang, wir müssen das Ende also individuell berechnen.
+# Unser fester Partner ist hier die Zeichenkette "_de" oder "-DE" oder wie auch
+# immer man es schreiben will. Diese liegt noch uneinheitlich vor, aber wir können
+# die Zeichenfolge vereinheitlichen, so dass wir anschließend die Position dieser
+# Zeichenkette individuell pro Code ermitteln können. So können wir dann das jeweilige
+# Ende ermitteln und anschließend noch die fehlenden Stellen der kürzeren Zahlen
+# mit Nullen auffüllen. Machen wir alles Schritt für Schritt.
+dfSeriennummern <- dfSeriennummern |>
+    compute.(ZahlMitte   = remove_blanks(Code),
+             ZahlMitte   = tolower(gsub("-", "_", ZahlMitte)),
+             CodeZeichen = nchar(ZahlMitte),
+             # Bei der Position müssen wir hinten 1 abziehen, da die gefundene
+             # Stelle von vorne gezählt wird und die Stelle des "_" mitzählt.
+             # Diese ziehen wir ab, damit rückwärts gezählt diese Stelle mit
+             # eingerechnet wird.
+             PosDE       = nchar(ZahlMitte) - (regexpr("_de", ZahlMitte) - 1),
+             ZahlMitte   = sub_string(ZahlMitte, from = 4, to = CodeZeichen - PosDE),
+             ZahlMitte   = concat(ZahlMitte, padding_char = "0", padding_length = 4))
+
+################################################################################
+# Nur Texte - Die ersten beiden Buchstaben
+################################################################################
+
+# Wir können hier erkennen, dass nach den ersten beiden Buchstaben immer ein
+# Trennzeichen steht, welches allerdings nicht einheitlich ist. Also vereinheitlichen
+# wir dieses zunächst wieder und extrahieren danach die ersten beiden Zeichen. Hier
+# müssen wir darauf achten, dass wir das ausgewählte Trennzeichen selber nicht mit
+# in den zu extrahierenden Text mit einbeziehen.
+dfSeriennummern <- dfSeriennummern |>
+    compute.(TextAnfang = tolower(gsub("-", "_", Code)),
+             TextAnfang = sub_string(TextAnfang, to = "_", include_to = FALSE))
+
+################################################################################
+# Nur Texte - Die letzten beiden Buchstaben
+################################################################################
+
+# Diese Aufgabe löst sich im Grunde wie die vorherige, nur dass wir hier den "from"
+# Parameter in Kombination mit der Rückwärtssuche nutzen.
+dfSeriennummern <- dfSeriennummern |>
+    compute.(TextEnde = toupper(gsub("-", "_", Code)),
+             TextEnde = sub_string(TextEnde, from  = "_",
+                                   include_from    = FALSE,
+                                   search_from_end = TRUE))
+
+################################################################################
+# Nur Texte - Die Zahlen nach dem ersten Trennzeichen
+################################################################################
+
+# Wie auch bei der Variante, wo wir nur Zahlen benutzen durften, räumen wir auch
+# hier erstmal die gegebenen Codes auf und vereinheitlichen die Schreibweise.
+# Anschließend können wir mit "from" wieder den ersten Unterstrich ansteuern und
+# mit "to" das Kürzel "_de". Es entfällt praktisch die manuelle Berechnung der
+# Stellen an denen sich die Zeichen befinden, da dies bei Angabe von Texten intern
+# in der Funktion berechnet wird.
+dfSeriennummern <- dfSeriennummern |>
+    compute.(TextMitte = remove_blanks(Code),
+             TextMitte = tolower(gsub("-", "_", TextMitte)),
+             TextMitte = sub_string(TextMitte, from = "_", to = "_de",
+                                    include_from = FALSE,
+                                    include_to   = FALSE),
+             TextMitte = concat(TextMitte, padding_char = "0", padding_length = 4))
+
+################################################################################
+# Hybrid - Die Zahlen nach dem ersten Trennzeichen
+################################################################################
+
+# Bei dieser Aufgabe zeigt sich: Es kann sich lohnen zu mischen. Die Extraktion
+# ist hierbei sehr kurz gehalten, da wir am Anfang eine feste Position haben, die
+# wir einfach mit einer Zahl benennen können, während wir bei der ungleichen
+# Stellenzahl am Ende sehr gut mit der Textsuche arbeiten können, da wir mit dem
+# "_DE" Kürzel dort unseren festen Partner haben.
+dfSeriennummern <- dfSeriennummern |>
+    compute.(HybridMitte1 = remove_blanks(Code),
+             HybridMitte1 = toupper(gsub("-", "_", HybridMitte1)),
+             HybridMitte1 = sub_string(HybridMitte1, from = 4, to = "_DE"))
+
+################################################################################
+# Hybrid - Die Zahlen nach dem ersten Trennzeichen
+################################################################################
+
+# Drehen wir allerdings den Spieß herum, so wird der Code direkt ein wenig unhandlicher.
+# Bei "from" können wir noch recht einfach wieder das erste Trennzeichen angeben,
+# aber beim "to" Parameter müssen wir wieder unsere Rechenkünste zeigen. Wir
+# berechnen wieder die Stellenzahl vom Ende an, dieses Mal addieren wir aber zur
+# gefundenen Stelle 2 dazu, statt 1 abzuziehen, weil wir das "_DE" Kürzel mitnehmen
+# sollen.
+dfSeriennummern <- dfSeriennummern |>
+    compute.(HybridMitte2 = remove_blanks(Code),
+             HybridMitte2 = toupper(gsub("-", "_", HybridMitte2)),
+             CodeZeichen  = nchar(HybridMitte2),
+             PosDE        = nchar(HybridMitte2) - (regexpr("_DE", HybridMitte2) + 2),
+             HybridMitte2 = sub_string(HybridMitte2, from = "_", to = CodeZeichen - PosDE,
+                                       include_from = FALSE))
+```
+:::
+::::
+:::
+
+<!-- ####################################################################### -->
+<!-- # Abschluss                                                             -->
+<!-- ####################################################################### -->
+
+## Abschließen
++-------------------+----------+
+| Lektion           | VwE0MKjl |
++-------------------+----------+
+| Übung             | K2mN9bVx |
++-------------------+----------+

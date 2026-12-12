@@ -1,0 +1,37 @@
+# Numerische Werte {.unnumbered}
+
+R unterscheidet ganzzahlige Werte (Integer) und Fließkommazahlen (Double). Beide Varianten können explizit zugewiesen werden, wenn man es denn möchte, im Alltag kann man aber auf diese Unterscheidung verzichten. Will man einen numerischen Wert zuweisen schreibt man einfach:
+
+```{r, eval = FALSE}
+MeinDatensatz[["A"]] <- 3
+
+# oder
+MeinDatensatz[["B"]] <- 3.1415
+```
+
+Beide Zuweisungen werden intern als Fließkommazahl behandelt, was aber meist nicht von Interesse ist. Sollte es wirklich mal notwendig sein, dass man einen ganzzahligen Wert explizit als solchen zuweist, dann muss man hinter die Zahl ein großes „L“ schreiben:
+
+```{r, eval = FALSE}
+MeinDatensatz[["A"]] <- 3L
+```
+
+R neigt dazu große Zahlen in einer wissenschaftlichen schreibweise auzugeben, was oft hinderlich für die Lesbarkeit ist. Um die Zahlen so darzustellen, wie sie sind, kann folgende Option einmal zu Beginn eingestellt werden. Die Einstellung bleibt solange gültig, wie R geöffnet ist.
+
+```{r, eval = FALSE}
+options(scipen = 999)
+```
+
+Für den Fall, dass man mehr Nachkommastellen sehen möchte, kann die folgende Option genutzt und angepasst werden.
+
+```{r, eval = FALSE}
+options(digits = 16)
+```
+
+<!-- ####################################################################### -->
+<!-- # Abschluss                                                             -->
+<!-- ####################################################################### -->
+
+## Abschließen
++-------------------+----------+
+| Lektion           | NrkoO1cR |
++-------------------+----------+

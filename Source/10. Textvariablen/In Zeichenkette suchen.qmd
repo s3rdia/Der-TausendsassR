@@ -1,0 +1,159 @@
+# In Zeichenkette suchen {.unnumbered}
+
+Wenn man sich nicht sicher ist, an welcher Stelle in einer Zeichenkette, eine bestimmtes Zeichen, eine Zahl oder ein Wort stehen, dann lohnt es sich danach zu suchen. Und wer suchet, der findet in diesem Fall die Startposition des gesuchten Zeichens oder wahlweise alle Positionen, an denen das Zeichen gefunden wurde.
+
+<!-- ####################################################################### -->
+<!-- # Theorie                                                               -->
+<!-- ####################################################################### -->
+
+## Theorie
+
+::: {.callout-note}
+# Codeaufbau
+
+```{r, eval = FALSE}
+# Startposition finden
+<Data Frame>[["<Variable>"]] <- regexpr(<Zahl>/"<Text>", <Data Frame>[["<Variable>"]],
+                                        ignore.case = <FALSE/TRUE>)
+
+# Alle gefundenen Positionen ausgeben
+<Liste> <- gregexpr(<Zahl>/"<Text>", <Data Frame>[["<Variable>"]],
+                    ignore.case = <FALSE/TRUE>)
+
+# Oder innerhalb von "compute."
+<Data Frame> <- <Data Frame> |> compute.(<Variable> = regexpr(<Zahl>/"<Text>", <Variable>,
+                                                              ignore.case = <FALSE/TRUE>))
+```
+:::
+
+::: {.callout-tip}
+# Beispiel
+
+```{r, eval = FALSE}
+dfMeinDatensatz <- dummy_data()
+
+# Testen wir das Ganze mal anhand der Einkommensklassen aus. Zunächst schauen
+# wir uns diese für den Überblick an.
+dfMeinDatensatz |> frequencies(income_class)
+
+# Wir suchen jetzt einfach mal nach dem Wort "under" und schauen uns das Ergebnis an
+dfMeinDatensatz[["PosUnder"]] <- regexpr("under", dfMeinDatensatz[["income_class"]])
+
+# Für die Ausprägungen, die kein Missing sind, und das Wort "under" nicht enthalten,
+# wird -1 ausgegeben. Eine negative Positionsangabe bedeutet also, dass das gesuchte
+# Zeichen nicht gefunden wurde. Ansonsten wird die Position ausgegeben, an der das
+# gefundene Wort beginnt. In unserem Test ist die Zahl immer gleich, da das gesuchte
+# Wort immer an derselben Stelle steht.
+dfMeinDatensatz |> frequencies(PosUnder)
+
+# Wenn wir uns nicht sicher sind, ob ein Wort groß oder klein geschrieben ist, können
+# wir ganz einfach unabhängig davon Einträge finden, indem wir den "ignore.case"
+# Parameter aktivieren.
+dfMeinDatensatz[["PosUnder2"]] <- regexpr("UNDER", dfMeinDatensatz[["income_class"]],
+                                          ignore.case = TRUE)
+
+# Probieren wir dies mal mit der Zahl 1 aus und schauen, was dann herauskommt.
+dfMeinDatensatz[["Pos1"]] <- regexpr(1, dfMeinDatensatz[["income_class"]])
+
+# Hier sieht das Ergebnis ein wenig anders aus. Viele Ausprägungen enthalten diese
+# Zahl gar nicht. Wenn sie doch enthalten ist, kann sie entweder in der Nummerierung
+# vorne stecken, in der Klassenunter- oder -obergrenze.
+# Was dieses Beispiel aber zeigt ist, dass wir so die Möglichkeit haben ein und
+# dasselbe Zeichen auf einen Schlag an individuellen Stellen zu finden.
+dfMeinDatensatz |> frequencies(Pos1)
+
+# Wenn wir es benötigen können wir uns auch alle Fundstellen ausgeben lassen.
+# Da es sich hier beim Rückgabewert um eine Liste handelt, speichern wir diese
+# nicht im Datensatz selber, sondern lassen uns diese separat ausgeben.
+lstPosNull <- gregexpr(0, dfMeinDatensatz[["income_class"]])
+```
+:::
+
+<!-- ####################################################################### -->
+<!-- # Praxis                                                                -->
+<!-- ####################################################################### -->
+
+## Praxis
+
+::: {.callout-warning}
+# Übung
+
+:::: {.columns}
+::: {.column width="25%"}
+![](../../Logo/challenge.png)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+<br>
+
+Und wozu das Ganze? Nun, vielleicht erscheint es jetzt noch nicht logisch, wofür man diese Funktionen benötigt, aber es kommt der Punkt, da muss man herausfinden, an welcher Stelle in einer Zeichenkette ein bestimmtes Zeichen steht, um dieses extrahieren zu können. Machen Sie sich daher ruhig schon mal mit den Funktionen vertraut und finden Sie die Zeichen.
+:::
+::::
+:::
+
+<!-- ####################################################################### -->
+<!-- # Zusätzlich                                                            -->
+<!-- ####################################################################### -->
+
+::: {.callout-note}
+# Das Pferd von hinten aufzäumen
+
+:::: {.columns}
+::: {.column width="73%"}
+<br>
+
+Klingt unlogisch, kann aber manchmal ganz nützlich sein. In den obenstehenden Beispielen suchen wir stets vom Anfang einer Zeichenkette, bis zum Ende. Was ist aber, wenn wir die letzte Fundstelle benötigen und nicht die erste? Sicher, wir könnten alle Fundstellen ausgeben und für jedes Element die letzte selektieren. Oder wir benutzen einfach ein wenig Mathe.
+
+```{r, eval = FALSE}
+dfMeinDatensatz <- dummy_data()
+
+# Nehmen wir noch mal das erste Beispiel von oben und suchen nach dem Wort "under".
+# Wir erhalten vom Start weg die erste Position, an der das Wort vorkommt.
+dfMeinDatensatz[["PosUnder"]] <- regexpr("under", dfMeinDatensatz[["income_class"]])
+
+# Wollen wir hingegen wissen, wie viele Stellen wir vom Ende weg sind, ziehen wir
+# den Fundort einfach von der Anzahl der Zeichen ab.
+dfMeinDatensatz[["PosVomEnde"]] <- nchar(dfMeinDatensatz[["income_class"]]) - 
+                                   dfMeinDatensatz[["PosUnder"]]
+
+# Beachten Sie: Der so berechnete Wert zählt nicht ab dem Buchstaben "u", sondern
+# ab einer Stelle danach. Wollen wir ab "u" Zählen, müssen wir noch 1 abziehen.
+# Das liegt daran, dass die zuerst ermittelte Fundstelle das "u" mitzählt und
+# somit quasi eine Stelle zu wenig abgezogen wird.
+```
+
+Wenn wir wollen, können wir uns sogar unsere [eigene Hilfsfunktion](../12. Automatisierung/Eigene Funktionen.qmd) schreiben, die den lästigen Rechenschritt übernimmt. Das könnte z.B. so aussehen:
+
+```{r, eval = FALSE}
+# Hilfsfunktion bauen
+regexpr_reverse <- function(pattern, text){
+    nchar(text) - (regexpr(pattern, text) - 1)
+}
+
+# Und anwenden
+dfMeinDatensatz <- dummy_data()
+
+dfMeinDatensatz[["PosVomEnde2"]] <- regexpr_reverse("under", dfMeinDatensatz[["income_class"]])
+```
+
+Wie genau das mit den [eigenen Hilfsfunktionen](../12. Automatisierung/Eigene Funktionen.qmd) funktioniert, sehen wir uns noch im Kapitel zur [Automatisierung](../12. Automatisierung/Automatisierung.qmd) genauer an.
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="25%"}
+![](../../Logo/thumbs up.png)
+:::
+::::
+:::
+
+<!-- ####################################################################### -->
+<!-- # Abschluss                                                             -->
+<!-- ####################################################################### -->
+
+## Abschließen
++-------------------+----------+
+| Lektion           | QEWqOF7f |
++-------------------+----------+
+| Übung             | zR7vTq4P |
++-------------------+----------+

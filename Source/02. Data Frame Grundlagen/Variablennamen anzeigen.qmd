@@ -1,0 +1,104 @@
+# Variablennamen anzeigen {.unnumbered}
+
+Wenn man sich schnell mal einen Überblick über die vorhandenen Variablennamen in einem Datensatz verschaffen will, kann man die Funktion `names` nutzen. Diese gibt die Variablennamen als Character Vektor zurück.
+
+<!-- ####################################################################### -->
+<!-- # Theorie                                                               -->
+<!-- ####################################################################### -->
+
+## Theorie
+
+::: {.callout-note}
+# Codeaufbau
+```{r, eval = FALSE}
+<Vektor> <- names(<Data Frame>)
+```
+:::
+
+::: {.callout-tip}
+# Beispiel
+```{r, eval = FALSE}
+dfMeinDatensatz <- dummy_data(100)
+
+# Variablennamen werden extrahiert und in der Konsole ausgegeben
+vekVariablenNamen <- names(dfMeinDatensatz)
+
+print(vekVariablenNamen)
+
+# Oder auch einfach zur direkten Anzeige
+names(dfMeinDatensatz)
+```
+:::
+
+<!-- ####################################################################### -->
+<!-- # Zusätzlich                                                            -->
+<!-- ####################################################################### -->
+
+## Praxis
+
+::: {.callout-note}
+# Ich kann doch auch so im Datensatz gucken
+
+:::: {.columns}
+::: {.column width="73%"}
+<br>
+
+Stimmt, ist oftmals auch der natürlichere Weg: Einfach Daten und Augen auf.
+
+Sich die Variablennamen auf die oben stehende Art ausgeben zu lassen kann in späteren Kapiteln nützlich werden, wenn es darum geht Vorgänge zu [automatisieren](../12. Automatisierung/Automatisierung.qmd). Automatisierung beinhaltet oftmals, dass man Variablennamen nicht explizit aufschreibt, um den Code auf verschiedene Daten anwenden zu können.\
+Hier nur mal ein Beispiel, wie eine [Häufigkeitsauszählung](../07. Einfache Tabellen/Einfache Häufigkeiten1.qmd) aller Merkmale in einem Datensatz von einer expliziten Variante in eine allgemeine überführt werden kann: 
+
+```{r, eval = FALSE}
+dfMeinDatensatz <- dummy_data()
+
+# Explizite Nennung der Variablennamen. Von den stetigen Merkmalen geben wir nur
+# die Summen aus ansonsten erzeugen wir einfache Häufigkeiten.
+dfMeinDatensatz |> frequencies(c("year", "state", "NUTS2", "NUTS3", "household_id",
+                                 "person_id", "number_of_persons", "first_person",
+                                 "age", "sex", "education", "income_class"))
+
+sum(dfMeinDatensatz[["body_height"]],     na.rm = TRUE)
+sum(dfMeinDatensatz[["body_weight"]],     na.rm = TRUE)
+sum(dfMeinDatensatz[["income"]],          na.rm = TRUE)
+sum(dfMeinDatensatz[["expenses"]],        na.rm = TRUE)
+sum(dfMeinDatensatz[["balance"]],         na.rm = TRUE)
+sum(dfMeinDatensatz[["probability"]],     na.rm = TRUE)
+sum(dfMeinDatensatz[["weight"]],          na.rm = TRUE)
+sum(dfMeinDatensatz[["weight_per_year"]], na.rm = TRUE)
+
+# Und nun erstellen wir dieselben Ergebnisse, aber ohne die Variablennamen explizt
+# aufzuschreiben. Dies geschieht über eine Schleife mit der wir Variable für
+# Variable den Datensatz durchlaufen.
+for (Merkmal in names(dfMeinDatensatz)){
+    # Wenn es sich um eine diskrete Variable des Typs character oder integer handelt,
+    # ist sie über eine einfache Häufigkeit auszählbar.
+    # Achtung: Oft sind alle numerischen Variablen als stetige Variablen des Typs
+    #          double hinterlegt, auch wenn sie ganzzahlig sind. Heißt, in der
+    #          Realität muss man sich oft andere Prüf- oder Selektionsmöglichkeiten
+    #          überlegen.
+    if (is.character(dfMeinDatensatz[[Merkmal]]) || is.integer(dfMeinDatensatz[[Merkmal]])){
+        dfMeinDatensatz |> frequencies(Merkmal)
+    }
+    # Im Falle stetiger Variablen werden nur die Summen ausgegeben
+    else{
+        print(paste0(Merkmal, ": ", sum(dfMeinDatensatz[[Merkmal]], na.rm = TRUE)))
+    }
+}
+```
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="25%"}
+![](../../Logo/automation.png)
+:::
+::::
+:::
+
+<!-- ####################################################################### -->
+<!-- # Abschluss                                                             -->
+<!-- ####################################################################### -->
+
+## Abschließen
++-------------------+----------+
+| Lektion           | 9unB8ZoG |
++-------------------+----------+

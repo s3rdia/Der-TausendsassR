@@ -1,0 +1,91 @@
+# Erste und letzte Fälle markieren {.unnumbered}
+
+Den ersten und letzten Fall innerhalb einer Gruppe markieren zu können kann ganz hilfreich sein. Oft sind Merkmale wie "die erste Person im Haushalt" oder Personennummern bereits vorhanden. Was ist aber, wenn diese fehlen und man sie dennoch benötigt? Bei der Erstellung eines solchen Kennzeichens hilft uns der Befehl [mark_case](https://s3rdia.github.io/qol/reference/retain.html), welcher genau diese Aufgabe erfüllt.
+
+<!-- ####################################################################### -->
+<!-- # Theorie                                                               -->
+<!-- ####################################################################### -->
+
+## Theorie
+
+::: {.callout-note}
+# Codeaufbau
+
+```{r, eval = FALSE}
+# Ersten Fall in einer Gruppe markieren
+<Data Frame>[["<Variable>"]] <- <Data Frame> |>
+    mark_case(by = <Variable>, sort = <FALSE/TRUE>)
+
+# Letzten Fall in einer Gruppe markieren
+<Data Frame>[["<Variable>"]] <- <Data Frame> |>
+    mark_case(by = <Variable>, first = FALSE, sort = <FALSE/TRUE>)
+
+# Oder innerhalb von "compute."
+<Data Frame> <- <Data Frame> |>
+    compute.(<Variable> = mark_case(by = <Variable>,                sort = <FALSE/TRUE>),
+             <Variable> = mark_case(by = <Variable>, first = FALSE, sort = <FALSE/TRUE>))
+```
+:::
+
+::: {.callout-tip}
+# Beispiel
+
+```{r, eval = FALSE}
+dfMeinDatensatz <- dummy_data()
+
+# Wenn wir ein Kennzeichen für die erste Person im Haushalt bilden wollen,
+# können wir hierzu einfach die Haushaltsidentifikationsnummer als Gruppenvariable
+# angeben.
+# Hinweis: Die Fälle werden innerhalb der aktuellen Sortierreihenfolge des
+#          Datensatzes markiert. Heißt, ist der Datensatz nicht vorab in der
+#          gewünschten Reihenfolge sortiert, kommt vermutlich auch nicht das
+#          gewünschte Ergebnis heraus.
+dfMeinDatensatz[["ErstePerson"]] <- dfMeinDatensatz |> mark_case(by = household_id)
+
+# Den letzten Fall in einer Gruppe, können wir genauso einfach markieren. Ist vorab
+# eine Sortierung innerhalb einer Variablengruppe nötig, können wir hier ebenfalls
+# wieder den Sortierungsparameter aktivieren und einen Vektor angeben.
+dfMeinDatensatz[["LetzterImKreis"]] <- dfMeinDatensatz |>
+    mark_case(by = c(year, state, NUTS3), first = FALSE, sort = TRUE)
+```
+:::
+
+<!-- ####################################################################### -->
+<!-- # Praxis                                                                -->
+<!-- ####################################################################### -->
+
+## Praxis
+
+::: {.callout-warning}
+# Übung
+
+:::: {.columns}
+::: {.column width="25%"}
+![](../../Logo/challenge.png)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+<br>
+
+Testen Sie es aus und markieren Sie fleißig Fälle.
+:::
+::::
+:::
+
+::: {.callout-warning collapse=true}
+# Lösung
+
+![](../../Logo/grimace.png){fig-align="center"}
+:::
+
+<!-- ####################################################################### -->
+<!-- # Abschluss                                                             -->
+<!-- ####################################################################### -->
+
+## Abschließen
++-------------------+----------+
+| Lektion           | mC4wN5xH |
++-------------------+----------+
+| Übung             | Kj9sF1vL |
++-------------------+----------+

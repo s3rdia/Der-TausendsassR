@@ -1,0 +1,100 @@
+# Suchen und ersetzen {.unnumbered}
+
+Wenn wir uns schon angesehen haben, wie wir Zeichen finden, liegt es nur nahe, dass wir uns auch noch ansehen, wie wir sie ersetzen können. Im Grunde funktioniert es genauso, wie beim Suchen, nur dass wir eine andere Funktion benutzen und zusätzlich angeben müssen, womit unser gesuchter Text ersetzt werden soll.
+
+<!-- ####################################################################### -->
+<!-- # Theorie                                                               -->
+<!-- ####################################################################### -->
+
+## Theorie
+
+::: {.callout-note}
+# Codeaufbau
+
+```{r, eval = FALSE}
+# Nur den zuerst gefundenen Text ersetzen
+<Data Frame>[["<Variable>"]] <- sub("<Suchtext>", "<Ersatztext>", <Data Frame>[["<Variable>"]],
+                                    ignore.case = <FALSE/TRUE>)
+
+# Alle gefundenen Texte ersetzen
+<Data Frame>[["<Variable>"]] <- gsub("<Suchtext>", "<Ersatztext>", <Data Frame>[["<Variable>"]],
+                                     ignore.case = <FALSE/TRUE>)
+
+# Oder innerhalb von "compute."
+<Data Frame> <- <Data Frame> |> compute.(<Variable> = sub("<Suchtext>", "<Ersatztext>", <Data Frame>[["<Variable>"]],
+                                                          ignore.case = <FALSE/TRUE>),
+                                         <Variable> = gsub("<Suchtext>", "<Ersatztext>", <Data Frame>[["<Variable>"]],
+                                                           ignore.case = <FALSE/TRUE>))
+```
+:::
+
+::: {.callout-tip}
+# Beispiel
+
+```{r, eval = FALSE}
+dfMeinDatensatz <- dummy_data()
+
+# Wir nehmen wieder die Einkommensklassen zur Hand
+dfMeinDatensatz |> frequencies(income_class)
+
+# Versuchen wir uns mal an einer kleinen Übersetzung ins Deutsche. Aus "to under"
+# soll "bis unter" werden. Da wir in der vorherigen Lektion beim Finden die Base
+# R Schreibweise genutzt haben, probieren wir es hier mal mit der Schreibweise
+# innerhalb von "compute.".
+dfMeinDatensatz <- dfMeinDatensatz |>
+    compute.(EinkommenKlasse = sub("to under", "bis unter", income_class))
+
+# Die Texte wurden ausgetauscht und gleichzeitig aber auch alle Einträge aus der
+# anzupassenden Variable in eine neue übernommen.
+dfMeinDatensatz |> frequencies(EinkommenKlasse)
+
+# Wenn wir uns nicht sicher sind, ob ein Wort groß oder klein geschrieben ist, können
+# wir auch hier wieder den "ignore.case" Parameter aktivieren.
+dfMeinDatensatz <- dfMeinDatensatz |>
+    compute.(EinkommenKlasse2 = sub("to UNDER", "bis unter", income_class,
+                                   ignore.case = TRUE))
+
+# Schauen wir uns nun auch noch den Unterschied zwischen dem Ersetzen der ersten
+# Fundstelle und allen Fundstellen an. Hierzu ersetzen wir alle Nullen.
+dfMeinDatensatz <- dfMeinDatensatz |>
+    compute.(NullEine =  sub("0", "x", income_class),
+             NullAlle = gsub("0", "x", income_class))
+
+# Schauen wir uns die Ergebnisse an
+dfMeinDatensatz |> frequencies(NullEine, NullAlle)
+```
+:::
+
+<!-- ####################################################################### -->
+<!-- # Praxis                                                                -->
+<!-- ####################################################################### -->
+
+## Praxis
+
+::: {.callout-warning}
+# Übung
+
+:::: {.columns}
+::: {.column width="25%"}
+![](../../Logo/challenge2.png)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+<br>
+
+Versuchen Sie selber – auch gerne wieder mit Ihren eigenen Daten – Textvariablen zu verändern.
+:::
+::::
+:::
+
+<!-- ####################################################################### -->
+<!-- # Abschluss                                                             -->
+<!-- ####################################################################### -->
+
+## Abschließen
++-------------------+----------+
+| Lektion           | JdtDE1oi |
++-------------------+----------+
+| Übung             | LpBcD5xM |
++-------------------+----------+

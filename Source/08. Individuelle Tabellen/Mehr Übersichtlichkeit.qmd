@@ -1,0 +1,253 @@
+# Mehr Übersichtlichkeit {.unnumbered}
+
+Vielleicht haben Sie sich zwischendurch schon gedacht, dass manche Tabellen – gerade die größeren – schnell unübersichtlich wirken können. Dies liegt zum einen daran, dass standardmäßig einige zusätzliche Beschriftungen mit generiert werden und zum anderen, dass wir nur die Variablennamen, statt ordentliche Beschriftungen, zu sehen bekommen. Glücklicherweise können wir dies beeinflussen.
+
+<!-- ####################################################################### -->
+<!-- # Theorie                                                               -->
+<!-- ####################################################################### -->
+
+## Theorie
+
+::: {.callout-note}
+# Codeaufbau
+
+```{r, eval = FALSE}
+<Data Frame> |> any_table(...,
+                          var_labels  = list(<Variable> = "<Text>",
+                                             <Variable> = "<Text>",
+                                             ...),
+                          stat_labels = list(<Statistik> = "<Text>",
+                                             <Statistik> = "<Text>",
+                                             ...),
+                          box         = "<Text>")
+
+# Oder global mit einer weiteren Funktion
+set_labels(<Variable>  = "<Text>",
+           <Variable>  = "<Text>",
+           <Statistik> = "<Text>",
+           <Statistik> = "<Text>",
+           ...)
+
+# Und zum Zurücksetzen
+set_labels(NULL)
+```
+:::
+
+::: {.callout-tip}
+# Beispiel
+
+```{r, eval = FALSE}
+dfMeinDatensatz <- dummy_data()
+
+fmtGeschlecht. <- discrete_format(
+    "Insgesamt" = 1:2,
+    "Männer"    = 1,
+    "Frauen"    = 2)
+
+fmtQualifikation. <- discrete_format(
+    "Insgesamt" = c("low", "middle", "high"),
+    "Gering"    = "low",
+    "Mittel"    = "middle",
+    "Hoch"      = "high")
+
+fmtAlter. <- discrete_format(
+    "Insgesamt"   = 00:100,
+    "unter 18"    = 00:17,
+    "18 – 25"     = 18:24,
+    "25 – 35"     = 25:34,
+    "35 – 55"     = 35:54,
+    "55 – 65"     = 55:64,
+    "65 und mehr" = 65:100)
+
+fmtLand. <- discrete_format(
+    "Insgesamt" = 1:16,
+    "West"      = 1:10,
+    "Ost"       = 11:16)
+
+# Nehmen wir uns zunächst die Variablenlabel vor. Dies sind die Beschriftungen,
+# die man am linken Rand der Tabelle sieht oder oben im Tabellenkopf als
+# Zwischenüberschriften. Mit dem "var_labels" Parameter können wir den dort
+# auftauchenden Variablennamen eine schönere Beschriftung geben.
+dfMeinDatensatz |> any_table(rows    = "sex + education",
+                             columns = "age",
+                             formats = list(sex       = fmtGeschlecht.,
+                                            education = fmtQualifikation.,
+                                            age       = fmtAlter.),
+                             var_labels = list(sex       = "Geschlecht",
+                                               age       = "Alter von ... bis unter ... Jahren",
+                                               education = "Qualifikationsniveau"),
+                             na.rm   = TRUE)
+
+# Wir können Variablen aber nicht nur neu beschriften, sondern die zusätzlichen
+# Beschriftungen auch ganz aus der Tabelle entfernen, um sie kompakter dazustellen.
+# Hierzu belegen wir die Variablen einfach mit einem leeren Label.
+dfMeinDatensatz |> any_table(rows    = "sex + education",
+                             columns = "age",
+                             formats = list(sex       = fmtGeschlecht.,
+                                            education = fmtQualifikation.,
+                                            age       = fmtAlter.),
+                             var_labels = list(sex       = "",
+                                               age       = "",
+                                               education = ""),
+                             na.rm   = TRUE)
+
+# Um die Berechnungsmethoden in der untersten Zeile des Tabellenkopfes neu zu
+# beschriften, nutzen wir den "stat_label" Parameter auf die gleiche Weise.
+dfMeinDatensatz |> any_table(rows        = "sex",
+                             columns     = "state",
+                             statistics  = c("pct_group", "sum", "freq"),
+                             formats     = list(sex   = fmtGeschlecht.,
+                                                state = fmtLand.),
+                             stat_labels = list(sum   = "1000",
+                                                freq  = "Anzahl",
+                                                pct   = "%"),
+                             na.rm       = TRUE)
+
+# Auch hier können wir die Beschriftungen wieder komplett entfernen, was in diesem
+# Fall aber wenig Sinn macht, da wir sonst möglicherweise nicht einwandfrei erkennen
+# können, um welche Berechnungsmethode es sich handelt.
+dfMeinDatensatz |> any_table(rows        = "sex",
+                             columns     = "state",
+                             statistics  = c("pct_group", "sum", "freq"),
+                             formats     = list(sex   = fmtGeschlecht.,
+                                                state = fmtLand.),
+                             stat_labels = list(sum   = "",
+                                                freq  = "",
+                                                pct   = ""),
+                             na.rm       = TRUE)
+
+# Wir können zudem auch wieder die Labels vorab in Objekte speichern und diese dann
+# den Parametern zuweisen. So wirkt die eigentliche Funktion etwas schlanker.
+lstVarLabels <- list(sex   = "",
+                     state = "Region")
+
+lstStatLabels <- list(sum  = "1000",
+                      freq = "Anzahl",
+                      pct  = "%")
+
+dfMeinDatensatz |> any_table(rows        = "sex",
+                             columns     = "state",
+                             statistics  = c("pct_group", "sum", "freq"),
+                             formats     = list(sex   = fmtGeschlecht.,
+                                                state = fmtLand.),
+                             var_labels  = lstVarLabels,
+                             stat_labels = lstStatLabels,
+                             na.rm       = TRUE)
+
+# Diese beiden Labelarten können wir ebenfalls global setzen. Bedenken Sie hierbei
+# wieder, dass nun in jeder Tabelle, in der diese Variablen oder Berechnungsmethoden
+# vorkommen, immer die nachfolgenden Texte gesetzt werden, bis die global gesetzen
+# Beschriftungen wieder zurückesetzt werden.
+set_labels(sex       = "",
+           age       = "Alter von ... bis unter ... Jahren",
+           education = "",
+           sum       = "1000",
+           freq      = "Anzahl",
+           pct       = "%")
+
+# Übrigens kann man auch noch die Box oben links in der Tabelle individuell
+# beschriften. Probieren wir das auch direkt aus.
+dfMeinDatensatz |> any_table(rows       = "sex + education",
+                             columns    = "age",
+                             statistics = c("pct_group", "sum", "freq"),
+                             formats    = list(sex       = fmtGeschlecht.,
+                                               education = fmtQualifikation.,
+                                               age       = fmtAlter.),
+                             box        = "Geschlecht / Qualifikation",
+                             na.rm      = TRUE)
+
+# Und wieder zurücksetzen
+set_labels(NULL)
+```
+:::
+
+Es gibt noch eine spezielle Art der Überschriften für den Tabellenkopf, die wir in der obersten Zeile ergänzen können. Gerade, wenn man z.B. mehrere unterschiedliche [Prozente](Prozentuierung Vol. 1.qmd) abbilden will, kann es schon mal schnell unübersichtlich werden, was genau gemeint ist. Da kann eine kleine Zusatzinformation nicht schaden. Um dies zu ermöglichen, gibt es die `block` Schlüsselwörter im `var_labels` Parameter.
+
+::: {.callout-note}
+# Codeaufbau
+
+```{r, eval = FALSE}
+<Data Frame> |> any_table(...,
+                          var_labels = list(block1 = "<Text>",
+                                            block2 = "<Text>",
+                                            ...))
+```
+:::
+
+::: {.callout-tip}
+# Beispiel
+
+```{r, eval = FALSE}
+dfMeinDatensatz <- dummy_data()
+
+fmtGeschlecht. <- discrete_format(
+    "Insgesamt" = 1:2,
+    "Männer"    = 1,
+    "Frauen"    = 2)
+
+fmtQualifikation. <- discrete_format(
+    "Insgesamt" = c("low", "middle", "high"),
+    "Gering"    = "low",
+    "Mittel"    = "middle",
+    "Hoch"      = "high")
+
+fmtLand. <- discrete_format(
+    "Insgesamt" = 1:16,
+    "West"      = 1:10,
+    "Ost"       = 11:16)
+
+# Wir nutzen im "var_labels" Parameter die Schlüsselbegriffe "block1" bis "blockn",
+# um zusätzliche Überschriften in der ersten Zeile des Tabellenkopfes zu generieren.
+# Für jeden Block einer Berechnungsmethode wird dann eine Überschrift wie angegeben
+# gesetzt.
+dfMeinDatensatz |> any_table(rows       = "sex + state",
+                             columns    = "education",
+                             pct_group  = c("row_pct", "col_pct", "state"),
+                             formats    = list(sex       = fmtGeschlecht.,
+                                               state     = fmtLand.,
+                                               education = fmtQualifikation.),
+                             var_labels = list(block1 = "Zeilenprozente",
+                                               block2 = "Spaltenprozente",
+                                               block3 = "Prozente innerhalb der Region"),
+                             na.rm      = TRUE)
+```
+:::
+
+<!-- ####################################################################### -->
+<!-- # Praxis                                                                -->
+<!-- ####################################################################### -->
+
+## Praxis
+
+::: {.callout-warning}
+# Übung
+
+:::: {.columns}
+::: {.column width="25%"}
+[![](../../Logo/special/korean.png "zR5pL8jF")](https://raw.githubusercontent.com/s3rdia/Der-TausendsassR/refs/heads/main/rewards/61VjXvG31iWO.png)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="46%"}
+<br>
+
+Was macht eigentlich die [wahre Schönheit](https://www.youtube.com/watch?v=BhP1eYQ5Pxk) einer Tabelle aus? Ist es rein die Optik oder sind es doch mehr die inneren Werte? Oder vielleicht eine Kombination aus beidem? Wie dem auch sei, Sie sollten sich auch hier wieder mit den verschiedenen Gestaltungsmöglichkeiten vertraut machen und fleißig herumexperimentieren.
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="25%"}
+![](../../Logo/grimace2.png)
+:::
+::::
+:::
+
+<!-- ####################################################################### -->
+<!-- # Abschluss                                                             -->
+<!-- ####################################################################### -->
+
+## Abschließen
++-------------------+----------+
+| Lektion           | erAY4JIV |
++-------------------+----------+
+| Übung             | tG3sF7vB |
++-------------------+----------+

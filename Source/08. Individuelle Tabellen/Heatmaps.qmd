@@ -1,0 +1,186 @@
+# Heatmaps {.unnumbered}
+
+Wie wir unsere [Tabellen übersichtlicher gestalten](Mehr Übersichtlichkeit.qmd), haben wir gerade gesehen. Schauen wir uns nun noch an, wie wir sie noch "heißer" machen können. Es ist nämlich möglich über die Ergebnisse direkt eine Heatmap zu legen, soll heißen, die Ergebnisse werden mit einer bedingten Formatierung belegt, die uns veranschaulicht, wo größere und kleinere Werte zu finden sind. Hierbei gibt es verschiedene Möglichkeiten, die wir uns einmal anschauen.
+
+<!-- ####################################################################### -->
+<!-- # Theorie                                                               -->
+<!-- ####################################################################### -->
+
+## Theorie
+
+::: {.callout-note}
+# Codeaufbau
+
+```{r, eval = FALSE}
+<Data Frame> |>
+    any_table(...,
+              style = excel_output_style(as_heatmap           = <FALSE/TRUE>,
+                                         heatmap_region       = "table"/"column_block"/"column"/"row"/"row_block",
+                                         heatmap_low_color    = "<Hex Color>",
+                                         heatmap_middle_color = "<Hex Color>",
+                                         heatmap_high_color   = "<Hex Color>"))
+```
+:::
+
+::: {.callout-tip}
+# Beispiel
+
+```{r, eval = FALSE}
+dfMeinDatensatz <- dummy_data()
+
+fmtGeschlecht. <- discrete_format(
+    "Männer"    = 1,
+    "Frauen"    = 2)
+
+fmtAlter. <- discrete_format(
+    "unter 18"        = 00:17,
+    "18 bis unter 25" = 18:24,
+    "25 bis unter 35" = 25:34,
+    "35 bis unter 55" = 35:54,
+    "55 bis unter 65" = 55:64,
+    "65 und mehr"     = 65:100)
+
+fmtLand. <- discrete_format(
+    "West"      = 1:10,
+    "Ost"       = 11:16)
+
+set_labels(age   = "",
+           sex   = "",
+           state = "",
+           year  = "")
+
+# Wir erstellen uns zunächst eine einfache Tabelle, um die Standardausführung der
+# Heatmap gut erkennen zu können. Wir schalten zunächst einfach mal die Heatmap an,
+# diese wird dann über die gesamte Tabelle gelegt.
+dfMeinDatensatz |>
+    any_table(rows      = "age",
+              columns   = "sex",
+              pct_group = "age",
+              formats   = list(sex = fmtGeschlecht.,
+                               age = fmtAlter.),
+              style     = excel_output_style(as_heatmap = TRUE),
+              na.rm     = TRUE)
+
+# Nehmen wir nun ein paar Berechnungsmethoden hinzu und schauen uns das Bild nochmal an
+dfMeinDatensatz |>
+    any_table(rows       = "age",
+              columns    = "sex",
+              statistics = c("pct_group", "sum", "freq"),
+              pct_group  = "age",
+              weight     = weight,
+              formats    = list(sex = fmtGeschlecht.,
+                                age = fmtAlter.),
+              style      = excel_output_style(as_heatmap = TRUE),
+              na.rm      = TRUE)
+
+# Sie werden feststellen, dass die Heatmap nun etwas merkwürdig aussieht, was in
+# der Natur der Sache liegt. Die hochgerechneten Werte sind klar am höchsten, während
+# die Prozente am niedrigsten sind. Also braucht es eine andere Kennzeichnungsmethode.
+# Wir können die Werte z.B. innerhalb der jeweiligen Blöcke einfärben.
+dfMeinDatensatz |>
+    any_table(rows       = "age",
+              columns    = "sex",
+              statistics = c("pct_group", "sum", "freq"),
+              pct_group  = "age",
+              weight     = weight,
+              formats    = list(sex = fmtGeschlecht.,
+                                age = fmtAlter.),
+              style      = excel_output_style(as_heatmap     = TRUE,
+                                              heatmap_region = "column_block"),
+              na.rm      = TRUE)
+
+# Wir können auch jede Spalte individuell markieren lassen
+dfMeinDatensatz |>
+    any_table(rows       = "age",
+              columns    = "sex",
+              statistics = c("pct_group", "sum", "freq"),
+              pct_group  = "age",
+              weight     = weight,
+              formats    = list(sex = fmtGeschlecht.,
+                                age = fmtAlter.),
+              style      = excel_output_style(as_heatmap     = TRUE,
+                                              heatmap_region = "column"),
+              na.rm      = TRUE)
+
+# Oder auch jede Zeile, dafür ändern wir aber unsere Tabelle kurz ab, um das Ergebnis
+# besser sehen zu können.
+dfMeinDatensatz |>
+    any_table(rows       = "age",
+              columns    = "sex + state",
+              pct_group  = "age",
+              formats    = list(sex   = fmtGeschlecht.,
+                                age   = fmtAlter.,
+                                state = fmtLand.),
+              style      = excel_output_style(as_heatmap     = TRUE,
+                                              heatmap_region = "row"),
+              na.rm      = TRUE)
+
+# Zuletzt können wir auch noch eine Einfärbung pro Oberkategorie der Zeilenmerkmale
+# vornehmen, wenn wir eine verschachtelte Situation haben
+dfMeinDatensatz |>
+    any_table(rows       = "age + state",
+              columns    = "sex",
+              pct_group  = "age",
+              formats    = list(sex   = fmtGeschlecht.,
+                                age   = fmtAlter.,
+                                state = fmtLand.),
+              style      = excel_output_style(as_heatmap     = TRUE,
+                                              heatmap_region = "row_block"),
+              na.rm      = TRUE)
+
+# Und wer es ein wenig bunter mag, stellt die Farben selber ein, gerne auch global
+set_style_options(as_heatmap           = TRUE,
+                  heatmap_region       = "column_block",
+                  heatmap_low_color    = "3E1768",
+                  heatmap_middle_color = "FDC80B",
+                  heatmap_high_color   = "B40A06")
+
+dfMeinDatensatz |>
+    any_table(rows       = "age + education",
+              columns    = "sex + state + year",
+              statistics = c("pct_group", "sum", "freq"),
+              weight     = weight,
+              formats    = list(state = fmtLand.,
+                                age   = fmtAlter.,
+                                sex   = fmtGeschlecht.),
+              na.rm      = TRUE)
+
+# Und wieder zurücksetzen
+reset_style_options()
+set_labels(NULL)
+```
+:::
+
+<!-- ####################################################################### -->
+<!-- # Praxis                                                                -->
+<!-- ####################################################################### -->
+
+## Praxis
+
+::: {.callout-warning}
+# Übung
+
+:::: {.columns}
+::: {.column width="25%"}
+[![](../../Logo/special/burn.png "7jSm8eX4")](https://www.youtube.com/watch?v=s85jmvqQIrk)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+<br>
+
+Sie sind dran, bringen Sie Ihre Tabellen zum Brennen! Probieren Sie die Optionen alle mal durch und schauen sich auch an, was passiert, wenn man Multilabels einsetzt. 
+:::
+::::
+:::
+
+<!-- ####################################################################### -->
+<!-- # Abschluss                                                             -->
+<!-- ####################################################################### -->
+
+## Abschließen
++-------------------+----------+
+| Lektion           | 9bx2xKtQ |
++-------------------+----------+
+| Übung             | vMN3xHD9 |
++-------------------+----------+

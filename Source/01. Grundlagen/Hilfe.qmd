@@ -1,0 +1,38 @@
+# Hilfe {.unnumbered}
+
+![](../../Logo/open arms.png){style="float:right" width=30%}
+
+Wenn man nun Pakete installiert und geladen hat, wird man sich fragen: Und jetzt? Woher weiß ich, [welche Befehle es gibt](https://s3rdia.github.io/qol/reference/index.html)? Woher weiß ich, welchen Befehl ich wie anwenden muss? Hierfür gibt es in jedem Paket und für jeden Befehl eines Pakets eine extra Hilfe Seite. Um diese Hilfeseiten aufrufen zu können, kann man den Namen des Pakets oder Funktionsnamen mit einem vorangestellten ? versehen und diesen "Befehl" ausführen. Es reicht vollkommen, wenn man dies z.B. in [RStudio](https://posit.co/download/rstudio-desktop) unten in der Konsole eingibt und Enter drückt.
+
+Für den Fall, dass man einen Befehlsnamen nicht genau kennt, aber ein bestimmtes Schlagwort im Kopf hat, kann man auch zwei ?? schreiben, um eine Auflistung sämtlicher Befehle zu bekommen, auf die das Schlagwort zutreffen könnte.
+
+<br>
+
+::: {.callout-note}
+# Codeaufbau
+
+```{r, eval = FALSE}
+?<Paketname>
+?<Befehlsname>
+??<Schlagwort>
+```
+:::
+
+::: {.callout-tip}
+# Beispiel
+
+```{r, eval = FALSE}
+?qol
+?any_table
+??join
+```
+:::
+
+<!-- ####################################################################### -->
+<!-- # Abschluss                                                             -->
+<!-- ####################################################################### -->
+
+## Abschließen
++-------------------+----------+
+| Lektion           | Tx0eBem6 |
++-------------------+----------+

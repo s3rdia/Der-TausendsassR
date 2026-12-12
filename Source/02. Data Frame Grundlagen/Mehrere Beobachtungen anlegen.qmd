@@ -1,0 +1,447 @@
+# Mehrere Beobachtungen anlegen {.unnumbered}
+
+In dem Befehl `data.frame` können direkt mehrere Beobachtungen und auch Variablen angelegt werden. Dies bietet sich an, um z.B. kleine Testdatensätze zu erstellen. Variablennamen werden in die Klammer geschrieben, gefolgt von den gewünschten Ausprägungen.
+
+<!-- ####################################################################### -->
+<!-- # Theorie                                                               -->
+<!-- ####################################################################### -->
+
+## Theorie
+
+::: {.callout-note}
+# Codeaufbau
+
+```{r, eval = FALSE}
+<Data Frame> <- data.frame(<Variable> = c(<Wert>, <Wert>, ...),
+                           <Variable> = c(<Wert>, <Wert>, ...),
+                           ...)
+```
+:::
+
+::: {.callout-tip}
+# Beispiel
+
+```{r, eval = FALSE}
+# Werden Variablen in der Form angelegt, so muss jede Variable die gleiche Anzahl
+# an Elementen aufweisen.
+dfMeinDatensatz <- data.frame(Personen   = 1:5,
+                              Buchstaben = c("a", "b", "c", "d", "e"),
+                              Logisch    = c(TRUE, FALSE, TRUE, FALSE, TRUE))
+```
+:::
+
+<!-- ####################################################################### -->
+<!-- # Praxis                                                                -->
+<!-- ####################################################################### -->
+
+## Praxis
+
+::: {.callout-warning}
+# Übung
+
+:::: {.columns}
+::: {.column width="25%"}
+![](../../Logo/challenge2.png)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+<br>
+
+Legen Sie einen Datensatz mit dem Namen "Bauernhof" an, welcher folgende Variablen enthält:
+
+* Der Bauernhof soll 3 Ställe haben.
+* Im ersten Stall sind 5 Hühner, im zweiten 3 Schweine und im letzten 2 Kühe.
+* Die Tiere erhalten pro Stall eine laufende Nummer, immer wieder bei 1 neu beginnend.
+* Das jeweils erste Tier im Stall soll zusätzlich ein logisches Kennzeichen erhalten.
+
+Herausforderungen:
+
+1. Erstelle den obenstehenden Datensatz, aber die Werte der Tiere sind mit 100 multipliziert. Also 500 Hühner, 300 Schweine und 200 Kühe.
+2. Erstelle den Datensatz aus Herausforderung 1, aber es gelten folgende Regeln:
+    * Jede Ziffer (0-9) darf nur einmal im gesamten Code benutzt werden. Schreibt man z.B. irgendwo explizit "Stall 1", darf nirgendwo sonst noch einmal die 1 vorkommen. Selbst in 500 wäre schon zwei mal die 0 drin.
+    * Die Wörter TRUE und FALSE dürfen nicht im Code vorkommen. Auch nicht in der abgekürzten Version T und F.
+3. Erstelle den Datensatz aus Herausforderung 1, aber es darf keine einzige Zahl verwendet werden.
+4. Erstelle den Datensatz aus Herausforderung 1, aber die Befehle "data.frame", "data.table", "tibble" – oder wie sie alle heißen – dürfen nicht benutzt werden.
+:::
+::::
+:::
+
+::: {.callout-warning collapse=true}
+# Lösung
+
+:::: {.columns}
+::: {.column width="25%"}
+<br>
+
+![](../../Logo/bow.png)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+```{r, eval = FALSE}
+# Im einfachsten Falle listen wir die Angaben einfach nacheinander auf
+dfBauernhof <- data.frame(Stall      = c("Stall 1", "Stall 1", "Stall 1", "Stall 1", "Stall 1",
+                                         "Stall 2", "Stall 2", "Stall 2",
+                                         "Stall 3", "Stall 3"),
+                          Tier       = c("Huhn", "Huhn", "Huhn", "Huhn", "Huhn",
+                                         "Schwein", "Schwein", "Schwein",
+                                         "Kuh", "Kuh"),
+                          LfdNr      = c(1, 2, 3, 4, 5,
+                                         1, 2, 3,
+                                         1, 2),
+                          ErstesTier = c(TRUE, FALSE, FALSE, FALSE, FALSE,
+                                         TRUE, FALSE, FALSE,
+                                         TRUE, FALSE))
+```
+:::
+::::
+:::
+
+<!-- ####################################################################### -->
+<!-- # Herausforderung 1                                                     -->
+<!-- ####################################################################### -->
+
+### Herausforderung 1
+
+::: {.callout-tip collapse=true}
+# Tipps
+
+:::: {.columns}
+::: {.column width="25%"}
+![](../../Logo/thinking.png)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+<br>
+Vermutlich hat niemand Lust darauf, 1000 Tiere manuell einzugeben, plus die übrigen Variablen noch dazu. Es müsste doch eine Möglichkeit geben, wie man ein Wort beliebig oft wiederholen kann.
+:::
+::::
+:::
+
+::: {.callout-note collapse=true}
+# Blaupause
+
+:::: {.columns}
+::: {.column width="25%"}
+![](../../Logo/distant look.png)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+<br>
+Schauen Sie sich einmal die Funktion `rep` an.
+:::
+::::
+:::
+
+
+::: {.callout-important collapse=true}
+# Lösung
+
+:::: {.columns}
+::: {.column width="25%"}
+
+![](../../Logo/selfconfident.png)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+```{r, eval = FALSE}
+# Um Ausprägungen mehrfach zu wiederholen, können wir uns des Befehls "rep" bedienen.
+# Hier gibt man einfach an, welche Ausprägung wie oft wiederholt werden soll.
+dfBauernhof <- data.frame(Stall      = c(rep("Stall 1", 500),
+                                         rep("Stall 2", 300),
+                                         rep("Stall 3", 200)),
+                          Tier       = c(rep("Huhn",    500),
+                                         rep("Schwein", 300),
+                                         rep("Kuh",     200)),
+                          LfdNr      = c(1:500, 1:300, 1:200),
+                          ErstesTier = c(TRUE, rep(FALSE, 499),
+                                         TRUE, rep(FALSE, 299),
+                                         TRUE, rep(FALSE, 199)))
+```
+:::
+::::
+:::
+
+<!-- ####################################################################### -->
+<!-- # Herausforderung 2                                                     -->
+<!-- ####################################################################### -->
+
+### Herausforderung 2
+
+::: {.callout-tip collapse=true}
+# Tipps
+
+:::: {.columns}
+::: {.column width="25%"}
+![](../../Logo/confused2.png)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+<br>
+Wenn man Zahlen nicht wirklich schreiben darf, muss man einen Weg finden, Sie anderweitig doch nutzbar zu machen. Vielleicht kann man Sie in eine andere Form überführen, um sie wiederverwendbar zu machen.\
+Diese zweite Bedingung, dass TRUE und FALSE nicht benutzt werden dürfen, ist auch etwas nervig. Wo hat man diese beiden Wörter noch mal als Ergebnis gesehen?
+:::
+::::
+:::
+
+::: {.callout-note collapse=true}
+# Blaupause
+
+:::: {.columns}
+::: {.column width="25%"}
+![](../../Logo/clever.png)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+<br>
+Zahlen können in Variablen gespeichert werden und Variablen kann man wiederverwenden. Man kann mit ihnen sogar rechnen, hier können Sie sich im Kapitel [Rechenoperationen](Rechenoperationen.qmd) Beispiele ansehen.\
+TRUE und FALSE erhält man als Ergebnis einer [Bedingung](../01. Grundlagen/Operatoren.qmd). Heißt, man muss sich anstelle der Wörter zwei Bedingungen ausdenken, die wahr oder falsch sind.
+:::
+::::
+:::
+
+
+::: {.callout-important collapse=true}
+# Lösung
+
+:::: {.columns}
+::: {.column width="25%"}
+![](../../Logo/selfconfident2.png)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+```{r, eval = FALSE}
+# Hier geht es darum sich zu überlegen, wie man Zahlen wiederverwendbar macht, ohne
+# dass man sie wiederholt aufschreiben muss. Dazu werden bestimmte Zahlen erstmal
+# in Variablen geschrieben.
+Eins <- 1
+Zwei <- 2
+Drei <- 3
+Fünf <- 5
+
+# Die größeren Zahlen können wir nun durch mathematische Berechnungen herstellen.
+Zehn <- Zwei * Fünf
+
+ZweiHundert <- Zwei * Zehn * Zehn
+DreiHundert <- Drei * Zehn * Zehn
+FünfHundert <- Fünf * Zehn * Zehn
+
+# Jetzt können wir dasselbe Vorgehen, wie aus Herausforderung 1 nutzen, um den
+# Datensatz zusammenzubauen. Bei der Nummerierung der Ställe muss darauf geachtet
+# werden, dass hier ebenfalls keine Zahlen verwendet werden können, da diese oben
+# bereits genutzt wurden. Also verknüpfen wir das Wort "Stall" über "paste0" mit
+# den hinterlegten Werten aus den Variablen.
+dfBauernhof <- data.frame(Stall = c(rep(paste0("Stall ", Eins), FünfHundert),
+                                    rep(paste0("Stall ", Zwei), DreiHundert),
+                                    rep(paste0("Stall ", Drei), ZweiHundert)),
+                          Tier  = c(rep("Huhn",    FünfHundert),
+                                    rep("Schwein", DreiHundert),
+                                    rep("Kuh",     ZweiHundert)),
+                          LfdNr = c(Eins:FünfHundert,
+                                    Eins:DreiHundert,
+                                    Eins:ZweiHundert))
+
+# Da wir TRUE und FALSE nicht benutzen dürfen, müssen wir anders an diese Wörter
+# herankommen. Da die Ergebnisse von Bedingungen immer in TRUE oder FALSE enden,
+# können wir uns diese zunutze machen. Erstmal setzen wir alle Werte auf FALSE
+# mit einer Bedingung, die immer falsch ist.
+dfBauernhof[["ErstesTier"]] <- Eins == Zwei
+
+# Im nächsten Schritt setzen wir die ersten Fälle pro Stall jeweils auf TRUE,
+# mit einer Bedingung, die immer wahr ist.
+dfBauernhof[dfBauernhof[["LfdNr"]] == Eins, "ErstesTier"] <- Eins == Eins
+```
+:::
+::::
+:::
+
+<!-- ####################################################################### -->
+<!-- # Herausforderung 3                                                     -->
+<!-- ####################################################################### -->
+
+### Herausforderung 3
+
+::: {.callout-tip collapse=true}
+# Tipps
+
+:::: {.columns}
+::: {.column width="25%"}
+![](../../Logo/confused.png)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+<br>
+Zählen ohne Zahlen hört sich erstmal nicht sonderlich intuitiv an, kann aber ganz nützlich sein. Was könnte man denn im Hintergrund zählen lassen und im Ergebnis weiterverwenden?
+:::
+::::
+:::
+
+::: {.callout-note collapse=true}
+# Blaupause
+
+:::: {.columns}
+::: {.column width="25%"}
+![](../../Logo/clever2.png)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+<br>
+Diese Herausforderung funktioniert im Grunde, wie die davor. Man schreibt am Anfang nur nicht explizit Zahlen auf, sondern [zählt Buchstaben](../10. Textvariablen/Anzahl der Zeichen.qmd).
+:::
+::::
+:::
+
+
+::: {.callout-important collapse=true}
+# Lösung
+
+:::: {.columns}
+::: {.column width="25%"}
+![](../../Logo/dance.png)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+```{r, eval = FALSE}
+# Die Aufgabe kann mit demselben Vorgehen gelöst werden, wie Herausforderung 2,
+# nur dass man zu Beginn keine festen Zahlen angibt, sondern Zeichen zählt.
+# Das zu zählende Zeichen ist beliebig, es muss nur die entsprechende Anzahl
+# angegeben werden. So umgehen wir jede Zahl.
+Eins <- nchar("a")
+Zwei <- nchar("ab")
+Drei <- nchar("abc")
+Fünf <- nchar("abcde")
+
+# Die größeren Zahlen können wir nun durch mathematische Berechnungen herstellen.
+Zehn <- Zwei * Fünf
+
+ZweiHundert <- Zwei * Zehn * Zehn
+DreiHundert <- Drei * Zehn * Zehn
+FünfHundert <- Fünf * Zehn * Zehn
+
+# Jetzt können wir dasselbe Vorgehen, wie aus Herausforderung 1 nutzen, um den
+# Datensatz zusammenzubauen. Bei der Nummerierung der Ställe muss darauf geachtet
+# werden, dass hier ebenfalls keine Zahlen verwendet werden können, da diese oben
+# bereits genutzt wurden. Also verknüpfen wir das Wort "Stall" über "paste0" mit
+# den hinterlegten Werten aus den Variablen.
+dfBauernhof <- data.frame(Stall = c(rep(paste0("Stall ", Eins), FünfHundert),
+                                    rep(paste0("Stall ", Zwei), DreiHundert),
+                                    rep(paste0("Stall ", Drei), ZweiHundert)),
+                          Tier  = c(rep("Huhn",    FünfHundert),
+                                    rep("Schwein", DreiHundert),
+                                    rep("Kuh",     ZweiHundert)),
+                          LfdNr = c(Eins:FünfHundert,
+                                    Eins:DreiHundert,
+                                    Eins:ZweiHundert))
+
+# Da wir TRUE und FALSE nicht benutzen dürfen, müssen wir anders an diese Wörter
+# herankommen. Da die Ergebnisse von Bedingungen immer in TRUE oder FALSE enden,
+# können wir uns diese zunutze machen. Erstmal setzen wir alle Werte auf FALSE
+# mit einer Bedingung, die immer falsch ist.
+dfBauernhof[["ErstesTier"]] <- Eins == Zwei
+
+# Im nächsten Schritt setzen wir die ersten Fälle pro Stall jeweils auf TRUE,
+# mit einer Bedingung, die immer wahr ist.
+dfBauernhof[dfBauernhof[["LfdNr"]] == Eins, "ErstesTier"] <- Eins == Eins
+```
+:::
+::::
+:::
+
+<!-- ####################################################################### -->
+<!-- # Herausforderung 4                                                     -->
+<!-- ####################################################################### -->
+
+### Herausforderung 4
+
+::: {.callout-tip collapse=true}
+# Tipps
+
+:::: {.columns}
+::: {.column width="25%"}
+![](../../Logo/thinking.png)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+<br>
+Wenn man den Data Frame nicht direkt erzeugen darf, geht das denn vielleicht indirekt im Nachhinein?
+:::
+::::
+:::
+
+::: {.callout-note collapse=true}
+# Blaupause
+
+:::: {.columns}
+::: {.column width="25%"}
+![](../../Logo/open arms.png)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+<br>
+Objekttypen lassen sich auch in andere umwandeln. Oft reicht es, wenn man das Wort `as` vor den Objekttypen setzt, z.B. `as.numeric`, `as.character`, `as.data.frame`.
+:::
+::::
+:::
+
+
+::: {.callout-important collapse=true}
+# Lösung
+
+:::: {.columns}
+::: {.column width="25%"}
+![](../../Logo/hang loose.png)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+```{r, eval = FALSE}
+# Wenn wir nicht direkt einen Data Frame anlegen können, dann müssen die Vektoren
+# einzeln anlegen und nachträglich in einen Data Frame umgewandelt werden.
+vekStall      <- c(rep("Stall 1", 500), rep("Stall 2", 300), rep("Stall 3", 200))
+vekTier       <- c(rep("Huhn",    500), rep("Schwein", 300), rep("Kuh",     200))
+vekLfdNr      <- c(1:500, 1:300, 1:200)
+vekErstesTier <- c(TRUE, rep(FALSE, 499), TRUE, rep(FALSE, 299), TRUE, rep(FALSE, 199))
+
+# Vektoren werden in eine Liste übertragen
+lstVektoren <- list(Stall      = vekStall,
+                    Tier       = vekTier,
+                    LfdNr      = vekLfdNr,
+                    ErstesTier = vekErstesTier)
+
+# Die Liste wird in einen Data Frame umgewandelt
+dfBauernhof <- as.data.frame(lstVektoren)
+```
+:::
+::::
+:::
+
+<!-- ####################################################################### -->
+<!-- # Abschluss                                                             -->
+<!-- ####################################################################### -->
+
+## Abschließen
++-------------------+----------+
+| Lektion           | SsRkh6DJ |
++-------------------+----------+
+| Übung             | ffVyBkun |
++-------------------+----------+
+| Herausforderung 1 | 0N8NoaL5 |
++-------------------+----------+
+| Herausforderung 2 | VvKYGXAl |
++-------------------+----------+
+| Herausforderung 3 | 2vpDnCFj |
++-------------------+----------+
+| Herausforderung 4 | 7f5hRl9x |
++-------------------+----------+

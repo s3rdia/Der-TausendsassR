@@ -1,0 +1,151 @@
+# Werte runden {.unnumbered}
+
+Im Ergebnis will man oft Werte mit einer bestimmten, endlichen Zahl an Nahckommastellen stehen haben, um keine Genauigkeit vorzutäuschen, die nicht vorhanden ist. Daher sollten Werte in der Regel gerundet ausgegeben werden. Die Funktionen zur [Tabellenausgabe](../07. Einfache Tabellen/Einfache Tabellen.qmd) aus dem Paket [qol](https://s3rdia.github.io/qol/index.html) erledigen diesen Vorgang meist automatisch, es kann aber zu Situationen kommen, in denen man selber Hand anlegen muss.
+
+Um Werte manuell zu runden wird die Funktion [round_values](https://s3rdia.github.io/qol/reference/round_values.html) genutzt. Diese Funktion wendet das kaufmännische Runden, nicht nur auf einzelne Werte, sondern auch auf ganze Vektoren an. 
+
+<!-- ####################################################################### -->
+<!-- # Theorie                                                               -->
+<!-- ####################################################################### -->
+
+## Theorie
+
+::: {.callout-note}
+# Codeaufbau
+```{r, eval = FALSE}
+# Für Vektoren
+<Vektor> <- round_values(<Vektor>, <Anzahl der Nachkommastellen>)
+
+# Innerhalb eines Datensatzes
+<Data Frame>[["<Variable>"]] <- <Data Frame>[["<Variable>"]] |> 
+                                    round_values(<Anzahl der Nachkommastellen>)
+```
+:::
+
+::: {.callout-tip}
+# Beispiel
+```{r, eval = FALSE}
+# Vektor runden.
+# ACHTUNG: Es kann durchaus passieren, dass z.B. RStudio die Werte in der Objektübersicht
+#          gerundet anzeigt, obwohl die Werte noch gar nicht gerundet sind. Wenn
+#          man den Vektor vekUnrund explizit in der Konsole ausgibt, sieht man
+#          die vollständigen Werte.
+vekUnrund <- c(-0.54321, -0.49876, 0.17654, 0.49911, 0.51234, 1.54964, 2.51357)
+vekRund1  <- round_values(vekUnrund)
+vekRund2  <- round_values(vekUnrund, 1)
+vekRund3  <- round_values(vekUnrund, 2)
+vekRund4  <- round_values(vekUnrund, 3)
+vekRund5  <- round_values(vekUnrund, 4)
+
+# Variable in einem Datensatz runden
+dfMeinDatensatz <- dummy_data()
+
+dfMeinDatensatz[["EinkommenRund0"]] <- dfMeinDatensatz[["income"]] |> round_values()
+dfMeinDatensatz[["EinkommenRund2"]] <- dfMeinDatensatz[["income"]] |> round_values(2)
+```
+:::
+
+Es gibt noch eine weitere Möglichkeit, um Werte zu runden, und zwar, wenn man Werte auf ein bestimmtes Vielfaches runden will. Das Prinzip ist dasselbe, wie oben beim Runden auf eine bestimmte Zahl an Nachkommastellen. Einfach das gewünschte Vielfache angeben und los geht es.
+
+::: {.callout-note}
+# Codeaufbau
+```{r, eval = FALSE}
+# Für Vektoren
+<Vektor> <- round_values(<Vektor>, multiple = <Vielfaches>)
+
+# Innerhalb eines Datensatzes
+<Data Frame>[["<Variable>"]] <- <Data Frame>[["<Variable>"]] |> 
+                                    round_values(multiple = <Vielfaches>)
+```
+:::
+
+::: {.callout-tip}
+# Beispiel
+```{r, eval = FALSE}
+# Vektor auf ein Vielfaches runden
+vekUnrund <- c(0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10)
+vekRund1  <- round_values(vekUnrund, multiple =  2)
+vekRund2  <- round_values(vekUnrund, multiple =  3)
+vekRund3  <- round_values(vekUnrund, multiple =  5)
+vekRund4  <- round_values(vekUnrund, multiple = 10)
+
+# Variable in einem Datensatz auf ein Vielfaches runden
+dfMeinDatensatz <- dummy_data()
+
+dfMeinDatensatz[["EinkommenRund05"]]  <- dfMeinDatensatz[["income"]] |> round_values(multiple = 0.5)
+dfMeinDatensatz[["EinkommenRund100"]] <- dfMeinDatensatz[["income"]] |> round_values(multiple = 100)
+dfMeinDatensatz[["EinkommenRund500"]] <- dfMeinDatensatz[["income"]] |> round_values(multiple = 500)
+```
+:::
+
+Hat man in einem Datensatz mal mehrere Variablen, die man auf dieselbe Weise runden muss, so kann man dies auch auf einen Schlag erledigen. Hierbei kommt die Funktion [round_multi](https://s3rdia.github.io/qol/reference/round_values.html) zum Einsatz. Sie funktioniert im Grunde so, wie die Funktion zuvor, bloß, dass sie mehrere Variablen auf einmal aufnehmen und diese – falls gewünscht – auch direkt in neue Variablen speichern kann.
+
+::: {.callout-note}
+# Codeaufbau
+```{r, eval = FALSE}
+# Variable in einem Datensatz runden
+<Data Frame>[["<Variable>"]] <- <Data Frame>[["<Variable>"]] |> 
+    round_multi(variables = c(<Variable>, <Variable>, ...),
+                new_names = c(<Neue Variable>, <Neue Variable>, ...),
+                digits    = <Anzahl der Nachkommastellen>)
+
+# Variable in einem Datensatz auf ein Vielfaches runden
+<Data Frame>[["<Variable>"]] <- <Data Frame>[["<Variable>"]] |> 
+    round_multi(variables = c(<Variable>, <Variable>, ...),
+                new_names = c(<Neue Variable>, <Neue Variable>, ...),
+                multiple  = <Vielfaches>)
+```
+:::
+
+::: {.callout-tip}
+# Beispiel
+```{r, eval = FALSE}
+dfMeinDatensatz <- dummy_data()
+
+# Mehrere Variablen in einem Datensatz runden
+dfMeinDatensatz  <- dfMeinDatensatz |>
+    round_multi(variables = c(income, expenses, balance),
+                new_names = c(Einkommen, Ausgaben, Saldo),
+                digits    = 2)
+
+# Mehrere Variablen in einem Datensatz auf ein Vielfaches runden
+dfMeinDatensatz  <- dfMeinDatensatz |>
+    round_multi(variables = c(income, expenses, balance),
+                new_names = c(Einkommen, Ausgaben, Saldo),
+                multiple  = 300)
+```
+:::
+
+<!-- ####################################################################### -->
+<!-- # Praxis                                                                -->
+<!-- ####################################################################### -->
+
+## Praxis
+
+::: {.callout-warning}
+# Übung
+
+:::: {.columns}
+::: {.column width="25%"}
+![](../../Logo/red/boxing.gif)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+<br>
+
+Erstellen Sie sich selber Vektoren zum Runden oder Runden Sie einfach ein paar Werte aus dem Spieldatensatz.
+:::
+::::
+:::
+
+<!-- ####################################################################### -->
+<!-- # Abschluss                                                             -->
+<!-- ####################################################################### -->
+
+## Abschließen
++-------------------+----------+
+| Lektion           | rS60Gn3C |
++-------------------+----------+
+| Übung             | Lw6PGY0k |
++-------------------+----------+

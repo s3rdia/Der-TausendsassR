@@ -1,0 +1,478 @@
+# Diagramme erstellen {.unnumbered}
+
+[Wie erstellen wir denn nun Diagramme](https://github.com/s3rdia/qol/blob/graphics/docs/reference/design_graphic.md)? Genauso, wie bei den [einfachen](../07. Einfache Tabellen/Einfache Tabellen.qmd) und [individuellen Tabellen](../08. Individuelle Tabellen/Individuelle Tabellen.qmd), ist auch hier die Philosophie, dass wir direkt von unseren Einzeldaten zur fertigen Grafik übergehen, ohne weitere Zwischenschritte. Es ist also im Grunde nicht mehr notwendig, als anzugeben, welche Merkmale auf welcher Achse abgetragen werden sollen und schon haben wir etwas ansehnliches auf dem Bildschirm.
+
+<!-- ####################################################################### -->
+<!-- # Theorie                                                               -->
+<!-- ####################################################################### -->
+
+## Theorie
+
+::: {.callout-note}
+# Codeaufbau
+
+```{r, eval = FALSE}
+<Data Frame> |> design_graphic(axes_variables = <Variable>,
+                               segments       = <Variable>,
+                               values         = <Variable>,
+                               weight         = <Variable>,
+                               statistics     = c("<Statistik>", "<Statistik>", ...),
+                               formats        = list(<Variable> = <Format>,
+                                                     <Variable> = <Format>,
+                                                     ...))
+```
+:::
+
+::: {.callout-tip}
+# Beispiel
+
+```{r, eval = FALSE}
+# Wenn wir nicht gerade mit bereits aggregierten Daten arbeiten, sondern direkt
+# von unseren Einzeldaten ausgehen, dann benötigen wir definitiv erstmal ein paar
+# Formate, um für die nötige Übersichtlichkeit zu sorgen.
+dfMeinDatensatz <- dummy_data(insert_na = FALSE)
+
+fmtAlter. <- discrete_format(
+    "unter 18"        = 0:17,
+    "18 bis unter 65" = 18:64,
+    "65 und mehr"     = 65:100)
+
+fmtGeschlecht. <- discrete_format(
+    "Männer" = 1,
+    "Frauen" = 2)
+
+# In der einfachsten Variante brauchen wir lediglich die Variable angeben, die
+# die Kategorien auf der Textachse angibt und eine, die die Segmente darstellt.
+# Segmente steht hier stellvertretend für Säulen, Balken, Linien, Flächen, etc..
+# Die Textachse ist in der Regel die x-Achse, im Falle von Balkendiagrammen ist
+# es die y-Achse. In der Standardeinstellung wird stets ein gruppiertes Säulendiagramm
+# erstellt.
+dfMeinDatensatz |>
+    design_graphic(axes_variables = age,
+                   segments       = sex,
+                   formats        = list(sex = fmtGeschlecht.,
+                                         age = fmtAlter.))
+
+# Wenn wir nun die Merkmale von Achse und Segmenten vertauschen, passt sich das
+# Diagramm automatisch den neuen Gegebenheiten an.
+dfMeinDatensatz |>
+    design_graphic(axes_variables = sex,
+                   segments       = age,
+                   formats        = list(sex = fmtGeschlecht.,
+                                         age = fmtAlter.))
+
+# Geben wir nicht explizit eine Berechnungsmethode an, werden Standardmäßig
+# Prozentwerte innerhalb der Segmente ausgegeben. Über den "statistics" Parameter
+# können wir aber auch noch einige andere Kennzahlen ausgeben. Stellen wir z.B.
+# den Mittelwert des Einkommens dar. Wie Sie sehen werden, passt sich die y-Achse
+# automatisch an die neue Berechnungsmethode an, genauso, wie die Segmente.
+dfMeinDatensatz |>
+    design_graphic(axes_variables = age,
+                   segments       = sex,
+                   values         = income,
+                   weight         = weight,
+                   statistics     = "mean",
+                   formats        = list(sex = fmtGeschlecht.,
+                                         age = fmtAlter.))
+
+# Es gibt verschiedene Berechnungsmöglichkeiten, dazu zählen:
+#
+# "sum"       -> Gewichtete und ungewichtete Summe
+# "sum_wgt"   -> Summe aller Gewichte
+# "freq"      -> Ungewichtete Häufigkeit
+# "freq_g0"   -> Ungewichtete Häufigkeit aller Werte größer als null
+# "pct_group" -> Gewichtete und ungewichtete Prozentwerte innerhalb der jeweiligen Gruppe
+# "pct_value" -> Weighted and unweighted percentages between value variables or of
+#                a variable expression
+# "pct_total" -> Gewichtete und ungewichtete Prozentwerte im Verhältnis zur Gesamtsumme
+# "pct_block" -> Weighted and unweighted percentages inside the last group of row or
+#                column combinations
+# "mean"      -> Gewichteter und ungewichteter Mittelwert
+# "median"    -> Gewichteter und ungewichteter Median
+# "mode"      -> Gewichteter und ungewichteter Modus
+# "min"       -> Minimum
+# "max"       -> Maximum
+# "sd"        -> Gewichtete und ungewichtete Standardabweichung
+# "variance"  -> Gewichtete und ungewichtete Varianz
+# "first"     -> Erster Wert
+# "last"      -> Letzter Wert
+# "pn"        -> Gewichtete und ungewichtete Perzentile (beliebige Werte wie
+#                p1, p2, p3, ..., p99 möglich); verwendet die SAS-Standardmethode
+#                zur Perzentilberechnung (Typ 2, wie in "quantile()" beschrieben)
+# "missing"   -> Fehlende Werte, die durch die Wertvariablen entstehen
+```
+:::
+
+Um den Diagrammtyp zu ändern, brauchen wir lediglich die Funktion auszutauschen, die wir an den `diagram` Parameter übergeben. In der Standardausführung wird jedes Diagramm gruppiert erzeugt, dies können wir aber auch ändern und die Segmente stapeln.
+
+::: {.callout-note}
+# Codeaufbau
+
+```{r, eval = FALSE}
+<Data Frame> |> design_graphic(...
+                               diagram = <Diagrammtyp>,
+                               stacked = <FALSE/TRUE>)
+```
+:::
+
+::: {.callout-tip}
+# Beispiel
+
+```{r, eval = FALSE}
+dfMeinDatensatz <- dummy_data(insert_na = FALSE)
+
+fmtAlter. <- discrete_format(
+    "unter 18"        = 0:17,
+    "18 bis unter 65" = 18:64,
+    "65 und mehr"     = 65:100)
+
+fmtAlter2. <-discrete_format(
+    "unter 18"        = 0:17,
+    "18 bis unter 25" = 18:24,
+    "25 bis unter 55" = 25:54,
+    "55 bis unter 65" = 55:64,
+    "65 und mehr"     = 65:100)
+
+fmtGeschlecht. <- discrete_format(
+    "Männer" = 1,
+    "Frauen" = 2)
+
+# An dieser Stelle entstehen noch viele tolle Beispiele zu verschiedenen Diagrammtypen.
+# Zum Zeitpunkt, zu dem diese Lektion entsteht, ist das Framework aber noch nicht
+# so weit. Das wird aber nachgeholt, sobald es verschiedene Diagrammtypen darstellen
+# kann. Versprochen. :-)
+...
+
+# Stapeln können wir die Segmente dann, indem wir den zugehörigen Schalter umlegen
+dfMeinDatensatz |>
+    design_graphic(axes_variables = sex,
+                   segments       = age,
+                   diagram        = dg_vertical_bars,
+                   stacked        = TRUE,
+                   formats        = list(sex = fmtGeschlecht.,
+                                         age = fmtAlter2.))
+```
+:::
+
+Wenn wir wollen, können wir nicht nur ein Merkmal auf der Textachse oder innerhalb der Segmente darstellen, sondern auch gleich mehrere. Hierzu brauchen wir lediglich einen Vektor mit Variablennamen statt einem einzelnen Variablennamen zu übergeben.
+
+::: {.callout-note}
+# Codeaufbau
+
+```{r, eval = FALSE}
+<Data Frame> |> design_graphic(axes_variables = c(<Variable>, <Variable>, ...),
+                               segments       = c(<Variable>, <Variable>, ...),
+                               ...)
+```
+:::
+
+::: {.callout-tip}
+# Beispiel
+
+```{r, eval = FALSE}
+dfMeinDatensatz <- dummy_data(insert_na = FALSE)
+
+fmtAlter. <- discrete_format(
+    "unter 18"        = 0:17,
+    "18 bis unter 65" = 18:64,
+    "65 und mehr"     = 65:100)
+
+fmtLand. <-discrete_format(
+    "West" = 0:10,
+    "Ost"  = 11:16)
+
+fmtGeschlecht. <- discrete_format(
+    "Männer" = 1,
+    "Frauen" = 2)
+
+# Probieren wir es erstmal auf der Achse. Hier erhalten wir nun die verschiedenen
+# Kategorien der Merkmale getrennt voneinander auf einer Achse.
+dfMeinDatensatz |>
+    design_graphic(axes_variables = c(sex, state),
+                   segments       = age,
+                   formats        = list(sex   = fmtGeschlecht.,
+                                         age   = fmtAlter.,
+                                         state = fmtLand.))
+
+# Bei den Segmenten funktioniert es ebenso leicht. Hier werden dann alle Kategorien
+# nacheinander abgetragen.
+dfMeinDatensatz |>
+    design_graphic(axes_variables = age,
+                   segments       = c(sex, state),
+                   formats        = list(sex   = fmtGeschlecht.,
+                                         age   = fmtAlter.,
+                                         state = fmtLand.))
+
+# Selbstverständlich lässt sich auch beides kombinieren. Das Framework kann so viel
+# oder so wenig darstellen, wie Sie wollen. Sie entscheiden selber, ab wann die
+# Darstellung keinen Sinn mehr macht, weil das Diagramm platzt.
+dfMeinDatensatz |>
+    design_graphic(axes_variables = c(age, education),
+                   segments       = c(sex, state),
+                   formats        = list(sex   = fmtGeschlecht.,
+                                         age   = fmtAlter.,
+                                         state = fmtLand.))
+```
+:::
+
+Neben der Darstellung mehrerer Merkmale nebeneinander, können wir auch mehrere Merkmale auf der Textachse ineinander verschachteln. Um dies zu bewirken, nutzen wir die Schreibweise, die wir bereits bei den [individuellen Tabellen](../08. Individuelle Tabellen/Individuelle Tabellen.qmd) kennengelernt haben, und setzen ein `+` zwischen zwei Variablennamen. Achtung: In diesem Fall muss der komplette Ausdruck in Anführeungszeichen gesetzt werden.
+
+::: {.callout-note}
+# Codeaufbau
+
+```{r, eval = FALSE}
+<Data Frame> |> design_graphic(axes_variables = "<Variable> + <Variable> + ...",
+                               ...)
+```
+:::
+
+::: {.callout-tip}
+# Beispiel
+
+```{r, eval = FALSE}
+dfMeinDatensatz <- dummy_data(insert_na = FALSE)
+
+fmtAlter. <- discrete_format(
+    "unter 18"        = 0:17,
+    "18 bis unter 65" = 18:64,
+    "65 und mehr"     = 65:100)
+
+fmtLand. <-discrete_format(
+    "West" = 0:10,
+    "Ost"  = 11:16)
+
+fmtGeschlecht. <- discrete_format(
+    "Männer" = 1,
+    "Frauen" = 2)
+
+# So einfach kann das Leben sein. Sie sehen, dass die Kategorien der zuerst genannten
+# Variable oben aufgeführt werden und die der nachfolgenden Variablen unten.
+dfMeinDatensatz |>
+    design_graphic(axes_variables = "sex + state",
+                   segments       = age,
+                   formats        = list(sex   = fmtGeschlecht.,
+                                         age   = fmtAlter.,
+                                         state = fmtLand.))
+
+# Moment: "nachfolgenden"? Ja genau, Sie können so viele Merkmale ineinander
+# verschachteln, bis der Arzt kommt. Natürlich ergibt auch hier das Bild irgendwann
+# keinen Sinn mehr, aber wann Schluss ist, entscheiden wieder Sie.
+dfMeinDatensatz |>
+    design_graphic(axes_variables = "sex + state + education",
+                   segments       = age,
+                   formats        = list(sex   = fmtGeschlecht.,
+                                         age   = fmtAlter.,
+                                         state = fmtLand.))
+```
+:::
+
+Zum Abschluss dieser Lektion gibt es noch einen Doppelschlag. Wir können auch unsere [Diagramme](https://github.com/s3rdia/qol/blob/graphics/docs/reference/design_graphic.md) getrennt nach den Ausprägungen einer bestimmten Variable ausgeben. Die einzelnen Diagramme werden dann in einem Gitter ausgegeben. Um diese sinnvoll auseinanderzuhalten bräuchte es dann noch ein paar Überschriften und Fußnoten, die wir auch gleich mitnehmen.
+
+::: {.callout-note}
+# Codeaufbau
+
+```{r, eval = FALSE}
+<Data Frame> |> design_graphic(...,
+                               by        = c(<Variable>, <Variable>, ...),
+                               titles    = c("<Text>", "<Text>", ...),
+                               footnotes = c("<Text>", "<Text>", ...))
+
+# Oder global mit einer weiteren Funktion
+set_titles("<Text>", "<Text>", ...)
+set_footnotes("<Text>", "<Text>", ...)
+
+# Und zum Zurücksetzen
+set_titles(NULL)
+set_footnotes(NULL)
+```
+:::
+
+::: {.callout-tip}
+# Beispiel
+
+```{r, eval = FALSE}
+dfMeinDatensatz <- dummy_data(insert_na = FALSE)
+
+fmtAlter. <- discrete_format(
+    "unter 18"        = 0:17,
+    "18 bis unter 65" = 18:64,
+    "65 und mehr"     = 65:100)
+
+fmtGeschlecht. <- discrete_format(
+    "Männer" = 1,
+    "Frauen" = 2)
+
+fmtLänder. <- discrete_format(
+    "Deutschland"            = 1:16,
+    "Schleswig-Holstein"     = 1,
+    "Hamburg"                = 2,
+    "Niedersachsen"          = 3,
+    "Bremen"                 = 4,
+    "Nordrhein-Westfalen"    = 5,
+    "Hessen"                 = 6,
+    "Rheinland-Pfalz"        = 7,
+    "Baden-Württemberg"      = 8,
+    "Bayern"                 = 9,
+    "Saarland"               = 10,
+    "West"                   = 1:10,
+    "Berlin"                 = 11,
+    "Brandenburg"            = 12,
+    "Mecklenburg-Vorpommern" = 13,
+    "Sachsen"                = 14,
+    "Sachsen-Anhalt"         = 15,
+    "Thüringen"              = 16,
+    "Ost"                    = 11:16)
+
+# Wir geben auch hier einfach eine Variable für den "by" Parameter an und der Rest
+# funktioniert, wie von selbst. Titel und Fußnoten können beliebig viele angegeben
+# werden. Das Schlüsselwort "[by_var]" ermöglicht es uns die Merkmalsausprägungen
+# der by-Variable als Text auszugeben. Wie Sie sehen, wird die Dimensionierung der
+# Diagramme automatisch an die neuen Platzverhältnisse angepasst, so dass es stets
+# optimal dargestellt wird.
+dfMeinDatensatz |>
+    design_graphic(axes_variables = sex,
+                   segments       = age,
+                   by             = state,
+                   formats        = list(sex   = fmtGeschlecht.,
+                                         age   = fmtAlter.,
+                                         state = fmtLänder.),
+                   titles         = c("Diagramm für: [by_var]",
+                                      "Dies ist Überschrift Nummer 2",
+                                      "Dies ist Überschrift Nummer 3"),
+                   footnotes      = c("Dies ist Fußnote Nummer 1",
+                                      "Dies ist Fußnote Nummer 2",
+                                      "Diagramm für: [by_var]"))
+
+# Man kann diese Variante auch etwas anders schreiben, um den Funktionsaufruf
+# zu verschlanken.
+vekTitel    <- c("Diagramm für: [by_var]",
+                 "Dies ist Überschrift Nummer 2",
+                 "Dies ist Überschrift Nummer 3")
+vekFußnoten <- c("Dies ist Fußnote Nummer 1",
+                 "Dies ist Fußnote Nummer 2",
+                 "Diagramm für: [by_var]")
+
+dfMeinDatensatz |>
+    design_graphic(axes_variables = sex,
+                   segments       = age,
+                   by             = c(state, education),
+                   formats        = list(sex   = fmtGeschlecht.,
+                                         age   = fmtAlter.,
+                                         state = fmtLänder.),
+                   titles         = vekTitel,
+                   footnotes      = vekFußnoten)
+
+# Und so sieht die globale Variante aus. Die Beschriftungen werden hier separat
+# gesetzt, so dass der eigentliche Funktionsaufruf schlank und lesbar bleibt.
+set_titles("Diagramm für: [by_var]",
+           "Dies ist Überschrift Nummer 2",
+           "Dies ist Überschrift Nummer 3")
+set_footnotes("Dies ist Fußnote Nummer 1",
+              "Dies ist Fußnote Nummer 2",
+              "Diagramm für: [by_var]")
+
+# Beachten Sie jetzt, dass bei allen nachfolgenden Ausgaben die Beschriftungen
+# gesetzt werden.
+dfMeinDatensatz |>
+    design_graphic(axes_variables = sex,
+                   segments       = age,
+                   by             = c(state, education),
+                   formats        = list(sex   = fmtGeschlecht.,
+                                         age   = fmtAlter.,
+                                         state = fmtLänder.))
+
+# Um dies wieder rückgängig zu machen, setzen wir die globalen Beschriftungen
+# wieder zurück.
+set_titles(NULL)
+set_footnotes(NULL)
+```
+:::
+
+<!-- ####################################################################### -->
+<!-- # Praxis                                                                -->
+<!-- ####################################################################### -->
+
+## Praxis
+
+::: {.callout-warning}
+# Übung
+
+:::: {.columns}
+::: {.column width="25%"}
+![](../../Logo/rboxing.png)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+<br>
+
+Das war doch für den Anfang schon mal ein ganz guter Rundumschlag. Das Prinzip ist bei [Tabellen](../08. Individuelle Tabellen/Individuelle Tabellen.qmd) und Grafiken dasselbe. Haben Sie es bei einer Funktion verstanden, können Sie es sofort auf eine andere übertragen. Ob das wirklich so ist, testen wir doch gleich mal aus. Erstellen Sie folgende Diagramme mit Titeln und Fußnoten:
+
+* Ein gestapeltes Säulendiagramm, mit den Angaben zum Geschlecht und Insgesamt auf der Textachse und der Qualifikation als Segmente. Abgebildet werden sollen Einkommenssummen.
+* Hier kommen zu gegebener Zeit noch weitere Aufgaben hinzu. :-)
+* ...
+:::
+::::
+:::
+
+::: {.callout-warning collapse=true}
+# Lösung
+
+:::: {.columns}
+::: {.column width="25%"}
+<br>
+
+![](../../Logo/rcocky.png)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+```{r, eval = FALSE}
+dfMeinDatensatz <- dummy_data(insert_na = FALSE)
+  
+################################################################################
+# Formate anlegen
+################################################################################
+
+fmtGeschlecht. <- discrete_format(
+    "Insgesamt" = 1:2,
+    "Männer"    = 1,
+    "Frauen"    = 2)
+
+################################################################################
+# Gestapelte Säulen
+################################################################################
+
+# Für gestapelte Säulen müssen wir den "stacked" Parameter auf TRUE setzen. Um
+# Einkommenssummen darzustellen, setzen wir das Einkommen bei "values" ein und 
+# setzen "statistics" auf "sum".
+dfMeinDatensatz |>
+    design_graphic(axes_variables = sex,
+                   segments       = education,
+                   values         = income,
+                   statistics     = "sum",
+                   stacked        = TRUE,
+                   formats        = list(sex = fmtGeschlecht.),
+                   titles         = "Gestapelte Säulen",
+                   footnotes      = "Abgebildet sind Einkommenssummen")
+
+################################################################################
+# Weitere Aufgaben
+################################################################################
+
+...
+```
+:::
+::::
+:::
+
+<!-- ####################################################################### -->
+<!-- # Abschluss                                                             -->
+<!-- ####################################################################### -->
+
+## Abschließen
++-------------------+----------+
+| Lektion           | 6hwoOgnm |
++-------------------+----------+
+| Übung             | mC1wN8xK |
++-------------------+----------+

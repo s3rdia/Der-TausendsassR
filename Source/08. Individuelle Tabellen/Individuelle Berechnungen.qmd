@@ -1,0 +1,114 @@
+# Individuelle Berechnungen {.unnumbered}
+
+[any_table](https://s3rdia.github.io/qol/reference/any_table.html), bietet noch eine weitere Möglichkeit Werte zu berechnen. Stellen Sie sich z.B. vor, Sie berechnen bestimmte Prozente und müssen diese eigentlich noch [mit weiteren Werten verrechnen](../02. Data Frame Grundlagen/Rechenoperationen.qmd), um zu Ihrem Endergebnis zu gelangen. Problem: Normalerweise kann man zwischen der [Datenaggregation](../05. Daten verarbeiten/Daten aggregieren Vol. 1.qmd) im Inneren der Funktion und der Tabellierung als Nutzer nicht mehr eingreifen. Also muss man entweder manuell [aggregieren](../05. Daten verarbeiten/Daten aggregieren Vol. 1.qmd), rechnen und dann tabellieren. Oder man tabelliert und rechnet hinterher manuell in Excel. In jedem Fall müssen mehrere Zwischenschritte durchgeführt werden, um zum Ziel zu gelangen.
+
+Hier ist es anders, denn [die Funktion](https://s3rdia.github.io/qol/reference/any_table.html) ermöglicht es uns genau an dem Punkt noch mal einzugreifen und Berechnungen auf Basis der aggregierten Daten durchzuführen. Sie erinnern sich vielleicht noch an zwei recht frühe Lektionen zum [Anlegen von Variablen](../02. Data Frame Grundlagen/Neue Variablen anlegen.qmd) und [Rechenoperationen](../02. Data Frame Grundlagen/Rechenoperationen.qmd) mit [compute.](https://s3rdia.github.io/qol/reference/compute..html). Genau diese Funktion ist im inneren über den `compute` Parameter ansteuerbar.
+
+<!-- ####################################################################### -->
+<!-- # Theorie                                                               -->
+<!-- ####################################################################### -->
+
+## Theorie
+
+::: {.callout-note}
+# Codeaufbau
+
+```{r, eval = FALSE}
+<Data Frame> |>
+    any_table(...,
+              compute = list(<Variable> = <Rechnung> + - * / ** ^ %% %/% () <Rechnung>,
+                             <Variable> = <Rechnung> + - * / ** ^ %% %/% () <Rechnung>,
+                             ...))
+```
+:::
+
+::: {.callout-tip}
+# Beispiel
+
+```{r, eval = FALSE}
+dfMeinDatensatz <- dummy_data()
+
+# Nehmen wir hier z.B. den Fall an, dass wir einmal eine Wahrscheinlichkeit
+# aufsummieren wollen und gleichzeitig die Summe aller Gewichte. Anschließend
+# wollen wir den Anteil der Wahrscheinlichkeit ermitteln. Statt alle Schritte
+# einzeln und extra zu machen, können wir hier mit dem "compute" Parameter noch
+# vor der Tabellierung eingreifen und unsere Berchnungen in einem Rutsch durchführen.
+# Achten Sie bei den Variablennamen darauf, dass die bereits aggregierten Variablen
+# die Endung der Berechnungsmethode erhalten haben. Die Variablennamen, die Sie
+# selbst neu vergeben, sollten ebenfalls eine entsprechende Endung erhalten, damit
+# entschieden werden kann, welches Zahlenformat in der Tabelle angewendet werden
+# soll.
+dfMeinDatensatz |>
+    any_table(rows       = "year",
+              columns    = "sex",
+              values     = "probability",
+              statistics = c("sum", "sum_wgt"),
+              compute    = list(Quote_pct   = probability_sum * 100 / sum_wgt,
+                                Quadrat_pct = Quote_pct ^ 2),
+              weight     = weight,
+              na.rm      = TRUE)
+
+# Die neu erzeugten Variablen werden immer nach hinten gesetzt. Wir können diese
+# aber auch an eine bestimmte Stelle sortieren, indem wir die neuen Namen im
+# "statistics" Parameter unterbringen.
+dfMeinDatensatz |>
+    any_table(rows       = "year",
+              columns    = "sex",
+              values     = "probability",
+              statistics = c("Quadrat_pct", "sum", "Quote_pct", "sum_wgt"),
+              compute    = list(Quote_pct   = probability_sum * 100 / sum_wgt,
+                                Quadrat_pct = Quote_pct ^ 2),
+              weight     = weight,
+              na.rm      = TRUE)
+```
+:::
+
+<!-- ####################################################################### -->
+<!-- # Praxis                                                                -->
+<!-- ####################################################################### -->
+
+## Praxis
+
+::: {.callout-warning}
+# Übung
+
+:::: {.columns}
+::: {.column width="25%"}
+[![](../../Logo/special/race.png "aypREF0V")](https://raw.githubusercontent.com/s3rdia/Der-TausendsassR/refs/heads/main/rewards/59jIiQ4wMjEF.png)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+<br>
+
+Wow! Das ging schnell. Aber [die Funktion](https://s3rdia.github.io/qol/reference/compute..html) kannten Sie ja bereits. Vielleicht ist dies ein guter Zeitpunkt um das bereits gelernte noch mal zu wiederholen.
+:::
+::::
+:::
+
+<!-- ####################################################################### -->
+<!-- # Zusätzlich                                                            -->
+<!-- ####################################################################### -->
+
+::: {.callout-note}
+# Haben Sie eine Ahnung, warum ich kein Handy besitze?
+
+Weil ich nicht riskieren will, dass ich von der Organisation kontaktiert werde. Sonst könnte das hier passieren und ich weiß nicht, ob ich dafür bereit bin.
+
+::: {.callout-note collapse=true}
+# El Psy Kongroo
+
+[![](../../Logo/artwork/steinsgate.png "mC2wN5xP"){fig-align="center"}](https://www.youtube.com/watch?v=1FPdtR_5KFo)
+:::
+:::
+
+<!-- ####################################################################### -->
+<!-- # Abschluss                                                             -->
+<!-- ####################################################################### -->
+
+## Abschließen
++-------------------+----------+
+| Lektion           | bX7vN2mK |
++-------------------+----------+
+| Übung             | Oh1fnAxU |
++-------------------+----------+

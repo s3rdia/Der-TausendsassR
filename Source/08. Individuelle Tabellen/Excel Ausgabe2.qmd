@@ -1,0 +1,665 @@
+# Excel Ausgabe {.unnumbered}
+
+Wie eine [Excel Ausgabe](../07. Einfache Tabellen/Excel Ausgabe1.qmd) grundlegend funktioniert, haben wir bereits gesehen. In dieser Lektion gucken wir uns an, wie wir mehrere individuelle Tabellen in einer Excel Datei unterbringen und gleichzeitig noch ein passendes Inhaltsverzeichnis über [combine_into_workbook](https://s3rdia.github.io/qol/reference/combine_into_workbook.html) generieren können.
+
+<!-- ####################################################################### -->
+<!-- # Theorie                                                               -->
+<!-- ####################################################################### -->
+
+## Theorie
+
+::: {.callout-note}
+# Codeaufbau
+
+```{r, eval = FALSE}
+combine_into_workbook(...,
+                      table_of_contents     = <FALSE/TRUE>,
+                      toc_header            = "<Text>",
+                      toc_sheet_name        = "<Text>",
+                      subheaders            = list("<Text>" = "<Tabellenblatt>",
+                                                   "<Text>" = "<Tabellenblatt>",
+                                                   ...),
+                      subheader_colors      = c("<Hex Code>", "<Hex Code>", ...),
+                      subheader_font_colors = c("<Hex Code>", "<Hex Code>", ...),
+                      subheader_underline   = <FALSE/TRUE>,
+                      colored_tabs          = <FALSE/TRUE>)
+```
+:::
+
+::: {.callout-tip}
+# Beispiel
+
+```{r, eval = FALSE}
+dfMeinDatensatz <- dummy_data()
+
+# Zunächst wieder unsere Formate anlegen
+fmtGeschlecht. <- discrete_format(
+    "Insgesamt" = 1:2,
+    "Männer"    = 1,
+    "Frauen"    = 2)
+
+fmtQualifikation. <- discrete_format(
+    "Insgesamt" = c("low", "middle", "high"),
+    "Gering"    = "low",
+    "Mittel"    = "middle",
+    "Hoch"      = "high")
+
+fmtAlter. <- discrete_format(
+    "Insgesamt"       = 00:100,
+    "unter 18"        = 00:17,
+    "18 bis unter 25" = 18:24,
+    "25 bis unter 35" = 25:34,
+    "35 bis unter 55" = 35:54,
+    "55 bis unter 65" = 55:64,
+    "65 und mehr"     = 65:100)
+
+fmtLand. <- discrete_format(
+    "Insgesamt" = 1:16,
+    "West"      = 1:10,
+    "Ost"       = 11:16)
+
+# Wir nutzen für dieses Beispiel die globale Schreibweise. Die Idee ist, dass wir
+# alle Tabellen erstmal einsammeln und hinterher in einer Datei zusammenfügen.
+# Daher stellen wir zunächst ein, dass die Tabellen gar nicht geöffnet werden sollen.
+# Das spart Zeit, wir benötigen am Enden nur die Gesamtdatei. Bevor Sie diese Option
+# einschalten, sollten Sie natürlich immer sicherstellen, dass die Tabellen auch
+# in ihrem Sinne erzeugt werden.
+set_print(FALSE)
+
+# Anschließend benennen wir das Tabellenblatt, in welchem wir arbeiten
+set_style_options(sheet_name = "Frequencies")
+
+# Nun setzen wir unsere Titel und Fußnoten
+set_titles("Dies ist Überschrift Nummer 1",
+           "Dies ist Überschrift Nummer 2",
+           "Dies ist Überschrift Nummer 3")
+set_footnotes("Dies ist Fußnote Nummer 1",
+              "Dies ist Fußnote Nummer 2",
+              "Dies ist Fußnote Nummer 3")
+
+# Und dann kommt unsere Tabelle. Wir erstellen diese aber nicht einfach nur so,
+# sondern speichern das Ergebnis in einem Objekt.
+tabFreq <- dfMeinDatensatz |>
+    any_table(rows    = "age",
+              formats = list(age = fmtAlter.),
+              na.rm   = TRUE)
+
+# Ab hier beginnt nun eigentlich schon die Wiederholung. Erst stellen wir ein neues
+# Tabellenblatt ein.
+set_style_options(sheet_name = "Häufigkeit")
+
+# Dann setzen wir wieder Titel und Fußnoten, diesmal mit einem kleinen Trick:
+# Wir verlinken einfach mal auf das Inhaltsverzeichnis, welches jetzt noch gar
+# nicht existiert.
+set_titles("Hier gibt es eine neue Überschrift",
+           "Zurück zum Inhalt cell: Inhalt!A1")
+set_footnotes("Und nur eine Fußnote")
+
+# Und dann die Tabelle
+tabFreq2 <- dfMeinDatensatz |>
+    any_table(rows       = "sex",
+              weight     = weight,
+              statistics = c("pct_group", "sum", "freq"),
+              formats    = list(sex = fmtGeschlecht.),
+              na.rm      = TRUE)
+
+# Tabellenblatt benennen
+set_style_options(sheet_name = "Kreuztabelle")
+
+# Titel und Fußnoten
+set_titles("Dies ist eine Kreuztabelle",
+           "Zurück zum Inhalt cell: Inhalt!A1")
+set_footnotes(NULL)
+
+# Und die Tabelle. Aber dieses Mal machen wir etwas verrücktes: Wir selektieren
+# nur die Bevölkerung im erwerbsfähigen Alter.
+tabKreuz <- dfMeinDatensatz |>
+    if.(" 15 <= age < 65 ") |> 
+    any_table(rows    = "state",
+              columns = "sex",
+              formats = list(state = fmtLand.,
+                             sex   = fmtGeschlecht.),
+              na.rm   = TRUE)
+
+# Tabellenblatt benennen
+set_style_options(sheet_name = "DreiVariablen")
+
+# Titel und Fußnoten
+set_titles("Es wird langsam komplexer")
+set_footnotes("Aber das ist auch kein Problem für uns")
+
+# Dieses Mal setzen wir auch ein paar Labels
+set_labels(sex       = "",
+           age       = "",
+           state     = "",
+           education = "",
+           sum       = "1000",
+           freq      = "Anzahl",
+           pct       = "%")
+
+# Und gucken mal, wie unsere Tabelle dann aussieht
+tabDrei <- dfMeinDatensatz |>
+    any_table(rows       = "state + sex",
+              columns    = "age",
+              weight     = weight,
+              statistics = c("pct_group", "sum", "freq"),
+              formats    = list(state = fmtLand.,
+                                sex   = fmtGeschlecht.,
+                                age   = fmtAlter.),
+              na.rm      = TRUE)
+
+# Tabellenblatt benennen. Wir lassen unsere Titel und Fußnoten sowie die Labels
+# einmal aus. Da wir diese global gesetzt haben, bleiben Sie erhalten. Stattdessen
+# kümmern wir uns ein wenig um die Formatierung der Tabelle.
+set_style_options(sheet_name         = "NochMehrVariablen",
+                  column_widths      = c(2, 14, 10, 9),
+                  background_color   = "DBE1F9",
+                  header_back_color  = "6652F8",
+                  header_font_color  = "FFFFFF",
+                  cat_col_back_color = "A7BFF3",
+                  cat_col_font_color = "6652F8",
+                  box_back_color     = "6652F8",
+                  box_font_color     = "FFFFFF",
+                  table_back_color   = "DEDEDE")
+
+# Und gucken mal, wie unsere Tabelle dann aussieht
+tabMehr <- dfMeinDatensatz |>
+    any_table(rows       = c("age", "education", "age + education"),
+              columns    = "state + sex",
+              weight     = weight,
+              statistics = c("sum", "freq"),
+              pct_group  = c("row_pct", "col_pct"),
+              formats    = list(state     = fmtLand.,
+                                sex       = fmtGeschlecht.,
+                                age       = fmtAlter.,
+                                education = fmtQualifikation.),
+              box        = "Alter / Qualifikation",
+              na.rm      = TRUE)
+
+# Und abschließend nehmen wir noch eine geschichtete Tabelle mit
+set_style_options(sheet_name    = "by",
+                  column_widths = c(2, 14, 10, 12))
+
+# Wenn "by" Variablen genutzt werden, können wir die jeweilige Ausprägung in die
+# Titel und Fußnoten übernehmen, indem wir das Schlüsselwort "[by_var]" einsetzen.
+set_titles("Diese Tabelle ist für: [by_var]")
+set_footnotes("Und auch hier können wir einfach [by_var] zwischendrin einsetzen.")
+
+tabSchicht <- dfMeinDatensatz |>
+    any_table(rows       = "state + education",
+              columns    = "sex",
+              by         = age,
+              values     = income,
+              weight     = weight,
+              statistics = c("mean", "sum", "freq"),
+              formats    = list(state     = fmtLand.,
+                                sex       = fmtGeschlecht.,
+                                age       = fmtAlter.,
+                                education = fmtQualifikation.),
+              box        = "Region / Qualifikation",
+              print_miss = TRUE,
+              na.rm      = TRUE)
+
+# Bevor wir nun alles zusammenfügen, setzen wir erstmal die global gesetzten
+# Optionen zurück. Wir machen es diesmal direkt auf einen Schwung, praktisch
+# rücksetzen auf Werkseinstellungen.
+reset_qol_options()
+
+# Und nun fügen wir alles zusammen. Hierzu listen wir in "combine_into_workbook"
+# einfach alle Tabellenobjekte hintereinander auf. Zusätzlich erstellen wir uns
+# noch ein passendes Inhaltsverzeichnis dazu.
+combine_into_workbook(tabFreq, tabFreq2, tabKreuz, tabDrei, tabMehr, tabSchicht,
+                      table_of_contents   = TRUE,
+                      toc_header          = "Inhaltsverzeichnis",
+                      toc_sheet_name      = "Inhalt",
+                      # Bei den Zwischenüberschriften geben wir immer den Namen
+                      # des Tabellenblattes an, bei dem die Zwischenüberschrift
+                      # starten soll.
+                      subheaders          = list("Einfache Tabellen" = "Frequencies",
+                                                 "Mehr Variablen"    = "DreiVariablen",
+                                                 "Geschichtet"       = "Insgesamt"),
+                      subheader_colors    = c("8EA9DB", "8CDEA1", "DEBD8C"),
+                      colored_tabs        = TRUE)
+```
+:::
+
+<!-- ####################################################################### -->
+<!-- # Praxis                                                                -->
+<!-- ####################################################################### -->
+
+## Praxis
+
+::: {.callout-warning}
+# Übung
+
+:::: {.columns}
+::: {.column width="25%"}
+![](../../Logo/special/joker.png "m8eYqZp5")
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+<br>
+
+Warum denn so ernst? Hier kommt doch nur Ihre ultimative Abschlussprüfung für [dieses Kapitel](Individuelle Tabellen.qmd). Zeigen Sie, dass Sie den kompletten Prozessfluss beherrschen. Folgende Aufgabe soll unter Nutzung der lokalen Parameter gelöst werden:
+
+* Jede Tabelle soll mindestens einen Titel und eine Fußnote haben. Diese können frei gewählt werden, sollen aber pro Tabelle unterschiedlich sein.
+* Für jede Tabelle sollen Variablen- und Statistiklabel gesetzt werden. Welche das sind, können Sie frei wählen. Leere Label "" sind erlaubt.
+* Erstellen Sie für Ihre Tabellen einen einheitlichen Stil, der auf alle Tabellen angewendet wird. Geben Sie Ihren Tabellen ein wenig Farbe mit.
+* Erstellen Sie geeignete [Formate](../04. Formate/Formate.qmd), um die Merkmalsausprägungen zusammenzufassen und zu beschriften. Wie zusammengefasst und beschriftet wird, bestimmen Sie.
+
+Alle der folgenden Tabellen sollen am Ende in einer [Excel-Datei mit Inhaltsverzeichnis](https://s3rdia.github.io/qol/reference/combine_into_workbook.html) zusammengestellt werden. Die Unterteilung und Optik des Inhaltsverzeichnisses bestimmen Sie selbst:
+
+* Einfache Häufigkeiten der Merkmale Geschlecht, Alter und Qualifikation. Die Merkmale sollen in einer Tabelle untereinander in den Zeilen stehen.
+* Geschlecht, Alter und Qualifikation sollen miteinander gekreuzt werden, wie bleibt Ihnen überlassen. Es sollen gewichtete Summen, ungewichtete Häufigkeiten und Prozente innerhalb des Alters gebildet werden.
+* Die Einkommensklassen sollen mit der Verschachtelung von Alter und Geschlecht gekreuzt werden. Prozente sollen innerhalb aller Variablen ausgegeben werden. Erstellen Sie passende Überschriften im Tabellenkopf, um die Prozente unterscheiden zu können.
+* Alter und Geschlecht sollen einzeln innerhalb des Bundeslands verschachtelt werden. Für diesen Block sollen die Prozente berechnet werden. Das Ganze wird mit der Qualifikation gekreuzt.
+* Berechnen Sie den gewichteten Mittelwert und Median des Alters und des Einkommens innerhalb der Merkmalskombination von Geschlecht und Bundesland.
+* Berechnen Sie den BMI auf Basis der arithmetischen Mittels von Körpergröße und Gewicht, aber nur für Personen mit mittlerer Qualifikation aus den ersten zehn Bundesländern. Die Mittelwerte sollen für die Kreuzung aus Alter und Geschlecht ermittelt werden.
+* Es soll der Anteil des Wahrscheinlichkeits-Merkmals an allen Personen ermittelt werden. Gekreuzt werden sollen Alter und Qualifikation. Für das Geschlecht und Bundesland sollen die Tabellen in unterschiedlichen Tabellenblättern ausgegeben werden.
+
+Na dann mal frohes Schaffen!
+
+Herausforderung:
+
+W45 um 4ll35 1n d3r W3l7 157 h13r 31g3n7l1ch l05?
+:::
+::::
+:::
+
+::: {.callout-warning collapse=true}
+# Lösung
+
+:::: {.columns}
+::: {.column width="25%"}
+<br>
+
+![](../../Logo/gorilla.png)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+```{r, eval = FALSE}
+dfMeinDatensatz <- dummy_data()
+  
+################################################################################
+# Formate anlegen
+################################################################################
+
+fmtGeschlecht. <- discrete_format(
+    "Insgesamt" = 1:2,
+    "Männer"    = 1,
+    "Frauen"    = 2)
+
+fmtGeschlecht2. <- discrete_format(
+    "Männer" = 1,
+    "Frauen" = 2)
+
+fmtQualifikation. <- discrete_format(
+    "Insgesamt" = c("low", "middle", "high"),
+    "Gering"    = "low",
+    "Mittel"    = "middle",
+    "Hoch"      = "high")
+
+fmtAlter. <- discrete_format(
+    "Insgesamt"       = 00:100,
+    "unter 18"        = 00:17,
+    "18 bis unter 25" = 18:24,
+    "25 bis unter 35" = 25:34,
+    "35 bis unter 55" = 35:54,
+    "55 bis unter 65" = 55:64,
+    "65 und mehr"     = 65:100)
+
+fmtLand. <- discrete_format(
+    "Insgesamt" = 1:16,
+    "West"      = 1:10,
+    "Ost"       = 11:16)
+
+fmtLand2. <- discrete_format(
+    "West" = 1:10,
+    "Ost"  = 11:16)
+  
+################################################################################
+# Stil und Labels in Listen speichern
+################################################################################
+
+# Normalerweise würden wir die Formate direkt in any_table angeben. Wenn wir die
+# Formate vorab in eine Liste speichern, brauchen wir später immer nur dieselbe
+# Liste an den "formats" Parameter übergeben. Nicht benötigte Formate werden dann
+# dort automatisch ignoriert, von daher geben wir hier einfach alle an, die wir
+# haben. Vorteil: Wollen wir später noch etwas ändern und ein Merkmal hinzufügen,
+# brauchen wir die Liste nur hier einmal anpassen, statt in mehreren any_table
+# Befehlen.
+lstFormate <- list(sex       = fmtGeschlecht.,
+                   age       = fmtAlter.,
+                   education = fmtQualifikation.,
+                   state     = fmtLand.)
+
+# Gleiches gilt für den optischen Stil und die Labels. Wir speichern uns die
+# Einstellungen in einer Liste und übergeben diese später nur. Im Grunde ist dies
+# eine Art hybrid Lösung aus "globalen" Einstellungen, die aber rein lokal angewendet
+# werden. Im Vergleich zur rein globalen Variante werden nur die Tabellen angepasst,
+# bei denen wir diese Listen explizit an die Parameter übergeben. Lassen wir eine
+# Übergabe aus, wird die Tabelle entsprechend auch nicht formatiert.
+lstStil <- excel_output_style(background_color   = "FEBC06",
+                              header_back_color  = "632180",
+                              header_font_color  = "FFFFFF",
+                              box_back_color     = "632180",
+                              box_font_color     = "FFFFFF",
+                              cat_col_back_color = "FA2519",
+                              cat_col_font_color = "FFFFFF",
+                              table_back_color   = "04A4CF")
+
+# Wir entfernen die Label, um die Tabellen kompakter darzustellen. Normalerweise
+# würden wir Situationsabhängig entscheiden, welche Label gesetzt werden und welche
+# nicht.
+lstVarLabels <- list(sex          = "",
+                     age          = "",
+                     education    = "",
+                     state        = "",
+                     income_class = "")
+
+# Statistiklabel kann man hingegen gut generell setzen. Hier ist es eher unüblich,
+# dass sich die Bezeichnungen ändern.
+lstStatLabels <- list(sum  = "1000",
+                      freq = "Anzahl",
+                      pct  = "%")
+
+# Auch die Einstellung, ob die Tabellen ausgegeben werden sollen oder nicht können
+# wir an ein Objekt übergeben. So können wir mit diesem einen Schalter alle
+# Tabellenausgaben auf einmal kontrollieren.
+print_tab <- FALSE
+
+################################################################################
+# Tabelle 1
+################################################################################
+
+# Wir modifizieren zunächst unseren Stil und geben den Namen des ersten Tabellenblatts
+# an.
+lstStil <- lstStil |> modify_output_style(sheet_name = "Tabelle 1")
+
+# Und dann erstellen wir unsere Tabelle. Wir geben alles direkt in den Parametern
+# der Funktion an. Bezüglich des Tabellenaufbaus benötigen wir nur die Zeilen,
+# bei denen wir einen Vektor aus Variablennamen übergeben. All unsere Formatierungen
+# übergeben wir mit unseren zuvor angelegten Listen.
+tabTabelle1 <- dfMeinDatensatz |>
+    any_table(titles      = "Einfache Häufigkeiten",
+              footnotes   = "Quelle: Dummy-Daten",
+              rows        = c("sex", "age", "education"),
+              formats     = lstFormate,
+              var_labels  = lstVarLabels,
+              stat_labels = lstStatLabels,
+              box         = "Merkmale",
+              style       = lstStil,
+              na.rm       = TRUE,
+              print       = print_tab)
+
+################################################################################
+# Tabelle 2
+################################################################################
+
+# Als erstes wechseln wir wieder das Tabellenblatt. Wir setzen außerdem die
+# Spaltenbreiten neu, damit die Texte einzeilig lesbar sind.
+lstStil <- lstStil |> modify_output_style(sheet_name    = "Tabelle 2",
+                                          column_widths = c(2, 10, 15, 9))
+
+# Hier verteilen wir die Merkmale auf die Zeilen und Spalten. Wir übergeben ein
+# Merkmal als Gewicht und geben "sum" und "freq" bei "statistics" an. Wir könnten
+# hier auch noch die Prozente angeben, um die Position innerhalb der Tabelle zu
+# bestimmen, aber wir lassen sie hier einfach an das Ende schreiben. Mit dem
+# "pct_group" Parameter bestimmen wir, innerhalb welcher Variable die 100% erreicht
+# werden sollen.
+tabTabelle2 <- dfMeinDatensatz |> 
+    any_table(titles      = "Geschlecht, Alter und Qualifikation",
+              footnotes   = "Prozente innerhalb des Alters",
+              rows        = "sex + age",
+              columns     = "education",
+              statistics  = c("sum", "freq"),
+              pct_group   = "age",
+              weight      = weight,
+              formats     = lstFormate,
+              var_labels  = lstVarLabels,
+              stat_labels = lstStatLabels,
+              box         = "Geschlecht / Alter",
+              style       = lstStil,
+              na.rm       = TRUE,
+              print       = print_tab)
+
+################################################################################
+# Tabelle 3
+################################################################################
+
+# Neues Tabellenblatt und wir stellen die Spaltenbreiten zurück auf die automatische
+# Formatierung. Hier muss man sich immer einmal die Tabelle ansehen, um anschließend
+# zu entscheiden, ob man manuell nachjustieren muss oder nicht.
+lstStil <- lstStil |> modify_output_style(sheet_name    = "Tabelle 3",
+                                          column_widths = "auto")
+
+# Hier nutzen wir zur Beschriftung der Prozente die "block" Schlüsselwörter bei
+# den Variablenlabels. Hierzu ergänzen wir einfach temporär unsere Liste, während
+# wir sie an den "var_labels" Parameter übergeben.
+tabTabelle3 <- dfMeinDatensatz |> 
+    any_table(titles      = "Einkommensklassen nach Alter und Geschlecht",
+              footnotes   = "Prozente innerhalb aller Variablen",
+              rows        = "income_class",
+              columns     = "age + sex",
+              pct_group   = c("age", "sex", "income_class"),
+              formats     = lstFormate,
+              var_labels  = c(lstVarLabels,
+                              block1 = "Prozente innerhalb Alter",
+                              block2 = "Prozente innerhalb Geschlecht",
+                              block3 = "Prozente innerhalb Einkommen"),
+              stat_labels = lstStatLabels,
+              box         = "Einkommensklassen",
+              style       = lstStil,
+              na.rm       = TRUE,
+              print       = print_tab)
+
+################################################################################
+# Tabelle 4
+################################################################################
+
+# Neues Tabellenblatt und Spaltenbreiten anpassen
+lstStil <- lstStil |> modify_output_style(sheet_name    = "Tabelle 4",
+                                          column_widths = c(2, 10, 15, 9))
+
+# Hier nutzen wir bei der Verschachtelung die Schreibweise mit Klammern, um die
+# beiden Merkmale innerhalb des Bundeslandes zusammen zu sortieren. Anschließend
+# geben wir im "pct_blck" Parameter an, dass die Prozente innerhalb des Zeilenblocks
+# gebildet werden sollen.
+tabTabelle4 <- dfMeinDatensatz |> 
+    any_table(titles      = "Alter und Geschlecht im Bundesland",
+              footnotes   = "Blockprozente innerhalb des Bundeslands",
+              rows        = "state + (age, sex)",
+              columns     = "education",
+              statistics  = "pct_block",
+              pct_block   = "rows",
+              formats     = lstFormate,
+              var_labels  = lstVarLabels,
+              stat_labels = lstStatLabels,
+              box         = "Region / Merkmal",
+              style       = lstStil,
+              na.rm       = TRUE,
+              print       = print_tab)
+
+################################################################################
+# Tabelle 5
+################################################################################
+
+# Neues Tabellenblatt
+lstStil <- lstStil |> modify_output_style(sheet_name = "Tabelle 5")
+
+# Hier können wir uns aussuchen, ob wir eine Variable in die Zeilen und eine in
+# die Spalten packen oder einfach beide in den Zeilen verschachteln. Die Merkmale
+# für das Alter und Einkommen kommen dieses mal in den "values" Parameter.
+# Wir haben nun mit unserer Liste für die Variablenlabel ein kleines Problem.
+# Und zwar wird dort das Label für das Alter entfernt. In dieser Tabelle hätten
+# wir aber gerne einen Text stehen. Wir weichen also von unserer Vorgehensweise
+# ab und Listen hier einfach die Labels erneut auf.
+tabTabelle5 <- dfMeinDatensatz |> 
+    any_table(titles      = "Mittelwert und Median",
+              footnotes   = "Gewichtete Kennzahlen",
+              rows        = "sex + state",
+              values      = c(age, income),
+              statistics  = c("mean", "median"),
+              weight      = weight,
+              formats     = lstFormate,
+              var_labels  = list(sex    = "",
+                                 state  = "",
+                                 age    = "Alter",
+                                 income = "Einkommen"),
+              stat_labels = lstStatLabels,
+              box         = "Geschlecht / Region",
+              style       = lstStil,
+              na.rm       = TRUE,
+              print       = print_tab)
+
+################################################################################
+# Tabelle 6
+################################################################################
+
+# Neues Tabellenblatt
+lstStil <- lstStil |> modify_output_style(sheet_name    = "Tabelle 6",
+                                          column_widths = c(2, 15, 15, 9))
+
+# Hier müssen wir vorab einen Filter setzen. Dieser gilt nur temporär für die
+# Tabelle und lässt unsere Originaldaten unberührt. Wir könnten die Daten vorab
+# aggregieren, dann den BMI berechnen und dann tabellieren, aber es ist viel
+# praktischer wenn wir dies einfach während der Tabellierung erledigen können.
+# Hierzu nutzen wir den "compute" Parameter, mit welchem wir Zugriff auf den
+# aggregierten Datensatz haben.
+tabTabelle6 <- dfMeinDatensatz |> 
+    if.(" education == 'middle' and state <= 10 ") |> 
+    any_table(titles      = "BMI = Gewicht / (Größe in m)^2",
+              footnotes   = "Filter: mittlere Qualifikation und Bundesländer 1-10",
+              rows        = "age + sex",
+              values      = c(body_height, body_weight),
+              statistics  = "mean",
+              compute     = list(BMI_sum = body_weight_mean / (body_height_mean / 100)^2),
+              formats     = lstFormate,
+              var_labels  = lstVarLabels,
+              stat_labels = lstStatLabels,
+              box         = "Alter / Geschlecht",
+              style       = lstStil,
+              na.rm       = TRUE,
+              print       = print_tab)
+
+################################################################################
+# Tabelle 7
+################################################################################
+
+# Dadurch, dass hier der "by" Parameter genutzt wird, wird eine ganze Reihe von
+# Tabellenblättern erstellt. Wir können für den Namen des Tabellenblatts das
+# Schlüsselwort "by" nutzen, um die Tabellenblätter gemäß der Ausprägungen der
+# eingesetzten "by" Variable zu benennen.
+lstStil <- lstStil |> modify_output_style(sheet_name    = "by",
+                                          column_widths = c(2, 15, 9))
+
+# Um den Wahrscheinlichkeitsanteil berechnen zu können benötigen wir ein Hilfsmerkmal,
+# welches für alle Personen 1 ist. Dieses bilden wir uns vorab. Die beiden Merkmale
+# geben wir im "values" Parameter an. Passend dazu setzen wir zwei Wertmerkmale
+# über den "pct_value" Parameter ins Verhältnis. An den "by" Parameter übergeben
+# wir einfach einen Vektor aus Variablennamen. Um die Titel eindeutig zu gestalten
+# können wir den Schlüsselbegriff "[by_var]" benutzen, um die Merkmalsausprägungen
+# der "by" Variablen zu nutzen. Wir nutzen für das Geschlecht und Land keine Multilabel
+# und schreiben deshalb hier eine neue Formatliste. Ansonsten würden wir ein doppeltes
+# Tabellenblatt "Insgesamt" erzeugen, was zu einer Warnmeldung führt.
+tabTabelle7 <- dfMeinDatensatz |> 
+    compute.(Person = 1) |> 
+    any_table(titles      = "Anteil des Wahrscheinlichkeits-Merkmals: [by_var]",
+              footnotes   = "Anteil = probability / Person",
+              rows        = "age",
+              columns     = "education",
+              values      = c(probability, Person),
+              statistics  = "pct_value",
+              pct_value   = list(Anteil = "probability / Person"),
+              by          = c(sex, state),
+              formats     = list(sex       = fmtGeschlecht2.,
+                                 age       = fmtAlter.,
+                                 education = fmtQualifikation.,
+                                 state     = fmtLand2.),
+              var_labels  = c(lstVarLabels, Anteil = "Wahrscheinlichkeitsanteil"),
+              stat_labels = lstStatLabels,
+              box         = "Alter",
+              style       = lstStil,
+              print_miss  = TRUE,
+              na.rm       = TRUE,
+              print       = print_tab)
+  
+################################################################################  
+# Tabellen zusammenfügen
+################################################################################
+
+# Nun übergeben wir all unsere Tabellen an combine_into_workbook. Bei den
+# Zwischenüberschriften geben wir immer den Namen des Tabellenblattes an, bei dem
+# die Zwischenüberschrift starten soll.
+combine_into_workbook(tabTabelle1, tabTabelle2, tabTabelle3, tabTabelle4, 
+                      tabTabelle5, tabTabelle6, tabTabelle7,
+                      table_of_contents     = TRUE,
+                      toc_header            = "Inhaltsverzeichnis",
+                      toc_sheet_name        = "Inhalt",
+                      subheaders            = list("Tabellen ohne by"         = "Tabelle 1",
+                                                   "Tabellen nach Geschlecht" = "Männer",
+                                                   "Tabellen nach Region"     = "West"),
+                      subheader_colors      = c("FA2519", "632180", "FFFFFF"),
+                      style                 = excel_output_style(toc_background_color  = "FEBC06",
+                                                                 toc_inner_back_color  = "04A4CF",
+                                                                 subheader_font_colors = c("FFFFFF", "FFFFFF", "000000")),
+                      colored_tabs          = TRUE)
+```
+:::
+::::
+:::
+
+<!-- ####################################################################### -->
+<!-- # Herausforderung                                                       -->
+<!-- ####################################################################### -->
+
+### Herausforderung
+
+::: {.callout-tip collapse=true}
+# 71pp5
+
+<br><br>
+
+[![](../../Logo/special/pixel.png){fig-align="center"}](Prozentuierung Vol. 3.qmd)
+
+<br><br>
+:::
+
+::: {.callout-note collapse=true}
+# Blaupause
+
+:::: {.columns}
+::: {.column width="25%"}
+[![](../../Logo/special/bleach.png)](https://raw.githubusercontent.com/s3rdia/Der-TausendsassR/refs/heads/main/rewards/62TKbbTJLyo6.png)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+<br>
+Es würde schon an einen [Skandal](https://youtu.be/P31a8-ezPu4?t=9) grenzen diese Frage nicht zu beantworten. Im Grunde ist es ganz simpel: Es kam der Punkt, an dem ich dachte "Ach, was soll's. Lass Deine Ketten fallen..."
+:::
+::::
+:::
+
+
+::: {.callout-important collapse=true}
+# Lösung
+
+[Kokoro no oni: Tamashī no hen'yō (心の鬼: 魂の変容)]{style="text-align: center; display: block;"}
+
+[![](../../Logo/artwork/bankai.png "tG1sF9vC"){fig-align="center"}](https://www.youtube.com/watch?v=6B67YpRsmtw)
+
+:::
+
+<!-- ####################################################################### -->
+<!-- # Abschluss                                                             -->
+<!-- ####################################################################### -->
+
+## Abschließen
++-------------------+----------+
+| Lektion           | YGFXszIf |
++-------------------+----------+
+| Übung             | mB3wN6xP |
++-------------------+----------+

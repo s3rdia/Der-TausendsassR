@@ -1,0 +1,122 @@
+# Schlüsselbegriffe {.unnumbered}
+
+Bei der [Erstellung von Formaten](https://s3rdia.github.io/qol/reference/formats.html) kann man bei Bedarf auf ein paar Schlüsselbegriffe zurückgreifen. Diese ermöglichen es z.B. eine "Sontiges" Kategorie zu bilden oder Extremwerte anzusprechen, wenn nicht klar ist, welches die größten und kleinsten Werte sind.
+
+<!-- ####################################################################### -->
+<!-- # Theorie                                                               -->
+<!-- ####################################################################### -->
+
+## Theorie
+
+::: {.callout-note}
+# Codeaufbau
+```{r, eval = FALSE}
+# Diskrete Formate können über den Schlüsselbegriff ".other" eine Kategorie für
+# alle sonstigen, nicht aufgeführten Werte anlegen.
+<Formatname> <- discrete_format("<Zielwert>" =  <Originalwert>,
+                                "<Zielwert>" = "<Originalwert>",
+                                "<Zielwert>" =  ".other")
+
+# Intervallformate können über die Schlüsselbegriffe "low" und "high" Extremwerte
+# ansteuern. Dies ist vor allem bei Randkategorien hilfreich, wenn nicht genau
+# klar ist, wo genau die obere oder untere Grenze liegt.
+# Hinweis: Die Schlüsselwörter "low" und "high" müssen immer in einem Vektor
+#          angegeben werden.
+<Formatname> <- interval_format("<Zielwert>" =  <Originalwert>:<Originalwert>,
+                                "<Zielwert>" = c(<Originalwert>, <Originalwert>),
+                                "<Zielwert>" = c("low", "high"))
+```
+:::
+
+::: {.callout-tip}
+# Beispiel
+```{r, eval = FALSE}
+# Mit dem Schlüsselwort ".other" werden hier alle Altersjahre ab 25 einer
+# Sammelkategorie zugeordnet.
+fmtAlter. <- discrete_format(
+    "unter 18"        = 00:17,
+    "18 bis unter 25" = 18:24,
+    "Sonstige"        = ".other")
+
+# Hier nutzen wir die Schlüsselbegriffe "low" und "high", um die Grenzwerte in die
+# positive, wie negative Richtung zu erfassen, auch wenn diese nicht bekannt sind.
+# Achten Sie hier darauf die Schlüsselwörter stets in der Vektorschreibweise zu
+# nutzen.
+fmtSaldo. <- interval_format(
+    "Insgesamt" = c("low", "high"),
+    "Negativ"   = c("low",      0),
+    "Positiv"   = c(    0, "high"))
+```
+:::
+
+Es gibt noch zwei weitere Schlüsselbegriffe, die wir dazu verwenden können, Originalwerte auch als Label zu definieren, oder um eine Insgesamt-Kategorie zu bilden, ohne die konkreten Ausprägungen zu benennen. Klingt beides abstrakt, daher werfen wir einen Blick auf ein praktisches Beispiel.
+
+::: {.callout-note}
+# Codeaufbau
+```{r, eval = FALSE}
+# Der Schlüsselbegriff ".copy" übernimmt die angegebenen Originalwerte als Label
+# und wird links vom Gleichheitszeichen geschrieben. ".total" hingegen wird rechts
+# vom Gleichheitszeichen geschrieben, während links die Kategorie benannt wird.
+# Zur Anwendung kommt ".total" dann erst, wenn das Format in einer weiteren
+# Funktion genutzt wird.
+<Formatname> <- discrete_format(".copy"     =  <Originalwert>,
+                                ".copy"     = "<Originalwert>",
+                                "Insgesamt" = ".total",
+                                ...)
+```
+:::
+
+::: {.callout-tip}
+# Beispiel
+```{r, eval = FALSE}
+# Bauen wir uns ein Format für die Alterskategorisierung zusammen und nutzen gleich
+# beide Schlüsselbegriffe.
+fmtAlter. <- discrete_format(
+    "Insgesamt"       = ".total",
+    "unter 18"        = 00:17,
+    ".copy"           = 18:24,
+    "25 bis unter 50" = 25:49,
+    ".copy"           = 50:64,
+    "65 und mehr"     = 65:100)
+
+# Da dieser Fall etwas abstrakt ist, gucken wir uns das Format auch einmal in
+# Aktion an.
+dfMeinDatensatz <- dummy_data()
+
+dfMeinDatensatz |> frequencies(age, formats = list(age = fmtAlter.))
+```
+:::
+
+<!-- ####################################################################### -->
+<!-- # Praxis                                                                -->
+<!-- ####################################################################### -->
+
+## Praxis
+
+::: {.callout-warning}
+# Übung
+
+:::: {.columns}
+::: {.column width="25%"}
+![](../../Logo/challenge.png)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+<br>
+
+Probieren Sie die Schlüsselbegriffe selber aus und bilden eigenständig neue Formate.
+:::
+::::
+:::
+
+<!-- ####################################################################### -->
+<!-- # Abschluss                                                             -->
+<!-- ####################################################################### -->
+
+## Abschließen
++-------------------+----------+
+| Lektion           | XbCf1QyH |
++-------------------+----------+
+| Übung             | EhJsM1fh |
++-------------------+----------+

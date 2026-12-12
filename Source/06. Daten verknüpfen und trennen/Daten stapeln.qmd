@@ -1,0 +1,77 @@
+# Daten stapeln {.unnumbered}
+
+Daten stapeln können wir mit der Funktion [stack_data](https://s3rdia.github.io/qol/reference/stack_data.html). Diese Funktion stapelt Datensätze in der gegebenen Reihenfolge untereinander, heißt, der erste Datensatz landet ganz oben, der letzte ganz unten. Es landen stets alle Mermale aus allen Datensätzen in der finalen Datei, auch wenn die einzelnen Datensätze teilweise unterschiedliche Merkmale aufweisen. Merkmale, die den gleichen Namen tragen, werden untereinander gesetzt, während neu hinzukommende ihren eigenen Platz bekommen und in den Daten, in denen sie nicht vorkommen, fehlende Werte erhalten.
+
+<!-- ####################################################################### -->
+<!-- # Theorie                                                               -->
+<!-- ####################################################################### -->
+
+## Theorie
+
+::: {.callout-note}
+# Codeaufbau
+
+```{r, eval = FALSE}
+<Data Frame> <- stack_data(<Data Frame>, <Data Frame>, ...,
+                           id = <FALSE/TRUE>)
+```
+:::
+
+::: {.callout-tip}
+# Beispiel
+
+```{r, eval = FALSE}
+dfMeinDatensatz1 <- dummy_data()
+dfMeinDatensatz2 <- dummy_data()
+dfMeinDatensatz3 <- dummy_data()
+
+# Um diese drei Datensätze nun untereinander zu setzen braucht es nicht mehr, als
+# den folgenden Code. Wir setzen den Parameter "id" hier auf TRUE, damit wir die
+# Datensätze unterscheiden können. Oft braucht man dies nicht, weil man die Daten
+# sowieso an z.B. der Jahreszahl unterscheiden kann.
+# Jahreszahl ist aber hier ein gutes Stichwort: Wenn Sie mal keine Jahreszahl in
+# den Daten haben, können Sie mit Hilfe der ID Variable einfach mit folgender
+# Formel "(Aktuelles Jahr - 1) + id" eine Jahresangabe hinzufügen (vorausgesetzt,
+# Sie haben die Daten chronologisch gestapelt).
+dfStapel <- stack_data(dfMeinDatensatz1, dfMeinDatensatz2, dfMeinDatensatz3,
+                       id = TRUE)
+
+# Wenn wir uns die ID Variable ansehen, können wir daran immer noch die einzelnen
+# Daten unterscheiden.
+dfStapel |> frequencies(ID)
+```
+:::
+
+<!-- ####################################################################### -->
+<!-- # Praxis                                                                -->
+<!-- ####################################################################### -->
+
+## Praxis
+
+::: {.callout-warning}
+# Übung
+
+:::: {.columns}
+::: {.column width="25%"}
+![](../../Logo/stacking.png)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+<br>
+
+Das ging ja fix! Dann mal fröhliches stapeln!
+:::
+::::
+:::
+
+<!-- ####################################################################### -->
+<!-- # Abschluss                                                             -->
+<!-- ####################################################################### -->
+
+## Abschließen
++-------------------+----------+
+| Lektion           | H0amzOOx |
++-------------------+----------+
+| Übung             | Kj7sF2vL |
++-------------------+----------+

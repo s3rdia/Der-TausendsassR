@@ -1,0 +1,225 @@
+# Werte merken {.unnumbered}
+
+Ab und an kommt man in die Situation, in der man bestimmte Werte benötigt, die sich über mehrere Fälle hinweg wiederholen. Dies kann z.B. der Fall sein, wenn man eine Insgesamt Summe für bestimmte Kategorien benötigt, um Anteilswerte zu berechnen. Um sich Werte zu merken und gleichzeitig auf andere Fälle zu übertragen gibt es die Funktionen [retain_stat](https://s3rdia.github.io/qol/reference/retain.html), um direkt einen beliebigen statistischen Wert für bestimmte Kategorien zu berechnen und zu übertragen, und [retain_value](https://s3rdia.github.io/qol/reference/retain.html), um sich bereits vorhandene Werte zu merken und weiterzugeben.
+
+<!-- ####################################################################### -->
+<!-- # Theorie                                                               -->
+<!-- ####################################################################### -->
+
+## Theorie
+
+::: {.callout-note}
+# Codeaufbau
+
+```{r, eval = FALSE}
+# Kennzahlen berechnen und auf andere Fälle übertragen
+<Data Frame>[["<Variable>"]] <- <Data Frame> |>
+    retain_stat(value     = <Variable>,
+                by        = c(<Variable>, <Variable>, ...)
+                statistic = <"sum"/"min"/"max"/"mean"/"median"/"mode"/
+                             "sd"/"variance"/"first"/"last"/"p1-p99"/"missing">)
+               
+# Werte merken und auf andere Fälle übertragen
+<Data Frame>[["<Variable>"]] <- <Data Frame> |>
+    retain_value(value = <Variable>,
+                 by    = c(<Variable>, <Variable>, ...),
+                 sort  = <FALSE/TRUE>)
+
+# Oder innerhalb von "compute."
+<Data Frame> <- <Data Frame> |>
+    compute.(<Variable> = retain_stat(value     = <Variable>,
+                                      by        = c(<Variable>, <Variable>, ...)
+                                      statistic = <"sum"/"min"/"max"/"mean"/"median"/"mode"/
+                                                   "sd"/"variance"/"first"/"last"/"p1-p99"/"missing">),
+             <Variable> = retain_value(value = <Variable>,
+                                       by    = c(<Variable>, <Variable>, ...),
+                                       sort  = <FALSE/TRUE>)
+```
+:::
+
+::: {.callout-tip}
+# Beispiel
+
+```{r, eval = FALSE}
+dfMeinDatensatz <- dummy_data()
+
+# Anzahl der Haushalte ermitteln, indem das Kennzeichen für die erste Person im
+# Haushalt aufsummiert wird.
+dfMeinDatensatz[["AnzahlHaushalte"]] <- dfMeinDatensatz |> retain_stat(first_person)
+
+# Haushaltseinkommen aus dem individuellen Einkommen bilden. Hierbei geben wir das
+# Jahr, das Bundesland und die Haushaltsnummer als by-Variablen an, um eine eindeutige
+# Haushaltsnummer zu haben und die jeweilige Summe auf den gesamten Haushalt zu übertragen.
+dfMeinDatensatz[["EinkommenHaushalt"]] <- dfMeinDatensatz |>
+    retain_stat(income, by = c(year, state, household_id))
+
+# Wollen wir z.B. nur das Einkommen der ersten Person auf alle Haushaltsmitglieder
+# übertragen, können wir wie folgt vorgehen.
+# Hinweis: retain_value richtet sich im Gegensatz zu retain_stat nach der aktuellen
+#          Sortierreihenfolge im Datensatz und benötigt daher nur die Haushaltsnummer,
+#          sofern der Datensatz nicht zuvor in eine andere Reihenfolge gebracht wurde.
+dfMeinDatensatz[["EinkommenErstePerson"]] <- dfMeinDatensatz |>
+    retain_value(income, by = household_id)
+
+# Wenn eine Sortierung nötig ist, können wir dies direkt über den Sortierungsparameter
+# vornehmen. Dies ermöglicht uns zudem auch Vektoren unter "by" anzugeben.
+dfMeinDatensatz[["EinkommenErsterFall"]] <- dfMeinDatensatz |>
+    retain_value(income, by = c(year, state, NUTS3), sort = TRUE)
+```
+:::
+
+<!-- ####################################################################### -->
+<!-- # Praxis                                                                -->
+<!-- ####################################################################### -->
+
+## Praxis
+
+::: {.callout-warning}
+# Übung
+
+:::: {.columns}
+::: {.column width="25%"}
+![](../../Logo/challenge.png)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+<br>
+
+Mal sehen, wie sich diese Funktionen in der Praxis sinnvoll einsetzen lassen. Versuchen Sie mal folgendes zu ermitteln:
+
+1. Erstellen Sie eine Variable, die die Anzahl der Personen im Haushalt angibt.
+2. Erstellen Sie ein Kennzeichen für die größte Person im Haushalt.
+3. Welchen prozentualen Anteil hat jede Person am Haushaltsnettoeinkommen?
+4. Ermitteln Sie für jede Person den Body Mass Index und bilden ein Kennzeichen, welche Personen über und unter dem Mittelwert aller BMI-Werte liegt. 
+:::
+::::
+:::
+
+::: {.callout-warning collapse=true}
+# Lösung
+
+:::: {.columns}
+::: {.column width="25%"}
+<br>
+
+![](../../Logo/open arms.png)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+```{r, eval = FALSE}
+dfMeinDatensatz <- dummy_data()
+
+################################################################################
+# Anzahl der Personen im Haushalt
+################################################################################
+
+# Zuerst legen wir eine Variable an, die den Wert 1 hat. Diese summieren wir dann
+# pro Haushalt auf. Hier müssen wir auch wieder darauf achten, dass die Haushalts-
+# nummer im Spieldatensatz nur dann eindeutig ist, wenn das Jahr und das Bundesland
+# hinzugenommen wird.
+dfMeinDatensatz[["Person"]]   <- 1
+dfMeinDatensatz[["PersImHH"]] <- dfMeinDatensatz |>
+    retain_stat(Person, by = c(year, state, household_id))
+
+# Zur Überprüfung testen wir, ob unsere neue Variable mit der bereits vorhandenen
+# im Datensatz übereinstimmt.
+dfMeinDatensatz |> crosstabs(PersImHH, number_of_persons)
+
+################################################################################
+# Kennzeichen für die größte Person im Haushalt
+################################################################################
+
+# Zunächst ermitteln wir die maximal vorhandene Körpergröße pro Haushalt
+dfMeinDatensatz[["MaxGröße"]] <- dfMeinDatensatz |>
+    retain_stat(body_height, by = c(year, state, household_id), "max")
+
+# Daran können wir direkt eine simple if-Bedingung anschließen und prüfen, welche
+# Person die maximale Größe aufweist, und ein entsprechendes Kennzeichen setzen.
+dfMeinDatensatz <- dfMeinDatensatz|> 
+    compute.(GrößtePersonImHH = 0) |> 
+    if.(body_height == MaxGröße, GrößtePersonImHH = 1)
+
+# Man kann sowas auf vielfältige Weisen schreiben, je nachdem, was einem am
+# einfachsten erscheint. Man könnte auch die Kombination aus compute. und ifelse_multi
+# nutzen.
+dfMeinDatensatz <- dfMeinDatensatz|> 
+    compute.(GrößtePersonImHH2 = ifelse_multi(' body_height == MaxGröße ' = 1,
+                                              else.                       = 0))
+
+# Hier gucken wir uns einfach mal das Ergebnis im Datensatz an. Wenn mehrere Personen
+# im Haushalt dieselbe Körpergröße haben kann es sein, dass auch mehrere Personen
+# das Kennzeichen für die maximale Körpergröße erhalten.
+dfMeinDatensatz |> View()
+
+################################################################################
+# Prozentualer Anteil pro Person am Haushaltsnettoeinkommen
+################################################################################
+
+# Hierzu bedienen wir uns zunächst des Beispiels aus dem Theorie Teil
+dfMeinDatensatz[["EinkommenHaushalt"]] <- dfMeinDatensatz |>
+    retain_stat(income, by = c(year, state, household_id))
+
+# Anschließend berechnen wir manuell per Prozentformel die Anteile
+dfMeinDatensatz <- dfMeinDatensatz |>
+    compute.(AnteilEinkommen = income * 100 / EinkommenHaushalt)
+
+# Wenn Sie sich nun das Ergebnis ansehen, werden Sie feststellen, dass Einkommen
+# mit fehlendem Wert, auch beim Anteil als fehlender Wert auftauchen. Soweit so gut.
+# Allerdings gibt es Fälle, bei denen das Einkommen für den gesamten Haushalt = 0
+# ist. In diesem Fall erhält die Anteilsvariable den Wert NaN als Zeichen, dass
+# keine Berechnung durchgeführt werden konnte.
+dfMeinDatensatz |> View()
+
+# Da dies unschön ist und durchaus für Folgeberechnungen zu Problemen führen kann,
+# bietet es sich bei der manuellen Berechnung von Prozenten an, diese immer nur
+# dann durchzuführen, wenn der Nenner > 0 ist.
+dfMeinDatensatz <- dfMeinDatensatz |>
+    if.(EinkommenHaushalt > 0, AnteilEinkommen2 = income * 100 / EinkommenHaushalt)
+
+# Nun werden die Fälle, bei denen keine Berechnung durchgeführt werden konnte,
+# ebenfalls als reines Missing geführt.
+dfMeinDatensatz |> View()
+
+# Bei dieser Aufgabe können wir auch konkret überprüfen, ob unser Ergebnis richtig
+# ist. Wir summieren die Anteilswerte auf und lassen uns die einzigartigen Werte
+# anzeigen. Erhalten wir 100 und NA hat alles funktioniert.
+# Hinweis: Wir runden noch zusätzlich, weil für den Computer ist bei Fließkommazahlen
+#          100 nicht gleich 100.
+unique(round_values(dfMeinDatensatz |>
+    retain_stat(AnteilEinkommen2, by = c(year, state, household_id))))
+
+################################################################################
+# Personen über und unter dem Mittelwert aller BMI-Werte
+################################################################################
+
+# Die komplette Aufgabe können wir mit einer einzigen compute. Funktion erledigen.
+# Den BMI berechnen wir manuell per Formel, anschließend merken wir uns den Mittelwert
+# des BMI über alle Personen hinweg und prüfen dann, wer einen höheren oder niedrigeren
+# BMI aufweist.
+dfMeinDatensatz <- dfMeinDatensatz |>
+    compute.(GrößeInMeter   = body_height / 100,
+             BMI            = body_weight / (GrößeInMeter ** 2),
+             BMI_mean       = retain_stat(BMI, statistic = "mean"),
+             BMIKennzeichen = ifelse(BMI <= BMI_mean,
+                                     "BMI <= BMI_mean",
+                                     "BMI >  BMI_mean"))
+
+# Das Ergebnis gucken wir uns wieder im Datensatz an
+dfMeinDatensatz |> View()
+```
+:::
+::::
+:::
+
+<!-- ####################################################################### -->
+<!-- # Abschluss                                                             -->
+<!-- ####################################################################### -->
+
+## Abschließen
++-------------------+----------+
+| Lektion           | s4PXutVn |
++-------------------+----------+
+| Übung             | TGJAHJBr |
++-------------------+----------+

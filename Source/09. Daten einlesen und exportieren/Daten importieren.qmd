@@ -1,0 +1,571 @@
+# Daten importieren {.unnumbered}
+
+Nachdem wir in den vorherigen Lektionen fleißig [Daten exportiert](Daten exportieren.qmd) haben, machen wir uns nun ans [Importieren](https://s3rdia.github.io/qol/reference/import_export.html). Auch hier widmen wir uns wieder CSV und Excel-Dateien. Das Grundprinzip ist ähnlich simpel, wie beim Export, nur umgekehrt: Wir gebe eine Datei zum Einlesen an und speichern das Ergebnis in ein Objekt, damit wir unsere eingelesenen Daten als Datensatz weiterverwenden können. Schauen wir uns zunächst den geradlinigeren CSV import an.
+
+<!-- ####################################################################### -->
+<!-- # Theorie                                                               -->
+<!-- ####################################################################### -->
+
+## Theorie
+
+::: {.callout-note}
+# Codeaufbau
+
+```{r, eval = FALSE}
+<Data Frame> <- import_data(infile    = "<Dateipfad>",
+                            var_names = <TRUE/FALSE>)
+```
+:::
+
+::: {.callout-tip}
+# Beispiel
+
+```{r, eval = FALSE}
+# Wir exportieren zunächst einen Datensatz zum Testen
+dummy_data(100) |> export_data(file.path(tempdir(), "MeineDaten1.csv"))
+
+# Nun importieren wir die Datei wieder und speichern sie in ein Objekt
+dfMeinDatensatz <- import_data(file.path(tempdir(), "MeineDaten1.csv"))
+
+# Für den Fall, dass die gespeicherten Daten keine Variablennamen in der ersten
+# Zeile aufweisen, können wir dies beim Einlesen angeben, um generische Namen
+# zu erhalten.
+dummy_data(50) |> export_data(file.path(tempdir(), "MeineDaten2.csv"),
+                              var_names = FALSE)
+
+dfMeinDatensatz2 <- import_data(file.path(tempdir(), "MeineDaten2.csv"),
+                                var_names = FALSE)
+```
+:::
+
+Schauen wir uns direkt an, wie wir mehrere CSV-Dateien auf einmal importieren können. Im Grunde geschieht dies genauso einfach, wie mit einer Datei, nur dass wir eine Dateiliste zum [Importieren](https://s3rdia.github.io/qol/reference/import_export.html) angeben müssen. Im Ergebnis erhalten wir entweder eine Liste, die mehrere Datensätze enthält, oder wir geben über den Parameter `stack_files` an, dass alle Daten [zu einem Datensatz zusammengefügt](../06. Daten verknüpfen und trennen/Daten stapeln.qmd) werden sollen.
+
+::: {.callout-note}
+# Codeaufbau
+
+```{r, eval = FALSE}
+<Data Frame> <- import_multi(file_list   = list(<Data Frame> = "<Dateipfad>",
+                                                <Data Frame> = "<Dateipfad>",
+                                                ...),
+                             stack_files = <FALSE/TRUE>)
+```
+:::
+
+::: {.callout-tip}
+# Beispiel
+
+```{r, eval = FALSE}
+# Wir exportieren erst wieder eine paar Daten zum Testen
+lstMeineCSVDaten <- list(MeineDaten1 = dummy_data(10),
+                         MeineDaten2 = dummy_data(50),
+                         MeineDaten3 = dummy_data(100))
+
+export_multi(lstMeineCSVDaten, tempdir(),
+             separator = ";")
+
+# Jetzt holen wir uns die Daten auf einmal zurück. Hierzu übergeben wir an den
+# Import-Befehl eine Liste bestehend aus den gewünschten Namen für die Listeneinträge
+# sowie den zugehörigen Dateipfaden.
+lstDatenImport <- import_multi(list(Daten1 = file.path(tempdir(), "MeineDaten1.csv"),
+                                    Daten2 = file.path(tempdir(), "MeineDaten2.csv"),
+                                    Daten3 = file.path(tempdir(), "MeineDaten3.csv")))
+
+# Wenn wir keine Liste mit mehreren Datensätzen, sondern nur einen zusammengesetzten
+# Datensatz benötigen, dann braucht es nicht mehr, als den Parameter "stack_files"
+# auf TRUE zu setzen.
+dfDatenImport <- import_multi(list(Daten1 = file.path(tempdir(), "MeineDaten1.csv"),
+                                   Daten2 = file.path(tempdir(), "MeineDaten2.csv"),
+                                   Daten3 = file.path(tempdir(), "MeineDaten3.csv")),
+                              stack_files = TRUE)
+```
+:::
+
+Befassen wir uns nun mit dem [Import](https://s3rdia.github.io/qol/reference/import_export.html) von Excel-Dateien. Von der Mechanik her sind diese nicht schwieriger zu importieren, als CSV-Dateien. Der wesentlichste Unterschied liegt anschließend in der Nachbearbeitung, um einen geeigneten Datensatz zu erhalten, denn Excel-Dateien enthalten meist nicht einen fertig aufbereiteten Datensatz, sondern eine [auf manigfaltige Weise formatierte Tabelle](../07. Einfache Tabellen/Excel Ausgabe1.qmd). Schauen wir uns den Import an.
+
+::: {.callout-note}
+# Codeaufbau
+
+```{r, eval = FALSE}
+<Data Frame> <- import_data(...,
+                            sheet = <Nummer>/"<Tabellenblatt>")
+
+<Data Frame> <- <Data Frame> |> first_row_as_names()
+```
+:::
+
+::: {.callout-tip}
+# Beispiel
+
+```{r, eval = FALSE}
+# Wir erstellen uns zunächst eine Excel-Datei mit mehreren Tabellenblättern
+MeineExcelDatei <- list(Tabelle1 = dummy_data(10),
+                        Tabelle2 = dummy_data(50),
+                        Tabelle3 = dummy_data(100))
+
+export_multi(MeineExcelDatei, tempdir())
+
+# Standardmäßig wird immer das erste Tabellenblatt importiert
+dfMeinDatensatz <- import_data(file.path(tempdir(), "MeineExcelDatei.xlsx"))
+
+# Wir können aber auch explizit bestimmte Tabellenblätter einlesen. Entweder über
+# die Nummer des Tabellenblatts.
+dfNummer2 <- import_data(file.path(tempdir(), "MeineExcelDatei.xlsx"),
+                         sheet = 2)
+
+# Oder über den Namen eines Tabellenblatts
+dfTab3 <- import_data(file.path(tempdir(), "MeineExcelDatei.xlsx"),
+                      sheet = "Tabelle3")
+
+# Was wir oben eingelesen haben, ist der absolute Idealfall. Oft liegen uns Tabellen
+# in weniger handlicher Form vor. Erschaffen wir uns hier ein Beispiel und greifen
+# damit den Tabellierungskapiteln vor.
+dfMeinDatensatz <- dummy_data()
+
+dfMeinDatensatz |> crosstabs(state, education,
+                             output = "excel",
+                             style  = excel_output_style(save_path = tempdir(),
+                                                         file      = "Kreuztabelle.xlsx"))
+
+# Wenn Sie die Datei nun wie bisher einlesen und mit der Excel Ausgabe vergleichen,
+# stellen Sie fest, dass die erste leere Spalte und Zeile verschwunden sind und
+# die Kopfzeile der Tabelle für die Variablennamen genutzt wurde. Die Funktion
+# nimmt uns also prinzipiell ein wenig Arbeit ab.
+dfKreuz <- import_data(file.path(tempdir(), "Kreuztabelle.xlsx"))
+
+# Allerdings sind auch zwei Variablen nicht so schön benannt und auch die "total"
+# Zeile ganz unten passt nicht zur gewünschten Datensatzform. Hier müssen wir also
+# noch nacharbeiten.
+dfKreuzFinal <- dfKreuz |> 
+    rename_multi("state / education" = "Land", "." = "Missing") |> 
+    if.(Land != "total") |> 
+    compute.(Land    = as.integer(Land),
+             Missing = as.integer(Missing))
+
+# Sollten Sie mal die Situation haben, dass die erste Zeile, die eingelesen wird
+# nicht die Variablennamen enthält, sondern erst die Zweite, können Sie diese
+# mit einer zusätzlichen Funktion zu den neuen Variablennamen umformen. Erschaffen
+# wir zunächst fiktiv diese Situation.
+dfVarNamen <- import_data(file.path(tempdir(), "Kreuztabelle.xlsx"),
+                          var_names = FALSE)
+
+# Wenn Sie sich die Daten anschauen, sehen Sie, dass die Merkmale von A bis G
+# benannt sind und die eigentlichen Namen in der ersten Zeile stehen. Diese setzen
+# wir nun als neue Variablennamen ein.
+dfVarNamenNeu <- dfVarNamen |> first_row_as_names()
+```
+:::
+
+Solche Situationen werden Ihnen beim [Importieren](https://s3rdia.github.io/qol/reference/import_export.html) von Daten häufiger begegnen. Es bleibt nicht aus, dass man die Daten zunächst auf das nötigste reduzieren muss. Wichtig ist, dass Sie nach Möglichkeit versuchen Muster zu erkennen und Tabellen regelbasiert reduzieren, statt feste Zeilen und Spalten einzulesen. Regelbasiert soll heißen:
+
+* Gibt es in den Zeilen bestimmte Schlüsselwörter, anhand denen man bestimmte [Zeilen entfernen](../02. Data Frame Grundlagen/Daten filtern.qmd) kann?
+* Gibt es leere Zeilen, die man entfernen kann?
+* Oder den umgekehrten Fall: Gibt es bestimmte Zeilen mit Schlüsselwörtern, die man behalten will und der Rest kann weg?
+* Gibt es bestimmte [Spalten, die man sicher entfernen kann](../02. Data Frame Grundlagen/Variablen selektieren.qmd)?
+
+Faustformel: Erst [Zeilen reduzieren](../02. Data Frame Grundlagen/Daten filtern.qmd), dann [Spalten entfernen](../02. Data Frame Grundlagen/Variablen selektieren.qmd). Warum? Weil Sie sonst evtl. ein Merkmal zu früh entfernen, welches ein potentielles Muster zur Zeilenreduktion enthält.
+
+Die [Tabellierungsfunktionen](../07. Einfache Tabellen/Einfache Tabellen.qmd) von [qol](https://s3rdia.github.io/qol/) haben noch eine besondere Eigenschaft, die wir uns beim Datenimport zunutze machen können. Und zwar wird jede Tabelle mit benannten Regionen versehen. Benannte Regionen sind fest definierte Bereiche innerhalb eines Arbeitsblatts, die anhand des Namens der Region eindeutig angesteuert werden können. Diese Regionen werden beim Tabellieren mit diesem Paket automatisch generiert. Und die [Importfunktion](https://s3rdia.github.io/qol/reference/import_export.html) kann sie finden.
+
+::: {.callout-note}
+# Codeaufbau
+
+```{r, eval = FALSE}
+<Data Frame> <- import_data(...,
+                            region = "<Regionsname>")
+```
+:::
+
+::: {.callout-tip}
+# Beispiel
+
+```{r, eval = FALSE}
+# Erstellen wir uns zunächst wieder eine Spieltabelle
+dfMeinDatensatz <- dummy_data()
+
+dfMeinDatensatz |> crosstabs(state, education,
+                             titles    = c("Titel Nummer 1",
+                                           "Titel Nummer 2",
+                                           "Titel Nummer 3"),
+                             footnotes = c("Fußnote Nummer 1",
+                                           "Fußnote Nummer 2",
+                                           "Fußnote Nummer 3"),
+                             output    = "excel",
+                             style     = excel_output_style(save_path = tempdir(),
+                                                            file      = "Kreuztabelle.xlsx"))
+
+# Und nun lesen wir die verschiedenen Tabellenteile gemäß der definierten Regionen
+# ein. Die Regionsnamen können Sie im Namensmanager in Excel finden.
+dfTitel      <- import_data(file.path(tempdir(), "Kreuztabelle.xlsx"), region = "titles",       var_names = FALSE)
+dfHaupttitel <- import_data(file.path(tempdir(), "Kreuztabelle.xlsx"), region = "main_title",   var_names = FALSE)
+dfFußnoten   <- import_data(file.path(tempdir(), "Kreuztabelle.xlsx"), region = "footnotes",    var_names = FALSE)
+dfVorspalte  <- import_data(file.path(tempdir(), "Kreuztabelle.xlsx"), region = "row_headers",  var_names = FALSE)
+dfKopfzeile  <- import_data(file.path(tempdir(), "Kreuztabelle.xlsx"), region = "table_header", var_names = FALSE)
+dfTabelle    <- import_data(file.path(tempdir(), "Kreuztabelle.xlsx"), region = "table",        var_names = FALSE)
+dfDaten      <- import_data(file.path(tempdir(), "Kreuztabelle.xlsx"), region = "data",         var_names = FALSE)
+```
+:::
+
+Dieser [Import](https://s3rdia.github.io/qol/reference/import_export.html) funktioniert mit [jeder Tabelle](../08. Individuelle Tabellen/Individuelle Tabellen.qmd), die mit [qol](https://s3rdia.github.io/qol/) erstellt wird gleich einfach, egal wie komplex die Tabelle ist. Dies bewahrt einen aber natürlich trotzdem nicht vor Nacharbeiten, aber es macht einem das Leben teilweise etwas einfacher.
+
+Der Import von mehreren Excel-Dateien gleichzeitig funktioniert genauso einfach, wie bei den CSV-Dateien oben. Es gibt hier allerdings noch eine zweite Form des multiplen Imports und zwar gibt es den Fall, dass wir nur eine Excel-Datei einlesen wollen, diese aber mehrere Tabellenblätter beinhaltet.
+
+::: {.callout-note}
+# Codeaufbau
+
+```{r, eval = FALSE}
+<Data Frame> <- import_multi(...,
+                             sheet = "all"/c("<Tabellenblatt",
+                                             "<Tabellenblatt",
+                                             ...))
+```
+:::
+
+::: {.callout-tip}
+# Beispiel
+
+```{r, eval = FALSE}
+# Wir erstellen uns nun eine Excel-Datei mit mehreren Tabellenblättern
+dfMeinDatensatz <- dummy_data()
+
+fmtLänder. <- discrete_format(
+    "Deutschland"            = 1:16,
+    "Schleswig-Holstein"     = 1,
+    "Hamburg"                = 2,
+    "Niedersachsen"          = 3,
+    "Bremen"                 = 4,
+    "Nordrhein-Westfalen"    = 5,
+    "Hessen"                 = 6,
+    "Rheinland-Pfalz"        = 7,
+    "Baden-Württemberg"      = 8,
+    "Bayern"                 = 9,
+    "Saarland"               = 10,
+    "Westdeutschland"        = 1:10,
+    "Berlin"                 = 11,
+    "Brandenburg"            = 12,
+    "Mecklenburg-Vorpommern" = 13,
+    "Sachsen"                = 14,
+    "Sachsen-Anhalt"         = 15,
+    "Thüringen"              = 16,
+    "Ostdeutschland"         = 11:16)
+
+dfMeinDatensatz |> crosstabs(income_class, education,
+                             by      = state,
+                             formats = list(state = fmtLänder.),
+                             output  = "excel",
+                             style   = excel_output_style(save_path = tempdir(),
+                                                          file      = "MehrereBlätter.xlsx"))
+
+# Wir können nun alle Tabellenblätter auf einmal einlesen, indem wir einfach nur
+# die einzulesende Datei angeben.
+lstBlätter <- import_multi(file.path(tempdir(), "MehrereBlätter.xlsx"))
+
+# Wir können auch nur bestimmte Tabellenblätter einlesen, indem wir einen Vektor
+# mit den Namen der Tabellenblätter an den "sheet" Parameter übergeben.
+lstBlätterAuswahl <- import_multi(file.path(tempdir(), "MehrereBlätter.xlsx"),
+                                  sheet = c("sum1", "sum10", "sum15"))
+
+# Auch hier können wir die eingelesenen Daten direkt in einem Datensatz zusammenfügen.
+# Achten Sie hier vorab darauf, dass die eingelesenen Tabellen strukturgleich sind.
+dfBlätter <- import_multi(file.path(tempdir(), "MehrereBlätter.xlsx"),
+                          stack_files = TRUE)
+
+# Wenn Sie sich den letzten Datensatz ansehen, fällt Ihnen direkt auf: Hier gibt es
+# etwas zum Nachbearbeiten. Also, bringen wir die Daten noch ein wenig in Form.
+dfBlätterFinal <- dfBlätter |> 
+    rename_multi("income_class / education" = "Einkommen", "." = "Missing") |> 
+    if.(' Einkommen not in (".", "total") ') |> 
+    dropp("state:", "Missing") |> 
+    compute.(Region = rep(unique(fmtLänder.[["label"]]), each = length(unique(Einkommen))))
+```
+:::
+
+<!-- ####################################################################### -->
+<!-- # Praxis                                                                -->
+<!-- ####################################################################### -->
+
+## Praxis
+
+::: {.callout-warning}
+# Übung
+
+:::: {.columns}
+::: {.column width="25%"}
+![](../../Logo/challenge.png)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+<br>
+
+Die Beste Übung in Sachen Import ist, dass Sie sich selbstständig verschiedene CSV oder Excel-Dateien zur Hand nehmen und versuchen diese einzulesen. Es gibt so viele [individuelle](../08. Individuelle Tabellen/Individuelle Tabellen.qmd) Möglichkeiten, wie Tabellen dargestellt werden können, das kann hier gar nicht annähernd abgebildet werden.
+
+Das Einlesen von Tabellen ist aber eine schöne Übung, um Programmierlogik zu üben. Wir stellen uns daher hier ein paar kleinen Übungen, um uns auch die konkreten Lösungsmöglichkeiten anzusehen. Im Folgenden werden Beispieltabellen erstellt, die von Ihnen wieder eingelesen und in eine ordentliche, weiterverarbeitbare Datensatzform gebracht werden sollen. Sie können sich natürlich das Leben einfach machen und die benannten Regionen zum Einlesen ausnutzen, probieren Sie aber mal die Tabellen ohne diese Hilfestellung einzulesen und Regeln zu entwickeln. Ziel ist es, die Merkmale sprechend zu benennen – die konkreten Bezeichnungen sind Ihnen überlassen – und alle überflüssigen Zeilen und Spalten zu entfernen. Folgende Tabellen sollen eingelesen werden:
+
+```{r, eval = FALSE}
+# Hinweis: Speichern Sie sich die Excel-Dateien, die unten erzeugt werden, an einem
+#          Ort ab, an dem Sie sie finden und öffnen können. Tragen sie also anstatt
+#          "tempdir()" einen Pfad ein (z.B. "C:/MeinOrdner") den Sie leicht erreichen
+#          können. Es ist wichtig erstmal eine Vorstellung von der Tabelle zu bekommen,
+#          bevor man versucht sie einzulesen.
+dfMeinDatensatz <- dummy_data()
+
+fmtGeschlecht. <- discrete_format(
+    "Männer"   = 1,
+    "Frauen"   = 2,
+    "KANN WEG" = 1:2)
+
+fmtAlter. <- discrete_format(
+    "NICHT BENÖTIGT"  = 00:100,
+    "unter 18"        = 00:17,
+    "18 bis unter 25" = 18:24,
+    "25 bis unter 35" = 25:34,
+    "35 bis unter 55" = 35:54,
+    "55 bis unter 65" = 55:64,
+    "65 und mehr"     = 65:100)
+
+set_labels(sex   = "",
+           age   = "",
+           state = "")
+
+# Aufgabe 1
+set_titles("Dies ist Überschrift Nummer 1",
+           "Dies ist Überschrift Nummer 2",
+           "Dies ist Überschrift Nummer 3")
+set_footnotes("Dies ist Fußnote Nummer 1",
+              "Dies ist Fußnote Nummer 2",
+              "Dies ist Fußnote Nummer 3")
+
+dfMeinDatensatz |>
+    any_table(rows    = "age",
+              formats = list(age = fmtAlter.),
+              style   = excel_output_style(save_path = tempdir(),
+                                           file      = "Aufgabe1.xlsx"),
+              na.rm   = TRUE)
+
+
+# Aufgabe 2
+set_titles("Dies ist Überschrift Nummer 1",
+           "Und hier noch eine")
+set_footnotes("Das ist eine Fußnote",
+              "Eine weitere folgt zugleich")
+
+dfMeinDatensatz |>
+    any_table(rows       = "sex",
+              weight     = weight,
+              statistics = c("pct_group", "sum", "freq"),
+              formats    = list(sex = fmtGeschlecht.),
+              style      = excel_output_style(save_path = tempdir(),
+                                              file      = "Aufgabe2.xlsx"),
+              na.rm      = TRUE)
+
+
+# Aufgabe 3
+dfMeinDatensatz |>
+    any_table(rows    = "age",
+              columns = "sex",
+              formats = list(age = fmtAlter.,
+                             sex = fmtGeschlecht.),
+              style   = excel_output_style(save_path = tempdir(),
+                                           file      = "Aufgabe3.xlsx"),
+              na.rm   = TRUE)
+
+
+# Aufgabe 4
+set_titles(NULL)
+set_footnotes(NULL)
+
+dfMeinDatensatz |>
+    any_table(rows    = "state",
+              columns = "sex",
+              by      = "age",
+              formats = list(age = fmtAlter.),
+              style   = excel_output_style(save_path = tempdir(),
+                                           file      = "Aufgabe4.xlsx",
+                                           by_as_subheaders = TRUE),
+              na.rm   = TRUE)
+
+
+# Aufgabe 5
+set_titles("Dies ist Überschrift Nummer 1",
+           "Und hier noch eine")
+set_footnotes("Das ist eine Fußnote",
+              "Eine weitere folgt zugleich")
+
+dfMeinDatensatz |>
+    any_table(rows       = "state",
+              columns    = "sex",
+              by         = "age",
+              formats    = list(age = fmtAlter.),
+              style      = excel_output_style(save_path = tempdir(),
+                                              file      = "Aufgabe5.xlsx"),
+              print_miss = TRUE,
+              na.rm      = TRUE)
+
+
+set_titles(NULL)
+set_footnotes(NULL)
+reset_style_options()
+```
+:::
+::::
+:::
+
+::: {.callout-warning collapse=true}
+# Lösung
+
+:::: {.columns}
+::: {.column width="25%"}
+<br>
+
+![](../../Logo/open arms.png)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+```{r, eval = FALSE}
+################################################################################
+# Aufgabe 1
+################################################################################
+
+# Wir stellen schon direkt bei dieser Aufgabe fest, dass selbst bei einer einfachen
+# Häufigkeit einige Dinge, wie z.B. die Überschriften und Fußnoten im Weg sein können.
+# Diese könnten wir einfach entfernen, indem wir alle Zeilen entfernen, die in Spalte
+# C einen fehlenden Wert aufweisen. Anschließend bliebe noch eine nicht benötigte
+# Zeile, die wir anhand des Textes ebenfalls leicht entfernen könnten. Es gibt aber
+# noch ein weiteres Muster, dass wir uns zunutze machen können. Und zwar die
+# Merkmalsausprägungen selber. Das Wort "unter" kommt in fast allen Ausprägungen vor,
+# wir müssen nur die letzte Ausprägung mit "und mehr" noch dazu nehmen. Anschließend
+# vergeben wir noch sprechende Merkmalsnamen und konvertieren Zahlen in ein numerisches
+# Format.
+dfAufgabe1 <- import_data(file.path(tempdir(), "Aufgabe1.xlsx"), var_names = FALSE) |> 
+    if.(' B == ":unter:" or B == ":und mehr" ') |> 
+    rename_multi("B" = "Alter", "C" = "Anzahl") |> 
+    compute.(Anzahl = as.integer(Anzahl))
+
+################################################################################
+# Aufgabe 2
+################################################################################
+
+# Diesmal nutzen wir den Weg, den wir oben vernachlässigt haben, denn wir können
+# so im Anschluss die übrige erste Zeile direkt als Variablennamen einsetzen.
+dfAufgabe2 <- import_data(file.path(tempdir(), "Aufgabe2.xlsx"), var_names = FALSE) |> 
+    if.(' C != . and B != "KANN WEG" ') |> 
+    first_row_as_names() |> 
+    compute.(pct  = as.numeric(pct),
+             sum  = as.numeric(sum),
+             freq = as.integer(freq))
+
+################################################################################
+# Aufgabe 3
+################################################################################
+
+# Hier können wir direkt wieder dieselbe Technik, wie aus Aufgabe 1 anwenden, um
+# die gewünschten Zeilen zu selektieren. Wir behalten aber zusätzlich die Zeile
+# in der "age" steht, da wir diese wieder als neue Variablennamen einsetzen können.
+# Anschließend müssen wir nur noch die überflüssige Spalte entfernen.
+dfAufgabe3 <- import_data(file.path(tempdir(), "Aufgabe3.xlsx"), var_names = FALSE) |> 
+    if.(' B == ":unter:" or B == ":und mehr" or B == "age" ') |> 
+    first_row_as_names() |> 
+    dropp("KANN WEG") |> 
+    compute.(Männer = as.integer(Männer),
+             Frauen = as.integer(Frauen))
+
+################################################################################
+# Aufgabe 4
+################################################################################
+
+# Diese Aufgabe ist schon deutlich komplexer, da wir uns hier erstmal überlegen
+# müssen, wie wir die Altersangaben auf die ganzen restlichen Zeilen übertragen
+# können, damit unser Datensatz in jeder Zeile eine eindeutige Merkmalskombination
+# aufweist. Um dies zu erreichen, können wir die sprechenden Texte zunächst in einer
+# separaten Variable isolieren und anschließend über unsere "retain" Funktion die
+# Angaben auf weitere Zellen übertragen.
+# Um die Länderschlüssel zu selektieren bedienen wir uns eines kleinen Hacks: Wir
+# wandeln die Variable in eine numerische um, wodurch alle Texte zu fehlenden Werten
+# werden, was die Selektion deutlich vereinfacht. Manchmal muss man auch einfach
+# pragmatisch denken. Anschließend können wir dann wieder nur die benötigten
+# Ausprägungen und Spalten selektieren.
+dfAufgabe4 <- import_data(file.path(tempdir(), "Aufgabe4.xlsx"), var_names = FALSE) |> 
+    if.(B == " ", Alter = C) |> 
+    compute.(Alter  = retain_value(Alter),
+             Land   = as.integer(B),
+             Männer = as.integer(C),
+             Frauen = as.integer(D)) |> 
+    if.(' Land != . and Alter != "NICHT BENÖTIGT" ') |> 
+    dropp(B:D)
+
+################################################################################
+# Aufgabe 5
+################################################################################
+
+# Hier finden wir zunächst eine Excel-Datei mit mehreren Tabellenblättern vor. Wir
+# müssen also den Multi-Import nutzen. Anschließend ist die Situation aber recht
+# ähnlich zur vorherigen Aufgabe. Wir müssen die Altersangaben nur ein wenig anders
+# selektieren und die Texte kürzen. Hierzu können wir einen Substring benutzen.
+# Der Text "age = " steht stets voran und ist immer gleich lang. Wir brauchen also
+# einfach nur die Zeichen zählen und den richtigen Startpunkt setzen, um die Texte
+# danach zu erfassen.
+dfAufgabe5 <- import_multi(file.path(tempdir(), "Aufgabe5.xlsx"),
+                           var_names   = FALSE,
+                           stack_files = TRUE) |> 
+    if.(B == "age:", Alter = sub_string(B, from = 7)) |> 
+    compute.(Alter  = retain_value(Alter),
+             Land   = as.integer(B),
+             Männer = as.integer(C),
+             Frauen = as.integer(D)) |> 
+    if.(' Land != . and Alter != "NICHT BENÖTIGT" ') |> 
+    dropp(B:D)
+```
+:::
+::::
+:::
+
+<!-- ####################################################################### -->
+<!-- # Zusätzlich                                                            -->
+<!-- ####################################################################### -->
+
+::: {.callout-note}
+# Schnell und einfach viele Dateien importieren
+
+:::: {.columns}
+::: {.column width="73%"}
+<br>
+
+Stellen Sie sich vor, Sie haben ganz viele Dateien zum Einlesen in einem Ordner liegen. Nun wollen Sie aber nicht mehrfach den Dateipfad und die individuellen Dateinamen aufschreiben. Hier kommt uns die Funktion [libname](https://s3rdia.github.io/qol/reference/libname.html) zu Hilfe, mit der wir alle Dateien in einem Ordner abgreifen können.
+
+```{r, eval = FALSE}
+# Wir exportieren erst wieder eine paar Daten zum Testen
+lstMeineCSVDaten <- list(MeineDaten1 = dummy_data(10),
+                         MeineDaten2 = dummy_data(50),
+                         MeineDaten3 = dummy_data(100))
+
+export_multi(lstMeineCSVDaten, tempdir(),
+             separator = ";")
+
+# Nun holen wir uns die Dateinamen und Pfade zurück
+vekDateien <- libname(tempdir(), get_files = TRUE, extensions = "csv")
+
+# Und dann importieren wir die Daten
+dfLibnameImport <- import_multi(vekDateien, stack_files = TRUE)
+```
+
+Sie sehen: Alle Dateien aus einem Ordner einlesen ist nur zwei Zeilen entfernt. Egal, ob es drei, hundert oder unendlich viele sind.
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="25%"}
+![](../../Logo/coffee.png)
+:::
+::::
+:::
+
+<!-- ####################################################################### -->
+<!-- # Abschluss                                                             -->
+<!-- ####################################################################### -->
+
+## Abschließen
++-------------------+----------+
+| Lektion           | 8iKChEkO |
++-------------------+----------+
+| Übung             | zR4pL9jD |
++-------------------+----------+

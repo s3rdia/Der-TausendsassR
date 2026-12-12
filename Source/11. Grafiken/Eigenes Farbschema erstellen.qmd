@@ -1,0 +1,115 @@
+# Eigenes Farbschema erstellen {.unnumbered}
+
+Das Framework liefert bereits einige [Farbschemas](https://github.com/s3rdia/qol/blob/graphics/docs/reference/color_themes.md) mit, allerdings kann es sein, dass wir ein eigenes benötigen. Kein Problem, dass können wir uns ebenfalls schnell anlegen. Schauen wir uns aber zunächst einmal an, welche [Farbschemas](https://github.com/s3rdia/qol/blob/graphics/docs/reference/color_themes.md) es bereits gibt.
+
+<!-- ####################################################################### -->
+<!-- # Theorie                                                               -->
+<!-- ####################################################################### -->
+
+## Theorie
+
+::: {.callout-note}
+# Codeaufbau
+
+```{r, eval = FALSE}
+# Listet alle vorhandenen Farbschemas auf
+display_themes()
+
+# Zeigt ein bestimmtes Farbschmea genauer an
+display_colors(theme_name = "<Name>")
+```
+:::
+
+::: {.callout-tip}
+# Beispiel
+
+```{r, eval = FALSE}
+# Wenn Sie einfach folgenden Befehl ausführen, erhalten Sie eine Auflistung von
+# allen Farbschemas mit ihren Namen, den Segmentfarben und den Schriftfarben.
+display_themes()
+
+# Wollen wir es etwas genauer haben und auch die einzelnen Hex-Farbcodes wissen,
+# können wir jedes Farbschema wie folgt genauer unter die Lupe nehmen.
+display_colors("violet_fire")
+```
+:::
+
+Ein eigenes [Farbschema](https://github.com/s3rdia/qol/blob/graphics/docs/reference/color_themes.md) können wir ebenfalls mit wenig Aufwand anlegen.
+
+::: {.callout-note}
+# Codeaufbau
+
+```{r, eval = FALSE}
+# Zum Anlegen
+add_color_theme(theme_name          = "<Name>", 
+                base_colors         = c("<Hex-Farbcode>", "<Hex-Farbcode>", ...), 
+                font_inside_colors  = c("<Hex-Farbcode>", "<Hex-Farbcode>", ...), 
+                font_outside_colors = c("<Hex-Farbcode>", "<Hex-Farbcode>", ...))
+
+# Zum Zurücksetzen
+reset_color_themes()
+```
+:::
+
+::: {.callout-tip}
+# Beispiel
+
+```{r, eval = FALSE}
+# Wenn wir es einfach bunt haben wollen, können wir uns ganz schnell ein Regenbogen
+# Farbschema erstellen.
+add_color_theme("rainbow", base_colors = rainbow(20))
+
+# Wenn wir die Schriftfarben in den Farbtönen der Segmente haben wollen, können
+# wir das Schlüsselwort "base" nutzen, um die bereits festgelegten Farbtöne zu kopieren.
+add_color_theme("rainbow2", base_colors = rainbow(10), font_outside_colors = "base")
+
+# Schauen wir es uns an
+display_colors("rainbow")
+display_colors("rainbow2")
+
+# Probieren wir noch mal ein anderes aus
+vekSegmente <- c("#0B192C", "#132E4A", "#1B4568", "#245E85", "#2F79A1",
+                 "#4394B8", "#66B0CC", "#91CADE", "#BCE0EC", "#E4F3F8")
+
+vekSchrift <- c("#FFFFFF", "#FFFFFF", "#FFFFFF", "#FFFFFF", "#FFFFFF",
+                "#000000", "#000000", "#000000", "#000000", "#000000")
+
+add_color_theme("Blau", base_colors = vekSegmente, font_inside_colors = vekSchrift)
+
+display_colors("Blau")
+```
+:::
+
+<!-- ####################################################################### -->
+<!-- # Praxis                                                                -->
+<!-- ####################################################################### -->
+
+## Praxis
+
+::: {.callout-warning}
+# Übung
+
+:::: {.columns}
+::: {.column width="25%"}
+![](../../Logo/ranticipation.png)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+<br>
+
+Eigene Farben? Super! Ich lege mir direkt ein paar ganz bunte [Farbschemas](https://github.com/s3rdia/qol/blob/graphics/docs/reference/color_themes.md) an und das sollten Sie auch tun.
+:::
+::::
+:::
+
+<!-- ####################################################################### -->
+<!-- # Abschluss                                                             -->
+<!-- ####################################################################### -->
+
+## Abschließen
++-------------------+----------+
+| Lektion           | UhoPmvq6 |
++-------------------+----------+
+| Übung             | yQ8pL5wL |
++-------------------+----------+

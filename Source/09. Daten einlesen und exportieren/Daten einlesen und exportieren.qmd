@@ -1,0 +1,9 @@
+# DATEN EINLESEN UND EXPORTIEREN {.unnumbered}
+
+Nicht immer haben wir fertig [abgespeicherte Daten](../02. Data Frame Grundlagen/Datendateien speichern und öffnen.qmd) zur Verfügung, die wir direkt [als Datensatz öffnen](../02. Data Frame Grundlagen/Datendateien speichern und öffnen.qmd) können. Oft müssen wir auch [CSV oder Excel-Dateien einlesen](Daten importieren.qmd), um an unsere Daten zu kommen. Auch wenn wir in diesem Kapitel nur diese zwei Formate betrachten, gibt es manigfaltige Möglichkeiten, wie Daten innerhalb dieser Formate vorliegen können. Überlegen Sie einfach mal, wie viele unterschiedliche [Tabellen](../07. Einfache Tabellen/Einfache Tabellen.qmd) Ihnen schon begegnet sind. Sie werden sehen, wir können all diese verschiedenen Varianten gleich einfach einlesen.
+
+Es gibt auch den umgekehrten Fall, bei dem wir unsere Daten in diese beiden Formate [exportieren](Daten exportieren.qmd) wollen, um sie anschließend anderweitig zu verarbeiten. In diesem Kapitel wird es um den reinen [Export von Datensätzen](Daten exportieren.qmd) gehen, richtige Ergebnistabellen erstellen wir in den späteren Kapiteln zu [einfachen](../07. Einfache Tabellen/Einfache Tabellen.qmd) und [individuellen](../08. Individuelle Tabellen/Individuelle Tabellen.qmd) Tabellen.
+
+Steigen wir mit dem [Export](Daten exportieren.qmd) ein, um unsere Daten anschließend wieder zu [importieren](Daten importieren.qmd).
+
+![](../../Logo/boxes.png){fig-align="center" width=60%}

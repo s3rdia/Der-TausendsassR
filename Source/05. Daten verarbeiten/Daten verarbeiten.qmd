@@ -1,0 +1,11 @@
+# DATEN VERARBEITEN {.unnumbered}
+
+Nun, wo wir uns schon ein wenig mit dem kleinen Besteck auskennen, machen wir uns langsam an die größeren Schöpfkellen ran. Bisher haben wir unsere Daten immer in ihrer ursprünglichen Form belassen, es wird Zeit die Struktur zu verändern. Aber was heißt das?
+
+Im einfachsten Fall kann es bedeuten die [Daten anders zu sortieren](Fälle sortieren.qmd). Eine bestimmte Sortierug kann die Grundvoraussetzung dafür sein, dass nachfolgende Funktionen erst richtig funktionieren. Dies ist ein nicht zu unterschätzender Schritt in der Datenverarbeitung, bei dem man auch erstmal lernen muss im Geiste zu verfolgen, was eigentlich strukturell mit den Daten passiert.
+
+Ein weiterer zentraler Schritt ist die [Aggregation von Daten](Daten aggregieren Vol. 1.qmd). Aggregation ist die Zusammenfassung von Daten. Wo vormals hunderte oder tausende einzelne Datensätze waren, bei denen jeder Person bestimmt Merkmale zugeordnet sind, sehen wir nach der Aggregation nur noch z.B. die Summen aller Merkmalsträger. Dies ist die häufigste Form der Daten, die uns begegnet, da sie im Grunde in fast allen [Ergebistabellen](../07. Einfache Tabellen/Einfache Tabellen.qmd) vorkommt.
+
+Die komplexeste Form der strukturellen Veränderung ist die [Transponierung](Daten transponieren.qmd). Hierbei werden Ausprägungen einzelner Variablen von Zeilen in Spalten übersetzt oder umgekehrt Variablen in Zeilenausprägungen übertragen. Was zunächst nicht sonderlich kompliziert klingt, braucht vermutlich die meiste Zeit, um es wirklich zu verstehen, da mehrere Operationen zur gleichen Zeit stattfinden. Hat man einmal den Dreh raus, kann man Daten beliebig umformen.
+
+![](../../Logo/working3.png){fig-align="center" width=60%}

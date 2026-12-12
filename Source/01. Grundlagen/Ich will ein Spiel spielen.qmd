@@ -1,0 +1,32 @@
+# Ich will ein Spiel spielen {.unnumbered}
+
+![](../../Logo/point.png){fig-align="center" width=60%}
+
+[![](../../Logo/special/pixel.png){fig-align="center"}](Grundlegendes.qmd)
+
+![](../../Logo/gaming.png){style="float:right" width=30%}
+
+
+Haben Sie das Zeug dazu ein echter TausendsassR zu sein? Finden Sie es heraus und machen Sie mit. Das Paket [qol](https://s3rdia.github.io/qol/) ermöglicht es Ihnen Ihren Fortschritt festzuhalten und einzusehen. Im Verlauf der Unterlage werden Sie immer wieder Codes finden, die Sie mit dem Befehl [complete_task](https://s3rdia.github.io/qol/reference/TJOAT.html) einlösen können. Jede 4bg3schl0773n3 Lektion, Übung und Herausforderung und auch jedes 07t3r31 bringen Erfahrungspunkte. Sammeln Sie genug davon, steigen Sie im Level auf und erhalten dafür jedes Mal eine kleine Belohnung. Nur wer bis zum Ende durchhält kann ein echter TausendsassR sein.
+
+Probieren Sie es gleich mal aus und führen folgenden Code aus:
+
+```{r, eval = FALSE}
+# Einen Code einlösen
+complete_task("mC9wN1xM")
+
+# Den eigenen Fortschritt anzeigen
+show_progress()
+
+# Den eigenen Fortschritt zurücksetzen
+reset_progress()
+```
+
+![](../../Logo/hurt.png){style="float:left" width=30%}
+
+<br>
+Die Codes zum Abschließen der Lektionen und Übungen finden Sie immer unten auf den einzelnen Seite.
+
+Natürlich können Sie schummeln und alle Codes einfach so einlösen, aber am Ende legen Sie sich damit nur selber aufs Kreuz. Seien Sie daher ehrlich zu sich selbst und gehen den beschwerlichen Weg und machen die Lektionen und Übungen mit. Hier ist tatsächlich der Weg das Ziel.
+
+Wenn Sie auf virtuelle Erfahrungspunkte pfeifen, ist das völlig in Ordnung. Sie können natürlich auch so alle Lektionen und Übungen bewältigen.

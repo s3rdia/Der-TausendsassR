@@ -1,0 +1,442 @@
+# Bedingungen Vol. 2 {.unnumbered}
+
+Es gibt noch eine weitere Variante von if-Bedingungen, die wie ein zusammenhängender if - else if - else Block funktioniert und ohne [Pipe Operatoren](../01. Grundlagen/Operatoren.qmd) geschrieben wird. Die Funktion [ifelse_multi](https://s3rdia.github.io/qol/reference/ifelse_multi.html) ist in der Lage mehrere if-Bedingungen in einem Befehl zu handhaben. Es gibt hierbei eine Besonderheit: Die Bedignungen werden alle als character in Anführungszeichen aufgeschrieben. Dies hat den Hintergrund, dass die Bedingungen, bevor sie ausgewertet werden, analysiert und typische SAS Schreibweisen nach R übersetzt werden. Das mag anfänglich gewöhnungsbedürftig sein, dafür kann man einige Sachen aber auch kürzer und lesbarer aufschreiben.
+
+Übrigens: Die auf der Seite zuvor dargestellten [if.](Bedingungen Vol. 1.qmd)-Befehle beherrschen auch diese Schreibweise.
+
+<!-- ####################################################################### -->
+<!-- # Theorie                                                               -->
+<!-- ####################################################################### -->
+
+## Theorie
+
+::: {.callout-note}
+# Codeaufbau
+```{r, eval = FALSE}
+<Data Frame>[["<Variable>"]] <- <Data Frame> |>
+    ifelse_multi.(' <Bedingung> ' = <Wert>,
+                  ' <Bedingung> ' = <Wert>,
+                  ...,
+                  else.           = <Wert>)
+
+<Data Frame>[["<Variable>"]] <- <Data Frame> |>
+    ifelse_multi.(' <Bedingung> ' = "<Text>",
+                  ' <Bedingung> ' = "<Text>",
+                  ...,
+                  else.           = "<Text>")
+
+# Achtung: Es müssen hier für die äußeren Anführungszeichen zwingend andere genutzt
+#          werden, als für die inneren, die Texte umschließen. Wir nutzen für die
+#          Texte weiterhin die doppelten Anführungszeichen und umschließen die
+#          Bedingung mit den einfachen. Man kann es auch genau umgekehrt machen.
+#
+# Es ist bei diesem Befehl zu empfehlen, die Anführungszeichen, die die gesamte
+# Bedingung umschließen, mit extra Leerzeichen von der eigentlichen Bedingung
+# abzutrennen. Hintergrund ist, dass man innerhalb dieser äußeren Anführungszeichen
+# immer noch weitere Anführungszeichen für character Variablen benutzen muss und
+# diese sollen auch als solche erkennbar bleiben.
+
+# Oder innerhalb von "compute."
+<Data Frame> <- <Data Frame> |>
+    compute.(<Variable> = ifelse_multi.(' <Bedingung> ' = <Wert>,
+                                        ' <Bedingung> ' = <Wert>,
+                                        ...,
+                                        else.           = <Wert>))
+
+<Data Frame> <- <Data Frame> |>
+    compute.(<Variable> = ifelse_multi.(' <Bedingung> ' = "<Text>",
+                                        ' <Bedingung> ' = "<Text>",
+                                        ...,
+                                        else.           = "<Text>"))
+```
+:::
+
+::: {.callout-tip}
+# Beispiel
+```{r, eval = FALSE}
+dfMeinDatensatz <- dummy_data()
+
+# Einfache Bedingungen können z.B. so aussehen
+dfMeinDatensatz[["U18"]] <- dfMeinDatensatz |>
+    ifelse_multi(' age < 18 ' = 1,
+                 else.        = 0)
+
+dfMeinDatensatz[["Niedrig"]] <- dfMeinDatensatz |>
+    ifelse_multi(' education == "low" ' = 1,
+                 else.                  = 0)
+
+# Wir können ifelse_multi auch innerhalb von compute. anwenden, dann sieht die
+# Schreibweise so aus.
+dfMeinDatensatz <- dfMeinDatensatz |>
+    compute.(U18A = ifelse_multi(' age < 18 ' = 1,
+                                 else.        = 0))
+
+dfMeinDatensatz <- dfMeinDatensatz |>
+    compute.(Niedrig2 = ifelse_multi(' education == "low" ' = 1,
+                                     else.                  = 0))
+
+# Der Befehl ist in der Lage SAS Schreibweisen zu adaptieren. So können wir
+# beispielsweise eine Bedingung als Intervall schreiben, die wir sonst in zwei
+# miteinander verknüpften Ausdrücken schreiben müssten. ' 15 <= age < 65 ' wird
+# in diesem Fall übersetzt zu ' 15 <= age & age < 65 '.
+dfMeinDatensatz[["Erwerbsalter"]] <- dfMeinDatensatz |>
+    ifelse_multi(' 15 <= age < 65 ' = 1,
+                 else.              = 0)
+
+# Wo wir gerade bei Verknüpfungen sind: Man könnte die Bedingung auch so schreiben:
+dfMeinDatensatz[["Erwerbsalter2"]] <- dfMeinDatensatz |>
+    ifelse_multi(' 15 <= age and age < 65 ' = 1,
+                 else.                      = 0)
+
+# Neben "and" und "or" wird auch noch das "in" Schlüsselwort übersetzt. Es braucht
+# keine %-Zeichen und kein "c", selbst die "," bei der Auflistung können optional
+# weggelassen werden. Man kann solche Abfragen auch verneinen, indem man ganz einfach
+# "not in" schreibt. Das sieht dann am Ende z.B. so aus:
+dfMeinDatensatz[["in"]] <- dfMeinDatensatz |>
+    ifelse_multi(' age in (1 10 25 65 90) ' = 1,
+                 else.                      = 0)
+
+dfMeinDatensatz[["Nichtin"]] <- dfMeinDatensatz |>
+    ifelse_multi(' age not in (1 10 25 65 90) ' = 1,
+                 else.                          = 0)
+
+# Zusätzlich kann man Ausprägungen selektieren, je nachdemm ob sie bestimmte
+# Texte enthalten. Der Doppelpunkt ":" fungiert hier als Platzhalter für jeglichen
+# Text. Werden Texte angesprochen muss man aufpassen, dass man innerhalb der
+# Bedingung andere Hochkommata verwendet, als die, die die ganze Bedingung umschließen.
+# Zuerst gucken wir, ob eine Variablenausprägung mit einem bestimmten Text anfängt
+# und beliebig endet.
+dfMeinDatensatz[["Start"]] <- dfMeinDatensatz |>
+    ifelse_multi(' education = "lo:" ' = 1,
+                 else.                 = 0)
+
+# Dann, ob ein Ausprägung beliebig anfängt und bestimmt endet
+dfMeinDatensatz[["Ende"]] <- dfMeinDatensatz |>
+    ifelse_multi(' education = ":le" ' = 1,
+                 else.                 = 0)
+
+# Oder, ob eine Ausprägung einen bestimmten Text enthält
+dfMeinDatensatz[["Beinhaltet"]] <- dfMeinDatensatz |>
+    ifelse_multi(' education = ":ig:" ' = 1,
+                 else.                  = 0)
+
+# Richtig gesehen: einfache Gleichheitszeichen werden ebenfalls in doppelte übersetzt.
+# Auch wenn man dies nutzen kann, sollte man der Einheitlichkeit halber lieber
+# bei den doppelten == bleiben.
+# Jetzt gibt es noch die Sache mit den fehlenden Werten. Auch diese können komfortabler
+# angesprochen werden. Der "." steht hierbei stellvertretend für fehlende Werte.
+dfMeinDatensatz[["MissingZahl"]] <- dfMeinDatensatz |>
+    ifelse_multi(' age == . ' = 1,
+                 else.        = 0)
+
+dfMeinDatensatz[["MissingText"]] <- dfMeinDatensatz |>
+    ifelse_multi(' education == . ' = 1,
+                 else.              = 0)
+
+# Mit diesem Befehl lassen sich aber nicht nur einzelne Bedingungen verarbeiten
+# sondern unendlich viele. Man braucht sie einfach nur nacheinander aufzulisten.
+dfMeinDatensatz[["AltersGruppen"]] <- dfMeinDatensatz |>
+    ifelse_multi(' age < 18       ' = "unter 18",
+                 ' 18 <= age < 25 ' = "18 bis unter 25",
+                 ' 25 <= age < 50 ' = "25 bis unter 50",
+                 ' 50 <= age < 65 ' = "50 bis unter 65",
+                 ' 65 <= age      ' = "65 und mehr")
+
+# Es können hier auch an jeder Stelle Makro Variablen, wie in SAS, eingesetzt werden
+VARIABLE   <- "age"
+ALTER      <- 18
+AUSPRÄGUNG <- "unter 18"
+
+dfMeinDatensatz[["U18Makro"]] <- dfMeinDatensatz |>
+    ifelse_multi(' &VARIABLE < &ALTER ' = "&AUSPRÄGUNG")
+
+# Als Zielwert können zudem nicht nur Zahlen und Texte angegeben werden, sondern
+# auch die bereits vorhandenen Ausprägungen aus anderen Variablen im Datensatz.
+# Dazu muss einfach rechts vom zuweisenden Gleichheitszeichen der Variablenname
+# angegeben werden.
+dfMeinDatensatz[["EinkommenAusgaben"]] <- dfMeinDatensatz |>
+    ifelse_multi(' age < 30 ' = income,
+                 else.        = expenses)
+```
+:::
+
+Was genau [Makrovariablen](../12. Automatisierung/Makrovariablen.qmd) sind und wie man sie einsetzt, erfahren Sie im Kapitel zur [Automatisierung](../12. Automatisierung/Automatisierung.qmd).
+
+Auch dieser Befehl ist in der Lage ganze [Rechenoperationen](Rechenoperationen.qmd) durchzuführen, statt nur Werte zuzuweisen.
+
+::: {.callout-note}
+# Codeaufbau
+```{r, eval = FALSE}
+<Data Frame>[["<Variable>"]] <- <Data Frame> |>
+    ifelse_multi.(' <Bedingung> ' = <Rechnung> + - * / ` ^ %% %/% () <Rechnung>,
+                  ' <Bedingung> ' = <Rechnung> + - * / ` ^ %% %/% () <Rechnung>,
+                  ...,
+                  else.           = <Rechnung> + - * / ` ^ %% %/% () <Rechnung>)
+```
+:::
+
+::: {.callout-tip}
+# Beispiel
+```{r, eval = FALSE}
+dfMeinDatensatz <- dummy_data(insert_na = FALSE)
+
+# Berechnungen schreiben wir wie gehabt auf. Wir nutzen hier die compute. Variante,
+# um direkt mehrere Variablen auf einmal anzulegen. Die Bedingungen können so einfach
+# oder komplex ausfallen, wie man sie gerade benötigt.
+dfRechnung <- dfMeinDatensatz |>
+      compute.(BMI   = ifelse_multi(' sex == 1 ' = body_weight / (body_height ^ 2)),
+               Saldo = ifelse_multi(' sex == 2 ' = income - expenses))
+```
+:::
+
+Manchmal gibt es Situationen, in denen sich in jeder einzelnen Bedingung Teile gleichen und man sich fragt: Muss ich das jetzt wirklich fünf mal aufschreiben? Stellen sie sich z.B. vor, wir wollten die obenstehenden Altersgruppen nur für Frauen bilden. In dem Fall würden wir jede Bedingung noch mit "and sex == 2" verknüpfen. Aber warum sollte man das tun, wenn man es auslagern kann? Helfen tut uns hierbei der Parameter `do_if`, in dem sich eine übergreifende Bedingung definieren lässt, die auf alle folgenden Bedingungen gleichermaßen angewendet wird. `do_if` wird also immer als "UND" verknüpft, nie als "ODER".
+
+::: {.callout-note}
+# Codeaufbau
+```{r, eval = FALSE}
+<Data Frame>[["<Variable>"]] <- <Data Frame> |>
+    ifelse_multi.(do_if           = ' <Bedingung> ',
+                      ' <Bedingung> ' = <Wert>,
+                      ' <Bedingung> ' = <Wert>,
+                      ...,
+                  else.          = <Wert>)
+```
+:::
+
+::: {.callout-tip}
+# Beispiel
+```{r, eval = FALSE}
+dfMeinDatensatz <- dummy_data()
+
+# Normalerweise müssten wir uns in jeder Bedingung wiederholen
+dfMeinDatensatz[["AltersGrFrau"]] <- dfMeinDatensatz |>
+    ifelse_multi(' sex == 2 and age < 18       ' = "unter 18",
+                 ' sex == 2 and 18 <= age < 25 ' = "18 bis unter 25",
+                 ' sex == 2 and 25 <= age < 50 ' = "25 bis unter 50",
+                 ' sex == 2 and 50 <= age < 65 ' = "50 bis unter 65",
+                 ' sex == 2 and 65 <= age      ' = "65 und mehr")
+
+# Aber immer da, wo man sich wiederholen muss, ist meist auch eine Auslagerung
+# möglich. Es bietet sich optisch an die einzelnen Bedingungen im Vergleich zu
+# "do_if" einzurücken, um klar zu machen, dass diese unter die übergreifende
+# Bedingung fallen.
+dfMeinDatensatz[["AltersGrFrau2"]] <- dfMeinDatensatz |>
+    ifelse_multi(do_if = ' sex == 2 ',
+                     ' age < 18       ' = "unter 18",
+                     ' 18 <= age < 25 ' = "18 bis unter 25",
+                     ' 25 <= age < 50 ' = "25 bis unter 50",
+                     ' 50 <= age < 65 ' = "50 bis unter 65",
+                     ' 65 <= age      ' = "65 und mehr")
+```
+:::
+
+<!-- ####################################################################### -->
+<!-- # Praxis                                                                -->
+<!-- ####################################################################### -->
+
+## Praxis
+
+::: {.callout-warning}
+# Übung
+
+:::: {.columns}
+::: {.column width="25%"}
+![](../../Logo/challenge.png)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+<br>
+
+Manchmal muss man sich das Leben gar nicht so kompliziert machen, daher probieren wir uns hier einfach an denselben Aufgaben, wie zuvor:
+
+Erstellen Sie auf Basis des Spieldatensatzes eine neue Variable...
+
+* ..., in der Einkommensklassen (als numerische Werte) auf Basis des spitzen Einkommens (income) gebildet werden. Die Einkommensklassen sollen den bereits vorhandenen (income_class) entsprechen.
+* ..., mit der sich die erste Person in jedem Haushalt herausfiltern lässt. Die erste Person soll den Wert 1 erhalten, alle anderen den Wert 0.
+* ..., mit der sich die erste Person in jedem Haushalt herausfiltern lässt. Die erste Person in den westdeutschen Bundesländern (state < 11) soll den Wert 1 erhalten und in den ostdeutschen (state >= 11) den Wert 2, alle anderen den Wert 0.
+* ..., mit der sich Personen herausfiltern lassen, die unter 15 Jahre oder 65 und mehr Jahre alt sind.
+* ..., mit der sich Personen herausfiltern lassen, die unter 15 Jahre oder 65 und mehr Jahre alt sind. Frauen dieser beiden Altersgruppen sollen den Wert 1 und Männer den Wert 2 erhalten.
+* ..., in der folgende Alterskategorien zusammengefasst werden: unter 18, 18 bis unter 25, 25 bis unter 35, 35 bis unter 55, 55 bis unter 65 sowie 65 und mehr. Für Männer sollen die Kategorien die Werte 1-6 erhalten, für Frauen 7-12.
+:::
+::::
+:::
+
+::: {.callout-warning collapse=true}
+# Lösung
+
+:::: {.columns}
+::: {.column width="25%"}
+<br>
+
+![](../../Logo/bow.png)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+```{r, eval = FALSE}
+dfMeinDatensatz <- dummy_data()
+
+################################################################################
+# Einkommensklassen
+################################################################################
+
+# Bei den Einkommensklassen können wir genauso verfahren, wie beim Alter, allerdings
+# müssen wir uns zuerst einen Überblick, über die bereits vorhandenen Kategorien
+# verschaffen. Hierzu lohnt es sich die Einzeldaten zu öffnen und sich mit der
+# Einzeldatenansicht vertraut zum machen. Diese Ansicht ist vor allem dann hilfreich,
+# wenn man Merkmalskombinationen im Zusammenhang betrachten will.
+dfMeinDatensatz |> View()
+
+# Für unseren Fall können wir aber auch über eine einfache Häufigkeit die einzigartigen
+# Werte sichtbar machen
+dfMeinDatensatz |> frequencies(income_class)
+
+# Oder wir lassen uns alternativ die einzigartigen Werte über eine base R Funktion anzeigen.
+sort(unique(dfMeinDatensatz[["income_class"]]))
+
+# Anschließend können wir, wie beim Alter, mit der Rekodierung beginnen. Hierbei
+# nutzen wir die Intervall-Schreibweise. Außerdem fangen wir explizit die 
+# fehlenden Werte ab, damit diese nicht zu einer der Einkommensklassen hinzugezählt
+# werden.
+dfMeinDatensatz[["Einkommen"]] <- dfMeinDatensatz |>
+    ifelse_multi('         income ==   0 ' = 0,  
+                 '    0 <  income <  500 ' = 1,  
+                 '  500 <= income < 1000 ' = 2,  
+                 ' 1000 <= income < 1500 ' = 3,  
+                 ' 1500 <= income < 2000 ' = 4,  
+                 ' 2000 <= income < 2500 ' = 5,  
+                 ' 2500 <= income < 3000 ' = 6,  
+                 ' 3000 <= income < 3500 ' = 7,  
+                 ' 3500 <= income < 4000 ' = 8,  
+                 ' 4000 <= income < 4500 ' = 9,  
+                 ' 4500 <= income < 5000 ' = 10,
+                 '         income ==   . ' = NA,
+                 else.                     = 11)
+
+# Anschließend das Ergebnis über eine Kreuztabelle überprüfen. Wenn in diesem
+# Fall eine Diagonale entsteht, ist das Ergebnis korrekt, und wir haben exakt
+# dieselben Klassen gebildet.
+dfMeinDatensatz |> crosstabs(income_class, Einkommen)
+
+################################################################################
+# Erste Person im Haushalt
+################################################################################
+
+# Um die erste Person im Haushalt zu kennzeichnen, machen wir uns die bereits
+# vorhandene Personennummer zunutze. Immer wenn diese 1 ist, handelt es sich um
+# die erste Person, ansonsten um alle weiteren. Da keine fehlenden Werte bei der
+# Personennummer existieren, brauchen wir diese hier nicht explizit abfangen.
+dfMeinDatensatz[["ErstePerson"]] <- dfMeinDatensatz |> 
+      ifelse_multi(' person_id == 1 ' = 1,
+                   else.              = 0)
+
+# Da auch diese Variable bereits im Datensatz existiert, können wir auch hier
+# unser Ergebnis abgleichen.
+dfMeinDatensatz |> crosstabs(first_person, ErstePerson)
+
+################################################################################
+# Erste Person im Haushalt nach Bundesländern
+################################################################################
+
+# Prinzipiell kann man sich hier das Ergebnis aus der vorherigen Aufgabe zunutze
+# machen, an dieser Stelle lösen wir die Aufgabe mal so, als hätten wir dieses
+# Ergebnis noch nicht. So müssen wir in diesem Fall zwei Bedingungen mit UND
+# verknüpfen.
+dfMeinDatensatz[["ErstePerson"]] <- dfMeinDatensatz |> 
+      ifelse_multi(' state <  11 and person_id == 1 ' = 1,
+                   ' state >= 11 and person_id == 1 ' = 2,
+                   else.                              = 0)
+
+# Anschließend wieder das Ergebnis sichten. Diesmal gucken wir uns zwei Perspektiven
+# an, einmal, ob die Variable die erste Person richtig identifiziert und anschließend
+# ob die unterschiedlichen Schlüssel auch korrekt zu den Bundesländern zugeordnet sind.
+dfMeinDatensatz |> crosstabs(first_person, ErstePerson)
+dfMeinDatensatz |> crosstabs(state, ErstePerson)
+
+################################################################################
+# Personen im Alter von unter 15 oder 65 und mehr Jahren
+################################################################################
+
+# Die Lösung ist ähnlich, wie in der Aufgabe davor, nur dass wir hier die Verknüpfung
+# zweier Bedinungen mit ODER vornehmen. Fehlende Werte können wir hier komfortabel
+# ausschließen.
+dfMeinDatensatz[["Alter"]] <- dfMeinDatensatz |> 
+      ifelse_multi(' age < 15 or age >= 65 ' = 1,
+                   ' age == .              ' = NA,
+                   else.                     = 0)
+
+# Anschließend wieder das Ergebnis sichten.
+dfMeinDatensatz |> crosstabs(age, Alter)
+
+################################################################################
+# Personen im Alter von unter 15 oder 65 und mehr Jahren nach Geschlecht
+################################################################################
+
+# In dieser Aufgabe müssen wir UND und ODER gleichzeitig benutzen, was dazu führt,
+# dass wir zwingend Klammern nutzen müssen, damit auch die gewollte Logik ausgeführt
+# wird.
+# Hier wurde direkt noch eine weitere else_if. Bedingung ergänzt, für den Fall,
+# dass die Geschlechterangabe nicht vorhanden ist. Diese Fälle würden ansonsten
+# in der 0 landen.
+dfMeinDatensatz[["Alter"]] <- dfMeinDatensatz |> 
+    ifelse_multi('sex == 2 and (age < 15 or age >= 65)' = 1,  
+                 'sex == 1 and (age < 15 or age >= 65)' = 2,  
+                 '              age < 15 or age >= 65 ' = 3,  
+                 ' age == .                           ' = NA,
+                 else.                                  = 0)
+
+# Anschließend wieder das Ergebnis sichten. Hier auch wieder aufgeteilt in zwei
+# Perspektiven.
+dfMeinDatensatz |> crosstabs(age, Alter)
+dfMeinDatensatz |> crosstabs(Alter, sex)
+
+################################################################################
+# Alterskategorien nach Geschlecht
+################################################################################
+
+# Man kann diese Aufgabe auf mehrere Arten lösen. Z.B. kann man einen einzigen
+# ifelse_multi Befehl nutzen und die Alterskategorisierungen über "and" mit der
+# Angabe zum Geschlecht verknüpfen. Man kann aber auch den "do_if" parameter
+# nutzen, um die Geschlechterangabe auszulagern. In dem Fall muss man den Befehl
+# zweimal nacheinander nutzen.
+dfMeinDatensatz[["AlterGeschlecht"]] <- dfMeinDatensatz |>
+    ifelse_multi(do_if = ' sex == 1 ',  
+                     '       age < 18 ' = 1,  
+                     ' 18 <= age < 25 ' = 2,  
+                     ' 25 <= age < 35 ' = 3,  
+                     ' 35 <= age < 55 ' = 4,  
+                     ' 55 <= age < 65 ' = 5,  
+                     ' 65 <= age      ' = 6)  
+  
+# Wenn wir die Funktion erneut benutzen und Werte in dieselbe Variable schreiben
+# wollen, dürfen wir nicht vergessen, die alten Werte mit "else." zu übernehmen.
+dfMeinDatensatz[["AlterGeschlecht"]] <- dfMeinDatensatz |>
+    ifelse_multi(do_if = ' sex == 2 ',  
+                     '       age < 18 ' = 7,  
+                     ' 18 <= age < 25 ' = 8,  
+                     ' 25 <= age < 35 ' = 9,  
+                     ' 35 <= age < 55 ' = 10,  
+                     ' 55 <= age < 65 ' = 11,  
+                     ' 65 <= age      ' = 12,
+                 else. = AlterGeschlecht)
+
+# Erstellen wir uns wieder eine Prüftabelle und nutzen einen kleinen Trick. Mit
+# dem "by" Parameter können wir uns direkt mehrere Tabellen nach den Geschlechterangaben
+# ausgeben lassen.
+dfMeinDatensatz |> crosstabs(age, AlterGeschlecht, by = sex)
+```
+:::
+::::
+:::
+
+<!-- ####################################################################### -->
+<!-- # Abschluss                                                             -->
+<!-- ####################################################################### -->
+
+## Abschließen
++-------------------+----------+
+| Lektion           | zR7pL3jX |
++-------------------+----------+
+| Übung             | tG7sF3vK |
++-------------------+----------+

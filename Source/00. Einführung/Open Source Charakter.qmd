@@ -1,0 +1,19 @@
+# Open Source Charakter {.unnumbered}
+
+Open-Source Software – wie R – bietet sehr viele Möglichkeiten, aber damit auch oft mehr „Gefahren“.
+
+Wenn man andere Softwareprodukte, wie SAS oder SPSS betrachtet, dann bringen beide ihren eindeutigen Werkzeugkoffer mit, den jeder beim Starten ausgehändigt bekommt. Jede Person kann unterschiedliche Werkzeuge benutzen, um ans Ziel zu kommen, aber weil alle mit demselben, begrenzten Umfang ausgestattet sind, ist der Spielraum an Möglichkeiten begrenzt. Was wiederum bedeutet, dass alle tendenziell schon mal dieselben Befehle benutzt haben. Für die Arbeit im Team ist das ideal, da man sich bei gleicher Ausgangslage gegenseitig unterstützen kann. Oder anders ausgedrückt: Man spricht erstmal grundsätzlich dieselbe Sprache.
+
+![](../../Logo/confused2.png){style="float:left" width=30%}
+Bei dem bunten Blumenstrauß an R Paketen kann es passieren, dass es zehn Pakete gibt, die alle im Prinzip dasselbe machen, und irgendwie ähnlich sind, aber im Detail doch wieder anders. Wenn jetzt jeder zu Beginn in eine unterschiedliche Richtung geht, führen immer noch viele Wege nach Rom, aber man kann sich untereinander nicht mehr verständigen, da man die Sprache des anderen nicht spricht. Ähnlich dann wie beim Turmbau zu Babel: Man arbeitet an derselben Sache, versteht sich aber nicht.
+
+Das heißt nicht, dass das grundsätzlich etwas Schlechtes ist, im Gegenteil, das Programm ist unendlich erweiterbar und man kann mehr Aufgabenbereiche damit abdecken, als mit anderen Programmen. Es erfordert aber mehr Disziplin und Umsicht, wenn man es als Team erfolgreich nutzen will. Es braucht in jedem Fall ein gewisses Maß an Standardisierung.
+
+<!-- ####################################################################### -->
+<!-- # Abschluss                                                             -->
+<!-- ####################################################################### -->
+
+## Abschließen
++-------------------+----------+
+| Lektion           | Eym8SsUm |
++-------------------+----------+

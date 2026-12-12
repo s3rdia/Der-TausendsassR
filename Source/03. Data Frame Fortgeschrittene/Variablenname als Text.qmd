@@ -1,0 +1,193 @@
+# Variablenname als Text {.unnumbered}
+
+Variablennamen in einem Data Frame sind nicht nur zur Ansicht da, sondern können auch als Text ausgelesen und weiterverarbeitet werden. Dies kann insbesondere dann nützlich sein, wenn man z.B. prüfen will, ob bestimmte Variablennamen bereits im Datensatz vorhanden sind oder man [eigene Funktionen](../12. Automatisierung/Eigene Funktionen.qmd) baut, die etwas mit bestimmten Variablen machen, bei denen man aber nicht immer weiß, wie sie denn heißen.
+
+<!-- ####################################################################### -->
+<!-- # Theorie                                                               -->
+<!-- ####################################################################### -->
+
+## Theorie
+
+::: {.callout-note}
+# Codeaufbau
+
+```{r, eval = FALSE}
+<Vektor> <- names(<Data Frame>)
+```
+:::
+
+::: {.callout-tip}
+# Beispiel
+
+```{r, eval = FALSE}
+dfMeinDatensatz <- dumdfMeinDatensatz()
+
+# Die Variablennamen können in einen Vektor gespeichert werden
+vekNamen <- names(dfMeinDatensatz)
+
+# Man kann dann z.B. prüfen, ob ein Variablenname im Datensatz vorhanden ist
+# oder nicht, indem man folgende Bedingung abprüft.
+"Variable1" %in% vekNamen
+"state"     %in% vekNamen
+
+# Oder man nutzt die Variablennamen, um diese sequentiell zu durchlaufen und
+# etwas mit Ihnen zu machen, wie z.B. das Minimum und Maximum pro Variable
+# auszugeben.
+for (Variable in vekNamen){
+    Minimum <- min(dfMeinDatensatz[[Variable]], na.rm = TRUE)
+    Maximum <- max(dfMeinDatensatz[[Variable]], na.rm = TRUE)
+    
+    print(paste0(Variable, ": Min = ", Minimum, "; Max = ", Maximum))
+}
+
+# Spielt man dieses Beispiel weiter durch, so kann man auch die obenstehenden
+# Bedingungen mit einfließen lassen, erst abprüfen, ob eine Variable vorhanden
+# ist und nur dann das Minumim und Maximum berechnen. Andernfalls geben wir eine
+# Fehlermeldung aus.
+for (Variable in c("Variable1", vekNamen, "AltersGruppe")){
+    if (Variable %in% vekNamen){
+        Minimum <- min(dfMeinDatensatz[[Variable]], na.rm = TRUE)
+        Maximum <- max(dfMeinDatensatz[[Variable]], na.rm = TRUE)
+        
+        print(paste0(Variable, ": Min = ", Minimum, "; Max = ", Maximum))
+    }
+    else{
+        print(paste0(Variable, " ist nicht im Datensatz vorhanden."))
+    }
+}
+
+# Im Idealfall werden wir die nicht vorhandenen Variablen bereits vor der Schleife
+# los, um weniger Iterationen zu erzeugen. Dann brauchen wir uns auch keine weiteren
+# Gedanken darum machen, wie wir Fehler abfangen.
+vekVariablen <- c("Variable1", vekNamen, "AltersGruppe")
+vekVariablen <- vekVariablen[vekVariablen %in% vekNamen]
+
+for (Variable in vekVariablen){
+    Minimum <- min(dfMeinDatensatz[[Variable]], na.rm = TRUE)
+    Maximum <- max(dfMeinDatensatz[[Variable]], na.rm = TRUE)
+    
+    print(paste0(Variable, ": Min = ", Minimum, "; Max = ", Maximum))
+}
+
+# Dies sind nur kleine Beispiele, um zu veranschaulichen, dass man Variablennamen
+# die als Text gespeichert sind, flexibel einsetzen kann, ohne dass man auch nur
+# einen einzigen Variablennamen aufschreibt.
+```
+:::
+
+<!-- ####################################################################### -->
+<!-- # Praxis                                                                -->
+<!-- ####################################################################### -->
+
+## Praxis
+
+::: {.callout-warning}
+# Übung
+
+:::: {.columns}
+::: {.column width="25%"}
+![](../../Logo/challenge2.png)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+<br>
+
+Dann nehmen Sie mal den Spieldatensatz zur Hand und versuchen sich an folgenden Aufgaben. Es gilt für jede Aufgabe folgende Bedingung: Es darf kein Variablenname ausgeschrieben werden.
+
+Speichern Sie die Variablennamen des Spieldatensatzes in einen Vektor und ...
+
+1. ... belassen Sie anschließend nur die Variablen in dem Vektor, die auf "id" enden.
+2. ... belassen Sie anschließend nur die Variablen in dem Vektor, die einen Unterstrich enthalten. Werfen Sie auf dieser Basis alle Variablen aus dem Datensatz, die keinen Unterstrich enthalten. Der Datensatz soll nicht überschrieben werden sondern in ein neues Objekt gespeichert werden.
+3. ... benennen alle Variablen im Datensatz so um, dass sie in [großen Druckbuchstaben](../10. Textvariablen/Groß- und Kleinschreibung.qmd) erscheinen. Speichern Sie die Ergebnisdatensatz wieder in ein neues Objekt.
+4. ... berechnen für alle integer Variablen das Minimum und Maximum, für alle double Variablen das arithmetische Mittel und den Median und und geben die Ergebnisse einschließlich dem Variablennamen in der Konsole aus. Im Falle von character Variablen sollen alle einzigartigen Texte neben dem Variablennamen ausgegeben werden.
+:::
+::::
+:::
+
+::: {.callout-warning collapse=true}
+# Lösung
+
+:::: {.columns}
+::: {.column width="25%"}
+<br>
+
+![](../../Logo/open arms.png)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+```{r, eval = FALSE}
+dfMeinDatensatz <- dumdfMeinDatensatz()
+vekNamen        <- names(dfMeinDatensatz)
+
+################################################################################
+# Variablen, die auf "id" enden
+################################################################################
+
+# Wenn wir mit Vektoren arbeiten, bedienen wir uns der Base R Schreibweisen. Elemente
+# eines Vektors können wir innerhalb der eckigen Klammern nach dem Namen des Vektors
+# selektieren. In diesem Fall alle Elemente, die auf "id" enden.
+vekID <- vekNamen[endsWith(vekNamen, "id")]
+
+################################################################################
+# Variablen mit Unterstrich
+################################################################################
+
+# Die Funktion "grepl" prüft für jedes Element, ob das Muster "_" darin vorkommt,
+# und gibt einen logischen Vektor zurück.  
+vekUnterstrich <- vekNamen[grepl("_", vekNamen)]  
+  
+# Auf Basis des gefilterten Namensvektors selektieren wir nun die Spalten innerhalb  
+# des Datensatzes.
+dfUnterstrich <- dfMeinDatensatz |> keep(vekUnterstrich)
+
+################################################################################
+# Namen in großen Druckbuchstaben
+################################################################################
+
+# Wir legen uns zuerst eine Kopie des Spieldatensatzes an und weisen dann die
+# großgeschriebenen Variablennamen dem neuen Datensatz zu.
+dfGroß        <- dfMeinDatensatz
+names(dfGroß) <- toupper(vekNamen)
+
+################################################################################
+# Verschiedene Ausgaben, für verschiedene Variablentypen
+################################################################################
+
+# Mit einer for-Schleife durchlaufen wir alle Variablennamen. Innerhalb der Schleife
+# prüfen wir mit is.integer, is.double und is.character, um welchen Variablentyp
+# es sich handelt, und berechnen die geforderten Kennzahlen.
+for (Variable in vekNamen){
+  # Integer-Variablen: Minimum und Maximum ausgeben
+  if (is.integer(dfMeinDatensatz[[Variable]])){
+      print(paste0(Variable,
+                   ": Min = ", min(dfMeinDatensatz[[Variable]], na.rm = TRUE),
+                   "; Max = ", max(dfMeinDatensatz[[Variable]], na.rm = TRUE)))
+  }
+  # Double-Variablen: arithmetisches Mittel und Median ausgeben
+  else if (is.double(dfMeinDatensatz[[Variable]])){
+      print(paste0(Variable,
+                   ": Mean = ",     mean(dfMeinDatensatz[[Variable]], na.rm = TRUE),
+                   "; Median = ", median(dfMeinDatensatz[[Variable]], na.rm = TRUE)))
+  }
+  # Character-Variablen: alle einzigartigen Texte ausgeben
+  else if (is.character(dfMeinDatensatz[[Variable]])){
+      print(paste0(Variable, ": ", paste(unique(dfMeinDatensatz[[Variable]]), collapse = ", ")))
+  }
+}
+```
+:::
+::::
+:::
+
+<!-- ####################################################################### -->
+<!-- # Abschluss                                                             -->
+<!-- ####################################################################### -->
+
+## Abschließen
++-------------------+----------+
+| Lektion           | 6EXpiNeA |
++-------------------+----------+
+| Übung             | 2e2P13LP |
++-------------------+----------+

@@ -1,0 +1,11 @@
+# DATEN VERKNÜPFEN UND TRENNEN {.unnumbered}
+
+Eine ziemlich regelmäßig vorkommende Operation ist es, Daten auf unterschiedliche Arten [zusammenzufügen](Daten verknüpfen.qmd) und auch wieder zu [trennen](Daten in mehrere Dateien aufteilen.qmd). Zusammenfügen kann zwei Sachen bedeutet: Entweder man [stapelt Daten](Daten stapeln.qmd) über- bzw. untereinander oder man [verknüpft](Daten verknüpfen.qmd) sie anhand von bestimmten Schlüsselmerkmalen, um zusätzliche Variablen neben die bereits vorhandenen zu setzen.
+
+Daten zu verknüpfen kann aus ganz unterschiedlichen Gründen notwendig sein. Das [Stapeln](Daten stapeln.qmd) macht immer dann Sinn, wenn man strukturgleiche Daten z.B. über mehrere Jahre hinweg verarbeitet. Anstatt jeden Datensatz einzeln auszuwerten, setzt man einfach alle Daten untereinander und wertet gleich die ganze Zeitreihe aus. Spart Platz und reduziert Kopierfehler.\
+Vielleicht ist es auch notwendig mehrere verschiedene Datenquellen in einem Datensatz [zu vereinen](Daten verknüpfen.qmd), um diese gemeinsam auswerten zu können. Oder, wenn man einen Personendatensatz hat, möchte man vielleicht Werte für gesamte Haushalte berechnen und hinten wieder anspielen. Egal, welcher Grund es auch ist, wichtig ist immer, dass sowohl der empfangende, als auch der liefernde Datensatz, gemeinsame Schlüsselmerkmale aufweisen. Das sind die Merkmale, anhand denen die Daten verknüpft werden und die in allen Datensätzen gleiche Ausprägungen aufweisen müssen, z.B. Regionalkennungen oder Haushaltsnummern.
+
+Daten anhand bestimmter Merkmalsausprägungen [zu trennen](Daten in mehrere Dateien aufteilen.qmd) kann ebenfalls eine nützliche Operation sein. Es kommt vor, dass man Daten bis zu einem bestimmten Punkt gemeinsam verarbeitet und sich dann (z.B. vor der Auswertung) die Wege trennen. Anstatt endlose Selektionen zu schreiben gibt es auch hier Möglichkeiten sich das Leben einfacher zu machen und das Ganze in einem Rutsch zu erledigen.\
+Es besteht darüber hinaus nicht nur die Möglichkeit einzelne Merkmalsausprägungen für die [Trennung](Daten in mehrere Dateien aufteilen.qmd) zu nutzen, sondern auch ganze [Bedingungen](../02. Data Frame Grundlagen/Bedingungen Vol. 1.qmd).
+
+![](../../Logo/plug.png){fig-align="center" width=60%}

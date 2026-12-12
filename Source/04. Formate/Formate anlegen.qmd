@@ -1,0 +1,281 @@
+# Formate anlegen {.unnumbered}
+
+Es können zwei Arten von Formaten angelegt werden: Zum einen für diskrete, endliche Werte über [discrete_format](https://s3rdia.github.io/qol/reference/formats.html) (z.B. Altersjahre) und zum anderen für stetige, nicht zählbare Werte über [interval_format](https://s3rdia.github.io/qol/reference/formats.html) (z.B. spitze Einkommenswerte).
+
+Formate sind kleine Referenzen, praktisch wie Schablonen oder Förmchen, die unabhängig von den eigentlichen Daten in der Schublade liegen. Sie werden meist nur dann herausgeholt, wenn Sie auch wirklich zum Einsatz kommen. Fangen wir zunächst mit den diskreten Formaten an und wie man damit einfache Label erstellt.
+
+<!-- ####################################################################### -->
+<!-- # Theorie                                                               -->
+<!-- ####################################################################### -->
+
+## Theorie
+
+::: {.callout-note}
+# Codeaufbau
+```{r, eval = FALSE}
+# Die Originalwerte, die potentiell in einer Variable in einem Datensatz vorkommen
+# können, aber nicht müssen, werden auf der rechten Seite abgetragen.
+# Der Zielwert, wie er z.B. nach einer Rekodierung im Datensatz oder nach einer
+# Auswertung in der Tabelle erscheinen soll, wird auf die linke Seite geschrieben.
+# Die linke Seite muss immer in Anführungszeichen gesetzt werden, auch wenn dort
+# nur eine Zahl hingeschrieben wird.
+<Formatname> <- discrete_format("<Zielwert>" =  <Originalwert>,
+                                "<Zielwert>" = "<Originalwert>",
+                                ...)
+```
+:::
+
+::: {.callout-tip}
+# Beispiel
+```{r, eval = FALSE}
+# Original numerische Werte in Texte umformen
+fmtGeschlecht. <- discrete_format(
+    "Männer" = 1,
+    "Frauen" = 2)
+
+# Original numerische Werte in andere numerische Werte umformen
+fmtGeschlecht2. <- discrete_format(
+    "4" = 1,
+    "3" = 2)
+
+# Original Texte in andere Texte umformen
+fmtQualifikation. <- discrete_format(
+    "Geringqualifiziert" = "low",
+    "Qualifiziert"       = "middle",
+    "Hochqualifiziert"   = "high")
+
+# Original Texte in numerische Werte umformen
+fmtQualifikation2. <- discrete_format(
+    "1" = "low",
+    "2" = "middle",
+    "3" = "high")
+```
+:::
+
+Die so angelegten Formate können wir dann weiterverwenden, um z.B. neue Variablen per [Rekodierung](Rekodierung.qmd) anzulegen, [Daten weiter zu verarbeiten](../05. Daten verarbeiten/Daten verarbeiten.qmd), [einfache](../07. Einfache Tabellen/Einfache Tabellen.qmd) oder [individuelle Tabellen](../08. Individuelle Tabellen/Individuelle Tabellen.qmd) zu erstellen und auch um [Grafiken](../11. Grafiken/Grafiken.qmd) zu erstellen. Mehr zur Anwendung von Formaten finden Sie in den jeweiligen Kapiteln.
+
+Wir greifen hier aber schon mal das Stichwort [Rekodierung](Rekodierung.qmd) auf und bereiten diese mit Formaten vor. Es können nämlich nicht nur einzelne Werte in andere Werte überführt werden, sondern auch Wertebereiche. So können wir Formate anlegen, welche später dazu genutzt werden, um z.B. Altersgruppen oder Einkommensklassen zu bilden.
+
+Die Reihenfolge, in der wir die Zielkategorien im Format angeben, bestimmt am Ende auch, in welcher Reihenfolge die Kategorien im Ergebnis dargestellt werden. Was wir hier nach oben schreiben, steht letztlich auch oben.
+
+::: {.callout-note}
+# Codeaufbau
+```{r, eval = FALSE}
+# Die Linke Seite funktioniert, wie zuvor, auf der rechten Seite tragen wir
+# nun Wertebereiche ein oder übergeben einen Vektor mit unterschiedlichen Werten.
+<Formatname> <- discrete_format("<Zielwert>" =  <Originalwert>:<Originalwert>,
+                                "<Zielwert>" = c(<Originalwert>, <Originalwert>, ...),
+                                ...)
+
+# Die Schreibweise für ein Intervallformat ist praktisch identisch zu den diskreten
+# Formaten. Der Unterschied liegt letztlich darin, wie die beiden Formattypen
+# intern verarbeitet werden. Altersgruppen könnten beispielsweise auch als
+# Intervallformat angelegt werden, es dauert allerdings technisch etwas länger
+# diese zu verarbeiten. Es bietet sich daher an diese nur bei wirklich stetigen
+# Werten zu verwendet und ansonsten immer auf die diskrete Form zurückzugreifen.
+<Formatname> <- interval_format("<Zielwert>" =  <Originalwert>:<Originalwert>,
+                                "<Zielwert>" = c(<Originalwert>, <Originalwert>),
+                                ...,
+                                include_lower = <TRUE/FALSE>,
+                                include_upper = <FALSE/TRUE>)
+```
+:::
+
+::: {.callout-tip}
+# Beispiel
+```{r, eval = FALSE}
+# Hier bilden wir Altersgruppen, indem wir auf der rechten Seite einen Wertebereich,
+# statt nur einen einzelnen Wert angeben.
+fmtAlter. <- discrete_format(
+    "unter 18"        = 00:17,
+    "18 bis unter 25" = 18:24,
+    "25 bis unter 35" = 25:34,
+    "35 bis unter 55" = 35:54,
+    "55 bis unter 65" = 55:64,
+    "65 und mehr"     = 65:100)
+
+# Ein Intervallformat bezieht immer alle Fließkommazahlen zwischen den gegebenen
+# Werten mit ein. In der Standardeinstellung werden die Werte als "von ... bis 
+# unter ..." gelesen. Dieses Verhalten kann mit den beiden Parametern "include_lower"
+# und "include_upper" beeinflusst werden.
+fmtEinkommen. <- interval_format(
+    "00. kein Einkommen"      = 0,
+    "01. unter 500"           = c(0.000001, 500),
+    "02.  500 bis unter 1000" =  500:1000,
+    "03. 1000 bis unter 1500" = 1000:1500,
+    "04. 1500 bis unter 2000" = 1500:2000,
+    "05. 2000 bis unter 2500" = 2000:2500,
+    "06. 2500 bis unter 3000" = 2500:3000,
+    "07. 3000 bis unter 3500" = 3000:3500,
+    "08. 3500 bis unter 4000" = 3500:4000,
+    "09. 4000 bis unter 4500" = 4000:4500,
+    "10. 4500 bis unter 5000" = 4500:5000,
+    "11. 5000 und mehr"       = c(5000, 999999))
+```
+:::
+
+<!-- ####################################################################### -->
+<!-- # Praxis                                                                -->
+<!-- ####################################################################### -->
+
+## Praxis
+
+::: {.callout-warning}
+# Übung
+
+:::: {.columns}
+::: {.column width="25%"}
+![](../../Logo/challenge.png)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+<br>
+
+Okay, grooven wir uns ein wenig ein. Erstellen Sie ein Format, ...
+
+* ... mit dem die 16 Bundesländer Deutschlands gelabelt werden können.
+* ... mit dem die im Spieldatensatz vorhandenen Einkommensklassen in numerische Werte umgeschlüsselt werden können.
+* ... welches die Körpergröße in klein (0 bis unter 100), mittel (100 bis unter 180) und groß (180 bis unter 300) einteilt.
+* ... welches das spitze Einkommen in wenig (0 bis unter 1000), mittel (1000 bis unter 2000) und viel (2000 bis unter 99999) einteilt.
+:::
+::::
+:::
+
+::: {.callout-warning collapse=true}
+# Lösung
+
+:::: {.columns}
+::: {.column width="25%"}
+<br>
+
+![](../../Logo/bow.png)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+```{r, eval = FALSE}
+dfMeinDatensatz <- dummy_data()
+
+################################################################################
+# Bundesländer labeln
+################################################################################
+
+# Eigentlich müsste man erstmal herausfinden, welches Land welches ist. Hier sei
+# einfach gesagt, dass die Länder gemäß ihrem amtlichen Schlüssel sortiert sind.
+fmtLänder. <- discrete_format(
+    "Schleswig-Holstein"     = 1,
+    "Hamburg"                = 2,
+    "Niedersachsen"          = 3,
+    "Bremen"                 = 4,
+    "Nordrhein-Westfalen"    = 5,
+    "Hessen"                 = 6,
+    "Rheinland-Pfalz"        = 7,
+    "Baden-Württemberg"      = 8,
+    "Bayern"                 = 9,
+    "Saarland"               = 10,
+    "Berlin"                 = 11,
+    "Brandenburg"            = 12,
+    "Mecklenburg-Vorpommern" = 13,
+    "Sachsen"                = 14,
+    "Sachsen-Anhalt"         = 15,
+    "Thüringen"              = 16)
+
+# Da wir nicht bis zu einer späteren Lektion warten wollen, um das Format auch
+# mal in Aktion zu sehen, nutzen wir es hier einfach, um eine einfache Häufigkeit
+# gelabelt auszugeben. Im Grunde gibt man einfach an, welches Format auf welche
+# Variable angewendet werden soll.
+dfMeinDatensatz |> frequencies(state, formats = list(state = fmtLänder.))
+
+# Formate werden nur temporär für die Tabellenausgabe angewendet, die Originaldaten
+# verbleiben im Ursprungszustand.
+dfMeinDatensatz |> frequencies(state)
+
+################################################################################
+# Numerische Einkommensklassen
+################################################################################
+
+# Hier haben wir die umgekehrte Umwandlung von Texten in numerische Werte.
+fmtEinkommenNumerisch. <- discrete_format(  
+    "0"  = "00. no income",  
+    "1"  = "01.         under  500",  
+    "2"  = "02.  500 to under 1000",  
+    "3"  = "03. 1000 to under 1500",  
+    "4"  = "04. 1500 to under 2000",  
+    "5"  = "05. 2000 to under 2500",  
+    "6"  = "06. 2500 to under 3000",  
+    "7"  = "07. 3000 to under 3500",  
+    "8"  = "08. 3500 to under 4000",  
+    "9"  = "09. 4000 to under 4500",  
+    "10" = "10. 4500 to under 5000",  
+    "11" = "11. 5000 and more")
+
+# Und auch hier gucken wir uns das Ergebnis an
+dfMeinDatensatz |> frequencies(income_class, formats = list(income_class = fmtEinkommenNumerisch.))
+
+################################################################################
+# Körpergröße
+################################################################################
+
+# Solange numerische Werte keine Nachkommastellen aufweisen, können wir in der
+# Regel mit dikreten Formaten arbeiten. Ein Intervallformat würde hier ebenso
+# funktionieren.
+fmtGröße. <- discrete_format(  
+    "klein"  = 000:100,  
+    "mittel" = 100:180,  
+    "groß"   = 180:300)
+
+# Abschließend wieder das Ergebnis überprüfen
+dfMeinDatensatz |> frequencies(body_height, formats = list(body_height = fmtGröße.))
+
+################################################################################
+# Spitzes Einkommen
+################################################################################
+
+# Bei Merkmalen, die Nachkommastellen aufweisen, müssen wir ein Intervallformat
+# nutzen, um alle Werte in einem Bereich erfassen zu können.
+fmtEinkommenSpitz. <- interval_format(  
+    "wenig"  = 0000:1000,  
+    "mittel" = 1000:2000,  
+    "viel"   = 2000:99999)
+
+# Schnell noch das Ergebnis überprüft
+dfMeinDatensatz |> frequencies(income, formats = list(income = fmtEinkommenSpitz.))
+```
+:::
+::::
+:::
+
+<!-- ####################################################################### -->
+<!-- # Zusätzlich                                                            -->
+<!-- ####################################################################### -->
+
+::: {.callout-note}
+# Gehen Sie auf Entdeckungsreise
+
+:::: {.columns}
+::: {.column width="73%"}
+<br>
+
+Formate alleine sind relativ unspektakulär. Zumal sich erst bei der Anwendung manifestiert, was sie eigentlich bewirken. Schauen Sie daher gerne an dieser Stelle schon mal in die oben genannten Kapitel hinein und verschaffen sich einen Eindruck, was Formate alles können. Die größte Stärke zeigt sich insbesondere im Kapitel zu den [individuellen Tabellen](../08. Individuelle Tabellen/Individuelle Tabellen.qmd).
+
+Wenn Sie sich die Lösungen zu den Aufgaben hier ansehen, werden Sie auch bereits feststellen, wie einfach Formate in der Anwendung sind.
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="25%"}
+![](../../Logo/hero.png)
+:::
+::::
+:::
+
+<!-- ####################################################################### -->
+<!-- # Abschluss                                                             -->
+<!-- ####################################################################### -->
+
+## Abschließen
++-------------------+----------+
+| Lektion           | EmEqln65 |
++-------------------+----------+
+| Übung             | X2KiH58R |
++-------------------+----------+

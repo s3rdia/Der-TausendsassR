@@ -1,0 +1,583 @@
+# Prozentuierung Vol. 1 {.unnumbered}
+
+Im Rahmen der [einfachen Häufigkeiten](../08. Individuelle Tabellen/Einfache Häufigkeiten2.qmd) habe wir bereits gesehen, wie sich einfache Prozente berechnen lassen. Allerdings haben wir dort auch immer nur eine Tabellendimension im Auge behalten müssen. Wie wir in der vorherigen Lektion zu den [Kreuztabellen](../08. Individuelle Tabellen/Kreuztabellen2.qmd) gesehen haben, können unsere Tabellen weitaus komplexer werden. Somit gewinnt auch die Prozentuierung an Komplexität.
+
+Tasten wir uns langsam an die verschiedenen Möglichkeiten heran und nehmen uns zunächst die Variante vor, bei der wir innerhalb eines vorgegebenen Merkmals versuchen 100% zu erreichen.
+
+<!-- ####################################################################### -->
+<!-- # Theorie                                                               -->
+<!-- ####################################################################### -->
+
+## Theorie
+
+::: {.callout-note}
+# Codeaufbau
+
+```{r, eval = FALSE}
+<Data Frame> |> any_table(...,
+                          statistics = "pct_group")
+```
+:::
+
+::: {.callout-tip}
+# Beispiel
+
+```{r, eval = FALSE}
+dfMeinDatensatz <- dummy_data()
+
+fmtGeschlecht. <- discrete_format(
+    "Insgesamt" = 1:2,
+    "Männer"    = 1,
+    "Frauen"    = 2)
+
+fmtAlter. <- discrete_format(
+    "Insgesamt"       = 00:100,
+    "unter 18"        = 00:17,
+    "18 bis unter 25" = 18:24,
+    "25 bis unter 35" = 25:34,
+    "35 bis unter 55" = 35:54,
+    "55 bis unter 65" = 55:64,
+    "65 und mehr"     = 65:100)
+
+fmtLand. <- discrete_format(
+    "Insgesamt" = 1:16,
+    "West"      = 1:10,
+    "Ost"       = 11:16)
+
+# Die Berechnungsmethode "pct_group" haben wir uns bereits angesehen. Schauen wir
+# uns zunächst einfach mal an, wie sich diese in unterschiedlichen Tabellen verhält.
+# Sie werden sehen, dass sich die beiden Geschlechter zu 100% aufaddieren. An dieser
+# Stelle sind Multilabel sehr nützlich, um auch wirklich die 100% in der Tabelle
+# sichtbar zu machen. So kann man immer einfacher und schneller erkennen, was sich
+# wie aufaddiert.
+dfMeinDatensatz |> any_table("sex",
+                             statistics = "pct_group",
+                             formats    = list(sex = fmtGeschlecht.),
+                             na.rm      = TRUE)
+
+# Nehmen wir nun noch eine Variable hinzu. Auch in dieser Konstellation addiert
+# sich das Geschlecht zu 100% auf.
+dfMeinDatensatz |> any_table(rows       = "age",
+                             columns    = "sex",
+                             statistics = "pct_group",
+                             formats    = list(age = fmtAlter.,
+                                               sex = fmtGeschlecht.),
+                             na.rm      = TRUE)
+
+# Auch wenn wir die Tabellen verschachteln, kriegen wir dasselbe Ergebnis.
+dfMeinDatensatz |> any_table("age + sex",
+                             statistics = "pct_group",
+                             formats    = list(age = fmtAlter.,
+                                               sex = fmtGeschlecht.),
+                             na.rm      = TRUE)
+
+# Selbst bei drei oder mehr Variablen erhalten wir dasselbe Bild.
+dfMeinDatensatz |> any_table(rows       = "state + age",
+                             columns    = "sex",
+                             statistics = "pct_group",
+                             formats    = list(state = fmtLand.,
+                                               age   = fmtAlter.,
+                                               sex   = fmtGeschlecht.),
+                             na.rm      = TRUE)
+
+dfMeinDatensatz |> any_table(rows       = "age",
+                             columns    = "state + sex",
+                             statistics = "pct_group",
+                             formats    = list(state = fmtLand.,
+                                               age   = fmtAlter.,
+                                               sex   = fmtGeschlecht.),
+                             na.rm      = TRUE)
+
+# Was jetzt im ersten Moment nicht sonderlich aufregend klingt ist aber wichtig
+# zu verstehen, denn die Beispiele oben zeigen, worauf man bei dieser einfachen
+# Prozentuierung achten muss. Vielleicht ist es Ihnen auch bereits aufgefallen:
+# Das Merkmal, welches 100% ergibt, wird immer zuletzt aufgeschrieben. Drehen wir
+# doch mal eine Kreuztabelle herum und schreiben:
+dfMeinDatensatz |> any_table(rows       = "sex",
+                             columns    = "age",
+                             statistics = "pct_group",
+                             formats    = list(age = fmtAlter.,
+                                               sex = fmtGeschlecht.),
+                             na.rm      = TRUE)
+
+dfMeinDatensatz |> any_table(rows       = "sex + age",
+                             columns    = "state",
+                             statistics = "pct_group",
+                             formats    = list(state = fmtLand.,
+                                               age   = fmtAlter.,
+                                               sex   = fmtGeschlecht.),
+                             na.rm      = TRUE)
+```
+:::
+
+Wie Sie anhand der oberen Beispiele sehen, hängt die Prozentuierung von der Reihenfolge der Merkmale ab bzw. immer von dem, welches als letztes genannt wird. Dies ist immer dann der Fall, wenn wir unter `statistics` lediglich `pct_group` angeben. Wir haben aber auch die Möglichkeit dies gezielter zu steuern und sogar mehrere verschiedene Prozente gleichzeitig auszugeben. Hier kommt der `pct_group` Parameter der Funktion ins Spiel.
+
+::: {.callout-note}
+# Codeaufbau
+
+```{r, eval = FALSE}
+<Data Frame> |> any_table(...,
+                          pct_group = c(<Variable>, <Variable>, ...))
+```
+:::
+
+::: {.callout-tip}
+# Beispiel
+
+```{r, eval = FALSE}
+dfMeinDatensatz <- dummy_data()
+
+fmtGeschlecht. <- discrete_format(
+    "Insgesamt" = 1:2,
+    "Männer"    = 1,
+    "Frauen"    = 2)
+
+fmtAlter. <- discrete_format(
+    "Insgesamt"       = 00:100,
+    "unter 18"        = 00:17,
+    "18 bis unter 25" = 18:24,
+    "25 bis unter 35" = 25:34,
+    "35 bis unter 55" = 35:54,
+    "55 bis unter 65" = 55:64,
+    "65 und mehr"     = 65:100)
+
+fmtLand. <- discrete_format(
+    "Insgesamt" = 1:16,
+    "West"      = 1:10,
+    "Ost"       = 11:16)
+
+# Probieren wir es wieder Schritt für Schritt aus. Wir lassen zunächst den "statistics"
+# Parameter komplett weg und nutzen nur den "pct_group" Parameter. In dieser Form
+# erhalten wir dasselbe Ergebnis wie oben.
+dfMeinDatensatz |> any_table("sex",
+                             pct_group = sex,
+                             formats   = list(sex = fmtGeschlecht.),
+                             na.rm     = TRUE)
+
+# Interessanter wird der Einsatz dieses Parameters, wenn weitere Variablen hinzukommen.
+# Wenn wir den Code von oben nehmen und diesmal sagen, wir wollen innerhalb des
+# Merkmals "Alter" prozentuieren, statt in dem zuletzt aufgeführten, erhalten
+# wir entsprechend ein anderes Ergebnis.
+dfMeinDatensatz |> any_table(rows      = "age",
+                             columns   = "sex",
+                             pct_group = age,
+                             formats   = list(age = fmtAlter.,
+                                              sex = fmtGeschlecht.),
+                             na.rm     = TRUE)
+
+# Wenn wir wollten, könnten wir auch direkt beide Richtungen mitnehmen. Hierzu
+# übergeben wir einfach einen Vektor von Variablennamen and "pct_group", statt
+# nur einen einzelnen Namen.
+dfMeinDatensatz |> any_table(rows      = "age",
+                             columns   = "sex",
+                             pct_group = c(age, sex),
+                             formats   = list(age = fmtAlter.,
+                                              sex = fmtGeschlecht.),
+                             na.rm     = TRUE)
+
+# Die Reihenfolge, in der wir die Variablen unter "pct_group" aufführen bestimmt
+# die Reihenfolge, in der die Prozente in der Tabelle aufgeführt werden.
+dfMeinDatensatz |> any_table("age + sex",
+                             pct_group = c(sex, age),
+                             formats    = list(age = fmtAlter.,
+                                               sex = fmtGeschlecht.),
+                             na.rm      = TRUE)
+
+# Probieren wir das auch noch mal mit drei Variablen. Zunächst erstmal einzeln
+dfMeinDatensatz |> any_table(rows      = "state + age",
+                             columns   = "sex",
+                             pct_group = state,
+                             formats   = list(state = fmtLand.,
+                                              age   = fmtAlter.,
+                                              sex   = fmtGeschlecht.),
+                             na.rm     = TRUE)
+
+# Und dann mit mehreren Prozenten
+dfMeinDatensatz |> any_table(rows      = "age",
+                             columns   = "state + sex",
+                             pct_group = c(sex, age, state),
+                             formats   = list(state = fmtLand.,
+                                              age   = fmtAlter.,
+                                              sex   = fmtGeschlecht.),
+                             na.rm     = TRUE)
+
+# Sie werden sich nun vielleicht fragen: Wozu brauche ich dann überhaupt noch den
+# "statistics" Parameter? Dieser kommt dann wieder ins Spiel, wenn Sie mehrere
+# verschiedene Berechnungen durchführen, denn er bestimmt die Position in der
+# Tabelle, an der die Prozente dargestellt werden. Nehmen wir erstmal folgendes
+# Beispiel.
+dfMeinDatensatz |> any_table(rows       = "sex",
+                             columns    = "age",
+                             weight     = weight,
+                             statistics = c("sum", "freq"),
+                             pct_group  = age,
+                             formats    = list(age = fmtAlter.,
+                                               sex = fmtGeschlecht.),
+                             na.rm      = TRUE)
+
+# Wie Sie sehen, landen die Prozente ganz am Ende. Dies ist, wenn man "pct_group"
+# nicht unter "statistics" aufführt immer der Fall. Nimmt man es jedoch explizit
+# mit auf, so kann man die genaue Position der Prozente in der Tabelle bestimmen.
+# Sie können sich also grob merken: Der Parameter "pct_group" ist für den Inhalt
+# verantwortlich, während der "statistics" Parameter die Reihenfolge bestimmt.
+dfMeinDatensatz |> any_table(rows       = "sex",
+                             columns    = "age",
+                             weight     = weight,
+                             statistics = c("pct_group", "sum", "freq"),
+                             pct_group  = c(age, sex),
+                             formats    = list(age = fmtAlter.,
+                                               sex = fmtGeschlecht.),
+                             na.rm      = TRUE)
+```
+:::
+
+Der `pct_group` Parameter bietet außerdem noch zwei feste Schlüsselwörter `row_pct` und `col_pct` an, mit denen, unabhängig von den eingesetzten Merkmalen, Prozente pro Zeile oder Spalte kalkuliert werden können. Diese Form der Prozentuierung geht davon aus, dass es einen festen Nenner gibt.
+
+::: {.callout-note}
+# Codeaufbau
+
+```{r, eval = FALSE}
+<Data Frame> |> any_table(...,
+                          pct_group = c(row_pct, col_pct))
+```
+:::
+
+::: {.callout-tip}
+# Beispiel
+
+```{r, eval = FALSE}
+# Für generieren hier keine fehlenden Werte, um je Merkmal die gleiche Fallzahl
+# zur Verfügung zu haben, damit wir genau die 100% erkennen können.
+dfMeinDatensatz <- dummy_data(insert_na = FALSE)
+
+fmtGeschlecht. <- discrete_format(
+    "Insgesamt" = 1:2,
+    "Männer"    = 1,
+    "Frauen"    = 2)
+
+fmtQualifikation. <- discrete_format(
+    "Insgesamt" = c("low", "middle", "high"),
+    "Gering"    = "low",
+    "Mittel"    = "middle",
+    "Hoch"      = "high")
+
+fmtAlter. <- discrete_format(
+    "Insgesamt"       = 00:100,
+    "unter 18"        = 00:17,
+    "18 bis unter 25" = 18:24,
+    "25 bis unter 35" = 25:34,
+    "35 bis unter 55" = 35:54,
+    "55 bis unter 65" = 55:64,
+    "65 und mehr"     = 65:100)
+
+fmtLand. <- discrete_format(
+    "Insgesamt" = 1:16,
+    "West"      = 1:10,
+    "Ost"       = 11:16)
+
+# Setzen wir zunächst drei Merkmale untereinander und bilden die Spaltenprozente.
+# Wenn wir hier bei "pct_group" einfach ebenfalls alle drei Merkmale aufführen,
+# würden wir im Ergebnis drei separate Spalten erhalten. Wir wollen aber nur eine,
+# die innerhalb aller Merkmale die Prozente bildet.
+dfMeinDatensatz |> any_table(c("sex", "age", "state"),
+                             pct_group = col_pct,
+                             formats   = list(state = fmtLand.,
+                                              age   = fmtAlter.,
+                                              sex   = fmtGeschlecht.))
+
+# Versuchen wir es nun mit Zeilenprozenten
+dfMeinDatensatz |> any_table(rows      = "sex",
+                             columns   = c("education", "age", "state"),
+                             pct_group = row_pct,
+                             formats   = list(state     = fmtLand.,
+                                              age       = fmtAlter.,
+                                              sex       = fmtGeschlecht.,
+                                              education = fmtQualifikation.))
+
+# Das Ganze funktioniert entsprechend auch mit verschachtelten Variablen
+dfMeinDatensatz |> any_table(rows      = "sex + age",
+                             columns   = "education + state",
+                             pct_group = c(col_pct, row_pct),
+                             formats   = list(state     = fmtLand.,
+                                              age       = fmtAlter.,
+                                              sex       = fmtGeschlecht.,
+                                              education = fmtQualifikation.))
+```
+:::
+
+<!-- ####################################################################### -->
+<!-- # Praxis                                                                -->
+<!-- ####################################################################### -->
+
+## Praxis
+
+::: {.callout-warning}
+# Übung
+
+:::: {.columns}
+::: {.column width="25%"}
+<br>
+
+[![](../../Logo/special/queen.png "bX7vN3mB")](https://www.youtube.com/watch?v=26dWoFXfrBU)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+<br>
+
+Auch hier sollten Sie erstmal wieder ans Schreiben kommen. Und immer daran denken: Alles selber schreiben und nicht kopieren, bei jeder einzelnen Aufgabe. Sonst bleibt nichts haften. Erst, wenn man Sie nachts um 3 Uhr wecken kann und Sie alles problemlos runterschreiben können, dann können Sie auch mit dem Kopieren anfangen.
+
+Erstellen Sie folgende Tabellen nur mit Hilfe des `statistics` Parameters:
+
+* Es sollen die Merkmale Alter und Geschlecht gekreuzt werden. Die Merkmale sollen auf die Zeilen und Spalten verteilt werden. Prozente sollen innerhalb der Altersgruppen gebildet werden.
+* Es sollen die Merkmale Alter und Geschlecht innerhalb der Zeilen verschachtelt werden. Die Geschlechter sollen zusammen 100% ergeben.
+* Es sollen die Merkmale Bundesland, Qualifikation und Altersgruppen in einer Tabelle verarbeitet werden. Je Geschlecht und Insgesamt soll ein separates Tabellenblatt ausgegeben werden. Die Qualifikationsgruppen sollen sich zu 100% je Tabelle aufaddieren.
+
+Und nun nutzen Sie für die folgenden Tabellen auch den `pct_group` Parameter:
+
+* In den Zeilen stehen die Merkmale Bundesland und Geschlecht verschachtelt, in den Spalten die Qualifikation. Die Bundesländer und Qualifikation sollen sich zu 100% aufaddieren.
+* In den Zeilen stehen die Jahre und Qualifikation unverschachtelt untereinander, in den Spalten das Bundesland und die Altersjahre verschachtelt. Prozente sollen innerhalb der Altersjahre gebildet werden.
+* In den Zeilen stehen die Jahre und das Geschlecht verschachtelt und das Geschlecht außerdem unverschachtelt, in den Spalten stehen die Altersjahre und die Qualifikation verschachtelt und die Altersjahre außerdem unverschachtelt. Prozente sollen innerhalb der Altersjahre und dem Geschlecht gebildet werden.
+* In den Zeilen stehen das Bundesland und die Altersjahre unverschachtelt und verschachtelt, in den Spalten das Geschlecht und die Qualifiaktion verschachtelt. Die Ergebnisse sollen gewichtet werden. Es sollen als Statistiken gewichtete Summen, ungewichtete Häufigkeiten und Prozente innerhalb der Zeilen und Spalten ausgegeben werden. Die Prozente sollen in der Mitte der Tabelle stehen. Für jedes Jahr soll ein einzelnes Tabellenblatt ausgegeben werden. Setzen Sie hier auch den "print_miss" Parameter auf TRUE.
+
+Herausforderung:
+
+Bringen Sie die 1.21 Gigawatt auf, um den Fluxkompensator zu zünden.
+:::
+::::
+:::
+
+::: {.callout-warning collapse=true}
+# Lösung
+
+:::: {.columns}
+::: {.column width="25%"}
+<br>
+
+![](../../Logo/smile2.png)
+
+<div style="height: 2225px;"></div>
+
+<div>
+<img src="../../Logo/jesters/desire.png" alt="desire" title="yQ8pL2wK
+
+Verlangen
+Hallo, Schätzchen. Langweilen Dich die anderen Narren auch so, wie mich? Arroganz
+ist ganz süß, so animalisch. Einfach mal ein bisschen unkonventionell sein macht
+mich ganz wuschig. Ach, aber das müssen die Anderen gar nicht wissen. Das behalte
+ich lieber für mich.
+Wonach verlangt es Dir denn gerade am meisten: Nach meinem Code? Nach meiner
+Gesellschaft? Oder nach meinen gewaltigen Makros? Ach, das Thema wurde ja noch gar
+nicht besprochen. Lies schön fleißig weiter, dann erfährst Du schon, was damit
+gemeint ist.
+Also dann meine Süßen, husch husch die Augen wieder auf den Text gerichtet."style="width:100%;">
+</div>
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+```{r, eval = FALSE}
+dfMeinDatensatz <- dummy_data()
+
+# Wir definieren hier zunächst ein paar Formate, um uns unten nicht zu wiederholen
+# und die Tabellen kompakter darstellen zu können.
+fmtGeschlecht. <- discrete_format(
+    "Insgesamt" = 1:2,
+    "Männer"    = 1,
+    "Frauen"    = 2)
+
+fmtQualifikation. <- discrete_format(
+    "Insgesamt" = c("low", "middle", "high"),
+    "Gering"    = "low",
+    "Mittel"    = "middle",
+    "Hoch"      = "high")
+
+fmtAlter. <- discrete_format(
+    "Insgesamt"       = 00:100,
+    "unter 18"        = 00:17,
+    "18 bis unter 25" = 18:24,
+    "25 bis unter 35" = 25:34,
+    "35 bis unter 55" = 35:54,
+    "55 bis unter 65" = 55:64,
+    "65 und mehr"     = 65:100)
+
+fmtLand. <- discrete_format(
+    "Insgesamt" = 1:16,
+    "West"      = 1:10,
+    "Ost"       = 11:16)
+
+################################################################################
+# Aufgabe 1
+################################################################################
+
+# Um die Prozente innerhalb der Altersjahre berechnen zu können, muss das zugehörige
+# Merkmal in den Spalten stehen und somit als letztes aufgeführt werden.
+dfMeinDatensatz |> any_table(rows       = "sex",
+                             columns    = "age",
+                             statistics = "pct_group",
+                             formats    = list(age = fmtAlter.,
+                                               sex = fmtGeschlecht.),
+                             na.rm      = TRUE)
+
+################################################################################
+# Aufgabe 2
+################################################################################
+
+# In der verschachtelten Variante muss die Angabe zum Geschlecht an letzter Stelle,
+# heißt, nach dem "+" Zeichen, stehen.
+dfMeinDatensatz |> any_table(rows       = "age + sex",
+                             statistics = "pct_group",
+                             formats    = list(age = fmtAlter.,
+                                               sex = fmtGeschlecht.),
+                             na.rm      = TRUE)
+
+################################################################################
+# Aufgabe 3
+################################################################################
+
+# Die Anordnung von Bundesland und Altersgruppen kann in dieser Aufgabe frei
+# gewählt werden. Wichtig ist nur, dass die Qualifikation als letztes Merkmal
+# aufgeführt wird. Die Prozentuierung funktioniert genauso leicht wie zuvor, nur
+# dass wir hier etwas mehr drumherum bauen. Die Angabe zum Geschlecht führen wir
+# im "by" Parameter auf, um einzelne Tabellen pro Ausprägung zu erhalten.
+# Testen Sie mal aus, wie viele verschiedene Anordnungsmöglichkeiten es gibt, mit
+# der diese Aufgabe gelöst werden kann.
+dfMeinDatensatz |> any_table(rows       = "state + age",
+                             columns    = "education",
+                             by         = "sex",
+                             statistics = "pct_group",
+                             formats    = list(age       = fmtAlter.,
+                                               sex       = fmtGeschlecht.,
+                                               education = fmtQualifikation.,
+                                               state     = fmtLand.),
+                             na.rm      = TRUE)
+
+################################################################################
+# Aufgabe 4
+################################################################################
+
+# Mit dem "pct_group" Parameter können wir genau angeben, welche Prozente gebildet
+# werden sollen. In diesem Fall bauen wir einfach die gegebene Tabelle und übergeben
+# einen Merkmalsvektor an den Parameter.
+dfMeinDatensatz |> any_table(rows      = "state + sex",
+                             columns   = "education",
+                             pct_group = c(state, education),
+                             formats   = list(sex       = fmtGeschlecht.,
+                                              education = fmtQualifikation.,
+                                              state     = fmtLand.),  
+                             na.rm     = TRUE)
+
+################################################################################
+# Aufgabe 5
+################################################################################
+
+# Hier bilden wir eine größere Tabelle ab und nutzen verschachtelte und unverschachtelte
+# Merkmalskombinationen. Die Prozentuierung erfolgt aber genauso einfach, wie zuvor.
+# Die Tabelle unten hätte man auch genauso rein über den "statistics" Parameter
+# bilden können.
+dfMeinDatensatz |> any_table(rows      = c("year", "education"),
+                             columns   = "state + age",
+                             pct_group = age,
+                             formats   = list(age       = fmtAlter.,
+                                              education = fmtQualifikation.,
+                                              state     = fmtLand.),
+                             na.rm     = TRUE)
+
+################################################################################
+# Aufgabe 6
+################################################################################
+
+# Hier bauen wir nun schon eine recht komplexe Tabelle zusammen. Dank der Multilabel,
+# die wir nutzen, können wir trotzdem im Ergebnis gut erkennen, welche Werte sich
+# zu 100% aufaddieren. An den "pct_group" Parameter übergeben wir wieder einen
+# Vektor, statt nur ein einzelnes Merkmal.
+dfMeinDatensatz |> any_table(rows      = c("year + sex", "sex"),
+                             columns   = c("age + education", "age"),
+                             pct_group = c(age, sex),
+                             formats   = list(age       = fmtAlter.,
+                                              sex       = fmtGeschlecht.,
+                                              education = fmtQualifikation.), 
+                             na.rm     = TRUE)
+
+################################################################################
+# Aufgabe 7
+################################################################################
+
+# Es geht auch noch komplexer. Aber auch hier, egal wie groß der Tabellenaufbau
+# auch sein mag, die Prozente lassen sich immer gleich leicht bilden. Hier müssen
+# wir bei "pct_group" nun keine Merkmalsnamen angeben, sondern die beiden Schlüsselbegriffe
+# für Zeilen- und Spaltenprozente.
+dfMeinDatensatz |> any_table(rows       = c("state", "age", "state + age"),
+                             columns    = "sex + education",
+                             weight     = weight,
+                             statistics = c("sum", "pct_group", "freq"),
+                             pct_group  = c(row_pct, col_pct),
+                             by         = "year",
+                             formats    = list(age       = fmtAlter.,
+                                               sex       = fmtGeschlecht.,
+                                               education = fmtQualifikation.,
+                                               state     = fmtLand.),
+                             print_miss = TRUE,
+                             na.rm      = TRUE)
+```
+:::
+::::
+:::
+
+<!-- ####################################################################### -->
+<!-- # Herausforderung                                                       -->
+<!-- ####################################################################### -->
+
+### Herausforderung
+
+::: {.callout-tip collapse=true}
+# Tipps
+
+:::: {.columns}
+::: {.column width="25%"}
+![](../../Logo/special/doc.png)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+<br>
+Nein, nein, diese Kiste fährt elektrisch, aber ich brauche die Atomreaktion für die 1.21 Gigawatt Leistung, die nötig ist.
+:::
+::::
+:::
+
+::: {.callout-note collapse=true}
+# Blaupause
+
+:::: {.columns}
+::: {.column width="25%"}
+[![](../../Logo/special/marty.png "Sx5eOB7b")](https://www.youtube.com/watch?v=4-PBn_7ec7c)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+<br>
+Was zum Teufel ist ein Gigawatt!?
+:::
+::::
+:::
+
+
+::: {.callout-important collapse=true}
+# Lösung
+
+[Zeitleitung ein.]{style="text-align: center; display: block;"}
+
+[![](../../Logo/artwork/bttf.png){fig-align="center"}](https://www.youtube.com/watch?v=ZpW80qf7NzE)
+:::
+
+<!-- ####################################################################### -->
+<!-- # Abschluss                                                             -->
+<!-- ####################################################################### -->
+
+## Abschließen
++-------------------+----------+
+| Lektion           | vSuaiK2o |
++-------------------+----------+
+| Übung             | yQ4pL9wM |
++-------------------+----------+

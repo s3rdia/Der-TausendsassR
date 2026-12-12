@@ -1,0 +1,110 @@
+# Namenskonventionen {.unnumbered}
+
+![](../../Logo/special/clever3.png "bX5vN5mZ"){style="float:right" width=30%}
+Eine weitere Möglichkeit, um sich schneller im Code zurechtzufinden ist, dass man bei der Vergabe von Variablennamen bestimmte Konventionen einhält. Gängige Schreibweisen sind:
+
+* `Lower Case`  -- meineneuevariable
+* `Upper Case`  -- MEINENEUEVARIABLE
+* `Snake Case`  -- meine_neue_variable (lower) oder MEINE_NEUE_VARIABLE (upper)
+* `Pascal Case` -- MeineNeueVariable
+* `Camel Case`  -- meineNeueVariable
+
+R ist sensibel, was die Groß- und Kleinschreibung angeht, daher ist z.B. `meineneuevariable` ungleich `MEINENEUEVARIABLE` ungleich `MeineNeueVariable`. Um sich einen guten Stil anzugewöhnen, ist dies eine sehr gute Eigenschaft, da man gezwungenermaßen eine einheitliche Schreibweise benutzen muss.
+
+Einige dieser Konventionen sind durch R selbst bereits vorgegeben, die man einhalten muss bzw. denen man sich anschließen sollte. Im Folgenden sind Empfehlungen aufgelistet, wie unterschiedliche Programmteile beschriftet werden können, um sich möglichst schnell zurechtzufinden.
+
+### Feststehende Begriffe
+Es gibt in R einige feststehende Begriffe, die immer im `Lower Case` oder `Upper Case` geschrieben werden. Dies muss man gezwungenermaßen befolgen. Hierzu gehören z.B.:
+
+```{r, eval = FALSE}
+if, else, for, while, in, %in%, TRUE, FALSE, NULL, NA
+```
+
+### Funktionsnamen und -parameter
+In R und fast allen Paketen, die man herunterladen kann, sind Funktionsnamen im `Lower Snake Case` geschrieben. Gleiches gilt für die Funktionsparameter. Schreibt man eigene Funktionen, sollte man sich dieser Konvention anschließen, um ein einheitliches Schriftbild mit bereits vorhandenen Funktionen zu wahren.
+
+### Globale Konstanten
+Variablen sind beim Programmieren nicht gleich Variablen. Man kann sie anhand vieler Merkmale unterscheiden, eines davon ist der Gültigkeitsbereich. Merkmale innerhalb eines Datensatzes sind z.B. Variablen, die nur in Zusammenhang mit dem Datensatz, genutzt werden können. Wenn man aber z.B. unabhängig von irgendeinem Datensatz eine übergreifende, [globale Konstante](../12. Automatisierung/Globale Konstanten.qmd) festlegt, kann man diese an jeder Stelle ansteuern. Die globalen Variablen, die programmübergreifend unveränderliche Werte transportieren (meist also zu Beginn festgelegt werden), z.B. Pfad- oder Jahresangaben, nennt man Konstanten. Diese Konstanten werden im `Upper Snake Case` geschrieben. So kann man in folgendem Beispiel allein anhand der Schreibweise eines Variablennamens leicht erkennen, worin der Unterschied besteht:
+
+```{r, eval = FALSE}
+PFAD_MIT_DATEN <- libname("C:/MeinPfad/")
+JAHR           <- 2025
+
+MeinDatensatz[["Jahr"]] <- JAHR
+```
+
+### Datensätze
+Damit sich die Namen von Datensätzen im Vergleich zu Funktionsnamen und globalen Konstanten abheben, wird der `Camel Case` genutzt. Vor dem eigentlichen Namen eines Datensatzes wird die Buchstabenfolge `df` gesetzt, um das Objekt als Data Frame zu kennzeichnen. Dies hat den Vorteil, dass man z.B. in der Objektauflistung in [RStudio](https://posit.co/download/rstudio-desktop) alle Datensätze beeinander stehen und so einen schnelleren Überblick hat.
+
+R arbeitet in der Form, dass alle Variablen, Datensätze, etc., die man im Laufe seines Programms anlegt, im Arbeitsspeicher behalten werden. Bei größeren Programmen kann dies unbemerkt sehr viel Arbeitsspeicher fressen, es würde sich entsprechend lohnen, den [Arbeitsspeicher zwischendurch von nicht weiter gebrauchten Daten zu befreien](../12. Automatisierung/Arbeitsspeicher leeren.qmd). Da man diesen Schritt manuell anstoßen muss, kann es, je nachdem, wie viele Zwischenschritte man hat und wie oft man eine Kopie des genutzten Datensatzes im Arbeitsspeicher erzeugt, mühselig sein, die einzelnen Datensätze manuell nachzuhalten und aufzulisten.
+
+Glücklicherweise kann man sich eines Tricks bedienen, für den auch wieder der `Camel Case` genutzt wird. Vor jeden Datensatz, der nur temporär genutzt wird, kann z.B. das Wort `work` gesetzt werden. So schreibt man z.B. `dfMeinDatensatz` für einen Datensatz, den man noch weiter benötigt, aber `workMeinDatensatz`, falls man diesen nur kurzfristig für einen Zwischenschritt benötigt. Mit folgendem Code kann man dann ganz einfach am Programmende sagen „Lösche alle Datensätze aus dem Arbeitsspeicher, die mit dem Wort `work` beginnen“:
+
+```{r, eval = FALSE}
+free_memory("work:")
+```
+
+### Merkmale im Datensatz
+Zunächst muss man grundsätzlich zwei Merkmalstypen unterscheiden:
+
+1. Die Originalmerkmale, die bereits im Datensatz vorhanden sind
+2. Die Merkmale, die man selber nachträglich bildet
+
+Die Schreibweise für Typ 1 kann für jede Statistik unterschiedlich ausfallen. Hier folgt man einfach der vorgegebenen Schreibweise.
+Typ 2 wird im `Pascal Case` geschrieben. In der Form kann man rein optisch erkennen, dass alles in `Pascal Case` in irgendeiner Form zu einem Datensatz gehört. Zusätzlich wird aber für diesen Typen noch folgende Unterscheidung getroffen:
+
+1. Originalmerkmale, die im Original verbleiben, aber einen sprechenden Namen erhalten
+2. Zusammengefasste oder komplett selbst definierte Merkmale
+
+Originalmerkmale werden direkt nach dem Öffnen der Daten umbenannt, als erster Schritt. Jedes Originalmerkmal erhält ein vorangestelltes `O`, z.B. OAlter, OGeschlecht, OErwerbstyp. Selbstgebildete Variablennamen haben dies nicht, Altersgruppen werden z.B. als Alter oder AlterGr bezeichnet oder eine neue Zusammenfassung des Erwerbstyps heißt Erwerb. Dies hat den Vorteil, dass man im weiteren Programmverlauf immer noch auf den ersten Blick erkennen kann, ob es sich um ein ursprüngliches Merkmal aus dem Datensatz handelt oder um ein neugebildetes. 
+
+Dieses Vorgehen ist z.B. bei der Identifizierung von Fehlerquellen hilfreich. Sieht man bei der Tabellenausgabe ein Merkmal mit `O` vorne, weiß man automatisch, dass dieses seit dem Öffnen der Daten unberührt ist. Bei einem Merkmal ohne `O` weiß man, dass auf dem Weg zur Tabelle noch etwas passiert sein muss.
+
+Lesbarkeit und Verständlichkeit des Codes werden schlagartig erhöht, wenn man Merkmale sprechend benennt. So wird z.B. aus:
+
+```{r, eval = FALSE}
+Daten[["Erwerb"]] <- Daten[["TPERWERBSTYP"]]
+    
+Daten <- Daten |> 
+    if.(Erwerb == 3,                                              Erwerb = 4) |> 
+    if.(Erwerb == 4 & (EL0200P== 01 | EL0100P== 1 | EL0900P== 1), Erwerb = 3) |> 
+    if.(Erwerb == 4 & (EL0200P== 02 | EL0102P %in% c(01,02)),     Erwerb = 5)
+```
+
+folgendes:
+
+```{r, eval = FALSE}
+Daten[["Erwerb"]] <- Daten[["OErwerbstyp"]]
+    
+Daten <- Daten |> 
+    if.(Erwerb == 3,                                                                      Erwerb = 4) |> 
+    if.(Erwerb == 4 & (OGrundKeineSuche == 01 | OArbeitsuche == 1 | OGerneArbeiten == 1), Erwerb = 3) |> 
+    if.(Erwerb == 4 & (OGrundKeineSuche == 02 | OArbeitGefunden %in% c(01,02)),           Erwerb = 5)
+```
+
+### Formate
+Werden Formate (analog zu SAS) angelegt, so wird die `Camel Case` Schreibweise genutzt. Vorweg wird in kleinen Buchstaben `fmt` geschrieben. Als Besonderheit kommt dazu, dass Formatnamen mit einem Punkt enden, analog zur Zuweisung von SAS-Formaten (z.B. fmtAlter., fmtGeschlecht., fmtFamStand.).
+
+### Sonstige Datentypen
+In R gibt es noch einige andere Datentypen, die man in der Regel weniger häufig benötigt, als Datensätze. Es kann nicht schaden, diese zu kennen und auch unterscheiden zu können. Zur optischen Unterscheidung wird der `Camel Case` verwendet. Das vorangeschriebene kleine Wort wird genutzt, um den Datentypen zu benennen, abgekürzt mit drei Buchstaben, z.B.:
+
+* Vektor: vekMeinVektor
+* Liste: lstMeineListe
+* Matrix: matMeineMatrix
+
+Wenn man nun auf ein Programm schaut, kann man direkt erkennen, welche Datentypen, wo genutzt werden, ohne dass man sich tiefer einlesen muss. Die Abkürzung des Datentyps auf drei Buchstaben dient der Einheitlichkeit, kann aber auch, wo es Sinn macht, durchbrochen werden, z.B. bei einer Excel-Arbeitsmappe (Workbook): `wbMeineArbeitsmappe`.
+
+### Abschließender Hinweis
+In R gibt es auch historisch gewachsene Konventionen, die in vielen Paketen weitergetragen werden. Manche davon leuchten ein, z.B. dass Datensätze (data frame) oft mit `df` abgekürzt werden, wenn es darum geht, einen Datensatz in einer Variable zu speichern. Manche nicht, wenn z.B. der Funktionsparamater `x` in fast allen Funktionen ebenfalls für einen Datensatz steht.
+
+Die in den vorherigen Punkten dargestellten Schreibweisen haben vor allem den Fokus darauf die Lesbarkeit eines Programms zu erhöhen. Man soll sich direkt orientieren können, wenn man ein Programm öffnet, und nicht erst, nachdem man es stundenlang studiert hat. Am Anfang mag das nervig sein und übertrieben wirken, aber wenn man seine eigenen Programme oder auch die von anderen Personen auch Jahre später noch problemlos versteht, hat das allemal etwas genützt. Man macht das schließlich auch [für diejenigen, die nach uns kommen](https://www.youtube.com/watch?v=LpNVf8sczqU).
+
+
+<!-- ####################################################################### -->
+<!-- # Abschluss                                                             -->
+<!-- ####################################################################### -->
+
+## Abschließen
++-------------------+----------+
+| Lektion           | b0H554jR |
++-------------------+----------+

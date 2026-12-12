@@ -1,0 +1,168 @@
+# Fälle sortieren {.unnumbered}
+
+Oft fällt es uns gar nicht auf, wenn Daten nicht in der richtigen Reihenfolge sind, um bestimmte Operationen durchzuführen, weil die Funktionen, die wir anwenden, dies teilweise implizit übernehmen. Problematisch wird es dann, wenn dies nicht der Fall ist und ein merkwürdiges Ergebnis herauskommt. Daher sollte man sich frühzeitig mit der [Sortierung von Daten](https://s3rdia.github.io/qol/reference/sort_plus.html) befassen und im Zweifel lieber selber sortieren, statt sortieren lassen.
+
+<!-- ####################################################################### -->
+<!-- # Theorie                                                               -->
+<!-- ####################################################################### -->
+
+## Theorie
+
+::: {.callout-note}
+# Codeaufbau
+
+```{r, eval = FALSE}
+<Data Frame> <- <Data Frame> |> sort_plus(by    = c(<Variable>, <Variable>, ...),
+                                          order = c(<"ascending"/"descending", ...))
+```
+:::
+
+::: {.callout-tip}
+# Beispiel
+
+```{r, eval = FALSE}
+dfMeinDatensatz <- dummy_data()
+
+# Im einfachsten Fall geben wir nur die Variable an, anhand der unsere Daten
+# sortiert werden sollen. Standardmäßig werden die Daten immer aufsteigend sortiert.
+dfAufsteigend <- dfMeinDatensatz |> sort_plus(by = state)
+
+# Ist eine absteigende Sortierung gewünscht, müssen Sie dies explizit angeben.
+# Gucken Sie sich am besten im Anschluss mal alle drei Datensätze an und vergleichen
+# Sie, wie sich die Reihenfolge verändert hat.
+dfAbsteigend <- dfMeinDatensatz |> sort_plus(by = state, order = "descending")
+
+# Oft reicht die Sortierung anhand einer Variablen nicht aus. Wenn eine detaillierte
+# Sortierung nötig ist, übergeben wir einfach einen Vektor mit Variablennamen.
+dfMultiSortierung <- dfMeinDatensatz |> sort_plus(by = c(state, sex, education))
+
+# Auch hier kann die Sortierreihenfolge angepasst werden und zwar für jede Variable
+# individuell.
+dfMultiIndividuell <- dfMeinDatensatz |> sort_plus(by    = c(state, sex, education),
+                                                   order = c("ascending", "descending"))
+
+# Beachten Sie, dass wenn Sie weniger Sortierreihenfolgen als Variablen angeben,
+# dass dann die letzte Sortierreihenfolge für alle weiteren Variablen übernommen wird.
+```
+:::
+
+Was die [Sortierung](https://s3rdia.github.io/qol/reference/sort_plus.html) von numerischen Werten angeht, ist der Fall klar, aber bei alphanumerischen Werten kann eine Sortierung für einen Zwiespalt sorgen. Wenn man Texte alphabetisch sortieren will, ist alles in Ordnung, aber was ist, wenn man – aus welchen Gründen auch immer – eine andere Sortierreihenfolge haben möchte? Hier kommen wieder die [Formate](../04. Formate/Formate anlegen.qmd) ins Spiel.
+
+::: {.callout-note}
+# Codeaufbau
+
+```{r, eval = FALSE}
+<Data Frame> <- <Data Frame> |> sort_plus(by      = c(<Variable>, <Variable>, ...),
+                                          formats = list(<Variable> = <Format>,
+                                                         <Variable> = <Format>,
+                                                         ...))
+```
+:::
+
+::: {.callout-tip}
+# Beispiel
+
+```{r, eval = FALSE}
+dfMeinDatensatz <- dummy_data()
+
+# Wir legen zunächst für die alphanumerische Variable ein Format an. Rechts stehen
+# wieder die Ausprägungen, die wir im Datensatz erwarten. Auf der linken Seite
+# schreiben wir die Sortierreihenfolge in Zahlen hin. Hier wollen wir also eine
+# inhaltlich aufsteigende Sortierung vornehmen, anstatt eine textlich aufsteigende.
+fmtQualifikation. <- discrete_format(
+    "1" = "low",
+    "2" = "middle",
+    "3" = "high")
+
+# Die Formate werden dann direkt beim Sortieren angewendet. Die Anwendung erfolgt
+# lediglich temporär, um die gewünschte Reihenfolge herzustellen.
+dfFormatSortiert <- dfMeinDatensatz |> sort_plus(by      = c(state, sex, education),
+                                                 formats = list(education = fmtQualifikation.))
+```
+:::
+
+Jetzt stellen Sie sich vor, Ihre Daten sind so gut wie richtig sortiert, es fehlt nur noch eine letzte [Sortierung](https://s3rdia.github.io/qol/reference/sort_plus.html). Das Problem: Wenn Sie die Sortierung vornehmen, werden inhaltlich sortierte Textvariablen alphabetisch sortiert und bringt die schöne Reihenfolge durcheinander. Also, was tun? Na klar, wir behalten einfach die bisherige Sortierung bei.
+
+::: {.callout-note}
+# Codeaufbau
+
+```{r, eval = FALSE}
+<Data Frame> <- <Data Frame> |> sort_plus(preserve = c(<Variable>, <Variable>, ...),
+                                          by       = c(<Variable>, <Variable>, ...))
+```
+:::
+
+::: {.callout-tip}
+# Beispiel
+
+```{r, eval = FALSE}
+# Wir nehmen den Datensatz von vorher und legen noch eine Sortierung oben drauf
+# wollen dabei aber die bisherige Reihenfolge beibehalten.
+dfPreserve <- dfFormatSortiert |> sort_plus(preserve = c(state, sex, education),
+                                            by       = age)
+
+# Vergleichen Sie gerne einmal das Ergebnis mit diesem hier
+dfOhnePreserve <- dfFormatSortiert |> sort_plus(by = c(state, sex, education, age))
+```
+:::
+
+<!-- ####################################################################### -->
+<!-- # Praxis                                                                -->
+<!-- ####################################################################### -->
+
+## Praxis
+
+::: {.callout-warning}
+# Übung
+
+:::: {.columns}
+::: {.column width="25%"}
+![](../../Logo/challenge.png)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+<br>
+
+Nutzen Sie die Gelegenheit, um sich selbstständig mit der [Sortierung](https://s3rdia.github.io/qol/reference/sort_plus.html) von Daten vertraut zu machen. Gucken Sie sich Ihre Daten stets nach der Sortierung an und versuchen nachzuvollziehen, was genau passiert.
+:::
+::::
+:::
+
+<!-- ####################################################################### -->
+<!-- # Zusätzlich                                                            -->
+<!-- ####################################################################### -->
+
+::: {.callout-note}
+# Kann man auch ohne Formate und preserve bestimmte Reihenfolgen festlegen?
+
+:::: {.columns}
+::: {.column width="73%"}
+<br>
+
+Absolut, es ist nur weniger komfortabel. Im Grunde muss man beim Sortieren von Texten immer ein wenig tricksen, was auf unterschiedliche Art und Weise passieren kann:
+
+* Man bildet sich neue numerische Variablen, die als temporäre Sortiervariablen dienen und die derzeitige Reihenfolge der Daten abbilden.
+* Anstatt ganz neue Variablen zu bilden setzt man vor jeden Text eine Nummer, damit der Text quasi numerisch sortiert wird.
+* Man wandelt die Textvariablen in Faktoren um, die quasi gelabelte numerische Variablen sind.
+
+Egal, für welche Variante Sie sich letztlich entscheiden, das wichtigste bleibt: Sie müssen stets nachvollziehen können, was im Hintergrund mit Ihren Daten passiert und wie diese in eine bestimmte Reihenfolge gekommen sind.
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="25%"}
+![](../../Logo/thinking2.png)
+:::
+::::
+:::
+
+<!-- ####################################################################### -->
+<!-- # Abschluss                                                             -->
+<!-- ####################################################################### -->
+
+## Abschließen
++-------------------+----------+
+| Lektion           | iA8QARaV |
++-------------------+----------+
+| Übung             | tg13eHA2 |
++-------------------+----------+

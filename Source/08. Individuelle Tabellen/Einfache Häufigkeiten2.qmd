@@ -1,0 +1,302 @@
+# Einfache Häufigkeiten {.unnumbered}
+
+Kommen wir nun zu dem vermutlich mächtigsten Befehl aus [qol](https://s3rdia.github.io/qol/index.html) und zwar den, um [jegliche Tabelle](https://s3rdia.github.io/qol/reference/any_table.html), die uns vorschwebt, im Excel Format erstellen zu können. Vielleicht ist das etwas zu hoch gegriffen, aber so einfach, schnell und flexibel kommt man sonst nicht an fertig formatierte Excel Tabellen. Dieses Kapitel ist daher einzig diesem Befehl mit all seinen Facetten gewidmet.
+
+Wir starten zunächst mit [einfachen Häufigkeiten](../07. Einfache Tabellen/Einfache Häufigkeiten1.qmd) und werden dann mit jeder Lektion größer, komplexer und individueller. Wir machen hier zudem einen Rundumschlag zu einzelnen Funktionalitäten, die wir bereits im Kapitel zu [einfachen Tabellen](../07. Einfache Tabellen/Einfache Tabellen.qmd) kennengelernt haben und schauen uns an, wie sie sich hier verhalten.
+
+<!-- ####################################################################### -->
+<!-- # Theorie                                                               -->
+<!-- ####################################################################### -->
+
+## Theorie
+
+::: {.callout-note}
+# Codeaufbau
+
+```{r, eval = FALSE}
+# Beachten Sie, dass die Zeilenvariablen zwingend in Hochkommas geschrieben werden
+# müssen, abweichend von dem, wie es in "frequencies" oder "crosstabs" der Fall ist.
+<Data Frame> |> any_table(rows       = "<Variable>",
+                          weight     = <Variable>,
+                          statistics = c("<Statistik>", "<Statistik>", ...))
+```
+:::
+
+::: {.callout-tip}
+# Beispiel
+
+```{r, eval = FALSE}
+dfMeinDatensatz <- dummy_data()
+
+# Die einfachste Form dieses Befehls sieht so aus. Sie werden feststellen, dass
+# die Ausgabe einer einfachen Häufigkeit deutlich reduzierter ausfällt, als es
+# mit dem Befehl "frequencies" der Fall war. Dies liegt daran, dass "frequencies"
+# ein vorgegebenes Layout aufweist, während "any_table" genau darauf aus ist, dass
+# man selbst das Layout aufbaut.
+dfMeinDatensatz |> any_table("sex")
+
+# Nehmen wir eine Gewichtungsvariable hinzu, so erhalten wir entsprechend das
+# gewichtete Ergebnis.
+dfMeinDatensatz |> any_table("state", weight = weight)
+
+# Der Motor hinter diesem Befehl ist "summarise_plus", den wir bereits kennengelernt
+# haben. Genau wie dort können wir eine Vielzahl unterschiedlicher Berechnungsmöglichkeiten
+# auswählen.
+dfMeinDatensatz |> any_table("education",
+                             weight     = weight,
+                             statistics = c("sum", "freq", "pct_group"))
+
+# Es gibt verschiedene Berechnungsmöglichkeiten, dazu zählen:
+#
+# "sum"       -> Gewichtete und ungewichtete Summe
+# "sum_wgt"   -> Summe aller Gewichte
+# "freq"      -> Ungewichtete Häufigkeit
+# "freq_g0"   -> Ungewichtete Häufigkeit aller Werte größer als null
+# "pct_group" -> Gewichtete und ungewichtete Prozentwerte innerhalb der jeweiligen Gruppe
+# "pct_value" -> Weighted and unweighted percentages between value variables or of
+#                a variable expression
+# "pct_total" -> Gewichtete und ungewichtete Prozentwerte im Verhältnis zur Gesamtsumme
+# "pct_block" -> Weighted and unweighted percentages inside the last group of row or
+#                column combinations
+# "mean"      -> Gewichteter und ungewichteter Mittelwert
+# "median"    -> Gewichteter und ungewichteter Median
+# "mode"      -> Gewichteter und ungewichteter Modus
+# "min"       -> Minimum
+# "max"       -> Maximum
+# "sd"        -> Gewichtete und ungewichtete Standardabweichung
+# "variance"  -> Gewichtete und ungewichtete Varianz
+# "first"     -> Erster Wert
+# "last"      -> Letzter Wert
+# "pn"        -> Gewichtete und ungewichtete Perzentile (beliebige Werte wie
+#                p1, p2, p3, ..., p99 möglich); verwendet die SAS-Standardmethode
+#                zur Perzentilberechnung (Typ 2, wie in "quantile()" beschrieben)
+# "missing"   -> Fehlende Werte, die durch die Wertvariablen entstehen
+```
+:::
+
+Wir können hierbei auch direkt mehrere Merkmale für die Zeilen angeben, um so mehrere [einfache Häufigkeiten](../07. Einfache Tabellen/Einfache Häufigkeiten1.qmd) in einer Tabelle zu vereinen. Zudem können wir auch ein oder mehrere Analysevariablen angeben, um nicht immer nur z.B. die Anzahl der Personen auszuzählen.
+
+::: {.callout-note}
+# Codeaufbau
+
+```{r, eval = FALSE}
+<Data Frame> |> any_table(rows   = c("<Variable>", "<Variable>", ...),
+                          values = c(<Variable>, <Variable>, ...),
+                          ...)
+```
+:::
+
+::: {.callout-tip}
+# Beispiel
+
+```{r, eval = FALSE}
+dfMeinDatensatz <- dummy_data()
+
+# Zählen wir also direkt mehrere Variablen aus. Hierbei landet das Ergebnis in
+# einer Tabelle direkt untereinander.
+dfMeinDatensatz |> any_table(c("sex", "education", "state"))
+
+# Wollen wir unterschiedliche Analysemerkmale nutzen, führen wir diese einfach
+# genauso unter dem "values" Parameter auf.
+dfMeinDatensatz |> any_table("state",
+                             values     = c(age, income),
+                             weight     = weight,
+                             statistics = c("mean", "median", "freq", "sum_wgt"))
+```
+:::
+
+Wie schon bei der [Datenaggregation](../05. Daten verarbeiten/Daten aggregieren Vol. 1.qmd) können wir auch hier bestimmte Merkmale bestimmten Berechnungsmöglichkeiten zuordnen. Dies kann nützlich sein, um die Tabelle schlanker zu halten, wenn nicht alle Kennzahlen für alle Merkmale benötigt werden.
+
+::: {.callout-note}
+# Codeaufbau
+
+```{r, eval = FALSE}
+<Data Frame> |>
+    any_table(...,
+              statistics = list("<Statistik>" = c(<Variable>, <Variable>, ...),
+                                "<Statistik>" = c(<Variable>, <Variable>, ...),
+                                ...))
+```
+:::
+
+::: {.callout-tip}
+# Beispiel
+
+```{r, eval = FALSE}
+dfMeinDatensatz <- dummy_data()
+
+# Anstatt einen Vektor aus den verschiedenen Berechnungsmethoden anzugeben, übergeben
+# wir stattdessen eine Liste an den "statistics" Parameter in der wir den einzelnen,
+# gewünschten Methoden die jeweiligen Merkmale zuordnen.
+dfMeinDatensatz |> any_table("sex",
+                             values     = c(weight, age, income),
+                             statistics = list("mean"   = age,
+                                               "freq"   = c(weight, age, income),
+                                               "median" = income,
+                                               "sum"    = weight))
+```
+:::
+
+[Formate](../04. Formate/Formate.qmd) dürfen selbstverständlich auch hier nicht fehlen. Die Anwendung sollte Ihnen mittlerweile bekannt sein. Auch in [dieser Funktion](https://s3rdia.github.io/qol/reference/any_table.html) geht es genauso leicht, wie bei den anderen zuvor.
+
+::: {.callout-note}
+# Codeaufbau
+
+```{r, eval = FALSE}
+<Data Frame> |> any_table(...,
+                          formats = list(<Variable> = <Format>,
+                                         <Variable> = <Format>,
+                                         ...))
+```
+:::
+
+::: {.callout-tip}
+# Beispiel
+
+```{r, eval = FALSE}
+dfMeinDatensatz <- dummy_data()
+
+# Wir legen unsere Formate an
+fmtGeschlecht. <- discrete_format(
+    "Insgesamt" = 1:2,
+    "Männer"    = 1,
+    "Frauen"    = 2)
+
+fmtAlter. <- discrete_format(
+    "Insgesamt"       = 00:100,
+    "unter 18"        = 00:17,
+    "18 bis unter 25" = 18:24,
+    "25 bis unter 35" = 25:34,
+    "35 bis unter 55" = 35:54,
+    "55 bis unter 65" = 55:64,
+    "65 und mehr"     = 65:100)
+
+# Und anschließend weisen wir sie wieder wie gewohnt mit dem "formats" Parameter zu
+dfMeinDatensatz |> any_table(c("sex", "age"),
+                             formats = list(sex = fmtGeschlecht., age = fmtAlter.),
+                             na.rm   = TRUE)
+```
+:::
+
+Ebenfalls wie zuvor bei den [einfachen Häufigkeiten](../07. Einfache Tabellen/Einfache Häufigkeiten1.qmd) und den [Kreuztabellen](../07. Einfache Tabellen/Kreuztabellen1.qmd) können wir unsere Tabellen geschichtet ausgeben, soll heißen, getrennt nach den Ausprägungen ein oder mehrerer Variablen. Im Gegensatz zu den beiden vorherigen Funktionen haben wir hier zwei Möglichkeiten der Tabellengestaltung:
+
+* Entweder werden die Tabellen auf mehrere Tabellenblätter verteilt. Ein Tabellenblatt je Ausprägung der `by` Variablen.
+* Oder es wird eine lange Tabelle erzeugt, bei der die Ausprägungen der `by` Variablen einen Block in der Tabelle einnehmen und als Zwischenüberschriften gesetzt werden.
+
+::: {.callout-note}
+# Codeaufbau
+
+```{r, eval = FALSE}
+<Data Frame> |>
+    any_table(...,
+              by         = c(<Variable>, <Variable>, ...),
+              print_miss = <FALSE/TRUE>,
+              style      = excel_output_style(sheet_name       = "<Text/by>"
+                                              by_as_subheaders = <FALSE/TRUE>))
+
+# Oder global mit einer weiteren Funktion
+set_style_options(sheet_name       = "<Text/by>",
+                  by_as_subheaders = <FALSE/TRUE>)
+
+# Und zum Zurücksetzen
+reset_style_options()
+```
+:::
+
+::: {.callout-tip}
+# Beispiel
+
+```{r, eval = FALSE}
+dfMeinDatensatz <- dummy_data()
+
+# Geben wir eine Variable im "by" Parameter an, wird die Ausgabe auf mehrere
+# Tabellenblätter verteilt.
+dfMeinDatensatz |> any_table("sex", by = education)
+
+# Sie werden feststellen, dass die Tabellenblätter alle als "Table" benannt und 
+# durchnumeriert sind. Wenn Sie die einzelnen Blätter gemäß der Ausprägungen der
+# Variable benennen wollen, können wir in den Stil Optionen den Namen der Tabellenblätter
+# anpassen. Geben Sie dort das Schlüsselwort "by" an, so werden diese automatisch
+# gemäß der Ausprägungen benannt.
+dfMeinDatensatz |> any_table("sex",
+                             by    = c(education, state),
+                             style = excel_output_style(sheet_name = "by"))
+
+# Sie werden merken, dass die Erstellung der ganzen Tabellenblätter insgesamt
+# merklich Zeit in Anspruch nimmt. Diese Zeit muss man nur in Kauf nehmen, wenn
+# jede Tabelle wirklich individuell sein soll. Wenn hingegen garantiert werden soll,
+# dass alle Tabellen strukturgleich sind, setzen wir den "print_miss" Parameter
+# auf TRUE. Strukturgleich meint hier, dass in jeder Tabelle stets alle Ausprägungen
+# aufgeführt werden, unabhängig davon, ob sie belegt sind oder nicht. Dies ermöglicht
+# eine schnellere Tabellenerstellung. Ohne die "print_miss" Option werden nicht belegte
+# Ausprägungen entfernt. Schauen Sie sich hier einmal den Unterschied an.
+dfKleinerDatensatz <- dummy_data(100)
+
+dfKleinerDatensatz |> any_table("age",
+                                by    = c(education, state),
+                                style = excel_output_style(sheet_name = "by"))
+
+dfKleinerDatensatz |> any_table("age",
+                                by         = c(education, state),
+                                print_miss = TRUE,
+                                style      = excel_output_style(sheet_name = "by"))
+
+# Schauen wir uns nun die Variante mit einer Tabelle und Zwischenüberschriften an.
+# Hierzu setzen wir einfach nur den Stil entsprechend um.
+dfMeinDatensatz |> any_table("sex",
+                             by    = education,
+                             style = excel_output_style(by_as_subheaders = TRUE))
+
+# Die Einstellungen für die Benennung der Tabellenblätter sowie der Darstellung
+# mit Zwischenüberschriften kann auch wieder global gesetzt werden.
+set_style_options(sheet_name       = "Zwischenüberschriften",
+                  by_as_subheaders = TRUE)
+
+dfMeinDatensatz |> any_table("sex", by = education)
+
+# Und wieder zurücksetzen
+reset_style_options()
+```
+:::
+
+Titel und Fußnoten können selbstverständlich auch hier gesetzt werden, ebenfalls mit den Vorzügen der [Excel Ausgabe](../07. Einfache Tabellen/Excel Ausgabe1.qmd), die wir bereits kennengelernt haben.
+
+<!-- ####################################################################### -->
+<!-- # Praxis                                                                -->
+<!-- ####################################################################### -->
+
+## Praxis
+
+::: {.callout-warning}
+# Übung
+
+:::: {.columns}
+::: {.column width="25%"}
+[![](../../Logo/special/obiwan.gif "Wr74hwSt")](https://youtu.be/FycKvOqe_A4?t=4)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+<br>
+
+Auch hier gilt wieder: Üben, üben, üben. Es hört sich oft blöd an, aber die beste Möglichkeit den Umgang mit [dieser Funktion](https://s3rdia.github.io/qol/reference/any_table.html) zu lernen ist es, einfach auszuprobieren und die verschiedenen Möglichkeiten neu miteinander zu kombinieren. Probieren Sie es auch ruhig immer wieder mit ihren eigenen Daten aus. Machen Sie nicht zu große Schritte, sondern immer einen Fuß vor den anderen setzen, [Step by Step](https://www.youtube.com/watch?v=ay6GjmiJTPM) sozusagen. Der richtige Flow kommt dann irgendwann, wie von selbst.
+:::
+::::
+:::
+
+::: {.callout-warning collapse=true}
+# Lösung
+
+![](../../Logo/artwork/dance.gif "Kj5sF5vS"){fig-align="center" width=60%}
+:::
+
+<!-- ####################################################################### -->
+<!-- # Abschluss                                                             -->
+<!-- ####################################################################### -->
+
+## Abschließen
++-------------------+----------+
+| Lektion           | pXFW5Ry8 |
++-------------------+----------+
+| Übung             | bX5vN1wK |
++-------------------+----------+

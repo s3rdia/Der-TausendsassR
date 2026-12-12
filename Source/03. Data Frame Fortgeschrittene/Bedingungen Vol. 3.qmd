@@ -1,0 +1,126 @@
+# Bedingungen Vol. 3 {.unnumbered}
+
+In [Bedingungen Vol. 1](../02. Data Frame Grundlagen/Bedingungen Vol. 1.qmd) haben wir uns bereits die facettenreichen Möglichkeiten von [if.](https://s3rdia.github.io/qol/reference/if_else.html) Bedingungen angesehen. Die [ifelse_multi](https://s3rdia.github.io/qol/reference/ifelse_multi.html) Funktion aus [Bedingungen Vol. 2](../02. Data Frame Grundlagen/Bedingungen Vol. 2.qmd) hatte zusätzlich zu den normalen Bedingungen noch die Möglichkeit eine übergreifende `do_if` Bedingung zu nutzen. Wäre doch toll, wenn wir mit [if.](https://s3rdia.github.io/qol/reference/if_else.html) auch die Möglichkeit hätten.
+
+Hierzu stehen uns ein paar zusätzliche Hilfsfunktionen aus der [do_if](https://s3rdia.github.io/qol/reference/do_if.html) Familie zur Verfügung. Dies sind separate Funktionen, die um die eigentlichen [if.](https://s3rdia.github.io/qol/reference/if_else.html) Befehle herumgebaut werden.
+
+<!-- ####################################################################### -->
+<!-- # Theorie                                                               -->
+<!-- ####################################################################### -->
+
+## Theorie
+
+::: {.callout-note}
+# Codeaufbau
+```{r, eval = FALSE}
+<Data Frame> <- <Data Frame> |>
+    do_if(<Bedingung>) |>
+          ... |>
+    else_do() |>
+          ... |>
+    end_do()
+```
+:::
+
+::: {.callout-tip}
+# Beispiel
+```{r, eval = FALSE}
+dfMeinDatensatz <- dummy_data()
+
+# Gehen wir die Funktionen Schritt für Schritt durch und schauen uns an, was im
+# Einzelnen passiert. Wir wenden zunächst "do_if" an, um eine übergreifende
+# Bedingung zu erzeugen. "do_if" heftet quasi eine versteckte Variable an den
+# Datensatz, auf die die verschachtelten "if." Bedingungen zugreifen können. Um
+# diese versteckte Variable wieder loszuwerden, sollte ein "do_if" Block
+# immer mit einem "end_do" abgeschlossen werden.
+dfMeinDatensatz <- dfMeinDatensatz |>
+    do_if(sex == 1) |>
+          if.(age < 18, AltersGruppe = 1) |>
+        else.(          AltersGruppe = 2) |>
+    end_do()
+
+# Da die "do_if" Blöcke nur das Verhalten simulieren, gibt es keine Fehlermeldung,
+# wenn ein Block nicht geschlossen wird. Man muss also selbständig darauf achten
+# die Blöcke zu schließen, sonst kann es zu unerwünschten Effekten bei der erneuten
+# Anwendung der Funktion kommen. Außerdem macht es den Datensatz nur unnötig größer.
+# Einige der Funktionen dieses Pakets entfernen diese Hilfsvariablen aber auch von
+# sich aus.
+
+# Wir haben zusätzlich die Möglichkeit eine "do_if" Bedingung umzukehren, und diese
+# Kehrbedingung auf einen weiteren Block aus "if." Bedingungen anzuwenden. Hierfür
+# nutzen wir "else_do".
+dfMeinDatensatz <- dfMeinDatensatz |>
+    do_if(sex == 1) |>
+          if.(age < 18, AltersGruppe2 = 1) |>
+        else.(          AltersGruppe2 = 2) |>
+    else_do() |>
+          if.(age < 18, AltersGruppe2 = 3) |>
+        else.(          AltersGruppe2 = 4) |>
+    end_do()
+
+# Wenn man möchte, kann man das Ganze auch auf die Spitze treiben und mehrere
+# "do_if" Blöcke ineinander verschachteln.
+dfMeinDatensatz <- dfMeinDatensatz |>
+    do_if(state < 11) |>
+        do_if(sex == 1) |>
+              if.(age < 18, AltersGruppe3 = 1) |>
+            else.(          AltersGruppe3 = 2) |>
+        else_do() |>
+              if.(age < 18, AltersGruppe3 = 3) |>
+            else.(          AltersGruppe3 = 4) |>
+        end_do() |>
+    else_do() |>
+        do_if(sex == 1) |>
+              if.(age < 18, AltersGruppe3 = 5) |>
+            else.(          AltersGruppe3 = 6) |>
+        else_do() |>
+              if.(age < 18, AltersGruppe3 = 7) |>
+            else.(          AltersGruppe3 = 8) |>
+        end_do() |>
+    end_do()
+
+# "compute." kann ebenfalls auf "do_if" zurückgreifen. Dies sei an dieser Stelle
+# einfach nur erwähnt und kurz gezeigt. Anstatt seinen Code wie unten zu schreiben,
+# sollte man lieber direkt nur "if." verwenden.
+dfMeinDatensatz <- dfMeinDatensatz |>
+    do_if(sex == 1) |>
+        compute.(Geschlecht = "Männer") |>
+    else_do() |>
+        compute.(Geschlecht = "Frauen") |>
+    end_do()
+```
+:::
+
+<!-- ####################################################################### -->
+<!-- # Praxis                                                                -->
+<!-- ####################################################################### -->
+
+## Praxis
+
+::: {.callout-warning}
+# Übung
+
+:::: {.columns}
+::: {.column width="25%"}
+![](../../Logo/challenge.png)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+<br>
+
+Probieren Sie diese Art der [if-Bedingungen](../02. Data Frame Grundlagen/Bedingungen Vol. 1.qmd) selbstständig aus. Vielleicht haben Sie ja auch schon aus den vorherigen Lektionen Beispiele, in denen Sie sich wiederholt haben und nun [Bedingungen](../02. Data Frame Grundlagen/Bedingungen Vol. 1.qmd) ausklammern können.
+:::
+::::
+:::
+
+<!-- ####################################################################### -->
+<!-- # Abschluss                                                             -->
+<!-- ####################################################################### -->
+
+## Abschließen
++-------------------+----------+
+| Lektion           | UvPe7uam |
++-------------------+----------+
+| Übung             | zGYhPQf2 |
++-------------------+----------+

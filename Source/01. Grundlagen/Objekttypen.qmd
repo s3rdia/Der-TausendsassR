@@ -1,0 +1,107 @@
+# Objetktypen {.unnumbered}
+
+In R gibt es einige verschiedene Objetktypen, was erstmal ein wenig gewöhnungsbedürftig ist, wenn man vorher mit SAS, SPSS oder Stata gearbeitet hat. Dort gibt es nämlich praktisch nur den Datensatz. Auch in R wird dies der meistverwendete Datentyp sein, dennoch lohnt es sich die einzelnen Typen unterscheiden zu können. Verschaffen wir uns also einen kurzen Überblick.
+
+### Data Frame
+Die weiteren Kapitel beschäftigen sich ausführlicher mit dem Objetktypen für Datensätze, dem `Data Frame`. Daher sei hier nur kurz gesagt, dass dieser – wie gewohnt – Merkmale in den Spalten aufführt und Beobachtungen in den Zeilen. Merkmale können von unterschiedlichem Typ sein, z.B. numerisch oder alphanumerisch.
+
+::: {.callout-tip}
+# data.frame()
+
+```{r, eval = FALSE}
+MeineDaten <- data.frame(var1 = c(1, 2, 3),
+                         var2 = c("a", "b", "c"))
+```
+:::
+
+### Variable
+`Variablen` sollen hier Objekte sein, welche nur ein Element mit sich tragen, z.B. einen numerischen Wert, eine alphanumerische Zeichenfolge oder einen logischen Wert (TRUE/FALSE).
+
+::: {.callout-tip}
+# 1, "a", TRUE
+
+```{r, eval = FALSE}
+VariableNumerisch <- 1
+VariableCharacter <- "Hallo"
+VariableLogisch   <- TRUE
+```
+:::
+
+### Vektor
+Ein `Vektor` ist ein Container für einfache Datentypen, wie sie oben bei den `Variablen` genannt sind. In einem `Vektor` können sich beliebig viele Ausprägungen einer `Variablen` befinden. Die Ausprägungen müssen alle vom gleichen Typ sein (also alle numerisch, alphanumerisch oder logisch). Streng genommen ist eine `Variable` auch ein `Vektor` mit der Länge 1.
+
+`Vektoren` können unbenannt sein oder benannt. Unbenannt bedeutet, es handelt sich einfach nur um eine Auflistung von Werten. Benannt bedeutet, dass jedem Element des `Vektors` ein eindeutiger Name zugeordnet ist, über den das Element angesprochen werden kann.
+
+::: {.callout-tip}
+# c()
+
+```{r, eval = FALSE}
+# Unbenannt
+vekMeinVektorNum  <- c(1, 2, 3)
+vekMeinVektorChar <- c("a", "b", "c")
+vekMeinVektorLog  <- c(TRUE, TRUE, FALSE)
+
+# Benannt
+vekVektorBenannt <- c(a = 1, b = 2, c = 3)
+
+# Zahlenfolgen können auch einfacher mit einem : gebildet werden, was so viel
+# wie "von - bis" bedeutet
+vekMeineZahlenfolge  <- 1:10
+```
+:::
+
+### Faktor
+`Faktoren` sind eine gesonderte Form von `Vektoren`. Sie sehen nach außen wie alphanumerische `Vektoren` aus, sind im Grunde aber numerische `Vektoren`, die die textlichen Ausprägungen als Label mit sich führen.
+
+::: {.callout-tip}
+# factor()
+
+```{r, eval = FALSE}
+fktMeinFaktor <- factor(c("männlich", "weiblich", "männlich", "männlich", "männlich", "weiblich", "weiblich"))
+```
+:::
+
+### Matrix
+Eine `Matrix` ist ein zweidimensionaler `Vektor`, vereinfacht also ein `Vektor` mit Zeilen und Spalten.
+
+::: {.callout-tip}
+# matrix()
+
+```{r, eval = FALSE}
+matMeineMatrix <- matrix(c(1, 1, 2, 3,
+                           1, 4, 1, 3,
+                           5, 6, 1, 5),
+                         nrow  = 3,
+                         ncol  = 4,
+                         byrow = TRUE)
+```
+:::
+
+### Liste
+Eine `Liste` funktioniert im Grunde genauso, wie ein `Vektor`, allerdings kann eine `Liste` auch komplexere Objekte mit sich tragen und kann diese auch mischen. Eine Liste könnte also z.B. aus `Data Frames`, verschiedenen `Vektoren` und noch weiteren `Listen` bestehen. Genauso wie bei den `Vektoren` können auch Listenelemente unbenannt oder benannt sein.
+
+::: {.callout-tip}
+# list()
+
+```{r, eval = FALSE}
+# Unbenannt
+lstMeineListeU <- list(c(1, 2, 3), TRUE, data.frame(var1 = c(1, 2, 3), var2 = c("a", "b", "c")))
+
+# Benannt
+lstMeineListeB <- list(Vektor    = c(1, 2, 3),
+                       Logisch   = TRUE,
+                       DataFrame = data.frame(var1 = c(1, 2, 3), var2 = c("a", "b", "c")))
+```
+:::
+
+### Weitere Objektypen
+Die bisher genannten Typen sind die gängigsten. Darüber hinaus gibt es noch andere, wie `calls`, `symbols`, `environments`, `graphical objects` oder gar paketspezifische Onjekttypen. Das führt dann aber schon deutlich in Richtung tiefgreifenderer Programmierung, was in dieser Unterlage nicht behandelt wird.
+
+<!-- ####################################################################### -->
+<!-- # Abschluss                                                             -->
+<!-- ####################################################################### -->
+
+## Abschließen
++-------------------+----------+
+| Lektion           | 38Od9Iwh |
++-------------------+----------+

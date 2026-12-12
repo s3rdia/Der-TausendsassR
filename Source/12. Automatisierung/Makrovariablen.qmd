@@ -1,0 +1,102 @@
+# Makrovariablen {.unnumbered}
+
+Makrovariable ist kein Begriff aus der R Welt, sondern kommt von SAS. Im Sinne von [qol](https://s3rdia.github.io/qol/) sind Makrovariablen Objekte, die einzelne Texte oder Zahlen in sich tragen. Soweit, so unspektakulär. Das Besondere ist die Anwendung, denn einige Funktionen dieses Pakets können [Makrovariablen innerhalb ihrer Parameter oder Titeln, Fußnoten und sonstigen Beschriftungen auflösen](https://s3rdia.github.io/qol/reference/macro.html), ohne zusätzliche Funktionen, wie z.B. `paste()`. Man braucht einfach nur innerhalb eines Strings ein `&` vor den Objektnamen setzen und schon wird der darin gespeicherte Text eingesetzt.
+
+<!-- ####################################################################### -->
+<!-- # Theorie                                                               -->
+<!-- ####################################################################### -->
+
+## Theorie
+
+::: {.callout-note}
+# Codeaufbau
+
+```{r, eval = FALSE}
+# Für einen einzelnen Text
+<Objekt> <- macro("<Text> <&Objekt>")
+
+# Für Vektoren
+<Objekt> <- apply_macro(c("<Text> <&Objekt>", "<Text> <&Objekt>", ...))
+```
+:::
+
+::: {.callout-tip}
+# Beispiel
+
+```{r, eval = FALSE}
+# Legen wir zunächst ein paar simple Objekte an
+Jahr      <- 2025
+Paketname <- "Quality of Life"
+
+# Normalerweise müsste man sowas wie im folgenden Code schreiben, wenn man Texte
+# verbinden wollte.
+SatzPaste <- paste0("Im Jahr ", Jahr, " ist das Paket '", Paketname, "' erschienen.")
+
+# Mit dem Prinzip der Makrovariablen kann man das Ganze so schreiben 
+SatzMakro <- macro("Im Jahr &Jahr ist das Paket '&Paketname' erschienen.")
+
+# Einige konkrete Anwendungsbeispiele schauen wir uns in der nächsten Lektion an.
+# Wichtig ist, dass diese Möglichkeit der Schreibweise speziell in den Funktionen
+# dieses Pakets verbaut ist und nicht originär in den Funktionen anderer Pakete
+# funktioniert. Sie können aber jederzeit die "macro" Funktion nutzen, um Ihre
+# Texte entsprechend aufzulösen.
+
+# Folgt auf die Makrovariable – wie oben – ein Leerzeichen oder ein Symbol, wird
+# diese einwandfrei erkannt. Folgt aber direkt darauf ein weiteres Textzeichen
+# oder eine Zahl, so ist ein abtrennender "." nötig, um anzugeben, dass der
+# Objektname an dieser Stelle zuende ist. Vergleichen Sie folgende beiden Beispiele.
+# Im ersten Beispiel wird nach dem Objekt "Jahrfolgt" gesucht, welches nicht existiert.
+# Im zweiten Beispiel wird nur nach "Jahr" gesucht und dieses korrekt eingesetzt.
+TextFolgt1 <- macro("Auf die Variable &Jahrfolgt noch ein weiterer Text.")
+TextFolgt2 <- macro("Auf die Variable &Jahr.folgt noch ein weiterer Text.")
+
+# Wir können zudem auch mehrere Makrovariablen ineinander verschachteln und diese
+# als ein Konstrukt auflösen. Dies ist eher ein abstraktes Beispiel und findet
+# vermutlich eher selten Anwendung, aber es funktioniert.
+Paket   <- "qol"
+qol2025 <- "Quality of Life"
+
+PaketSatz <- macro("Das Paket heißt: &&Paket&Jahr")
+
+# Wenn wir Objektnamen nicht nur in einem einzelnen String auflösen wollen, sondern
+# gleich in einem Vektor, dann können wir das ebenfalls tun und nehmen die Funktion
+# "apply_macro" zur Hand.
+vekMakro <- apply_macro(c("Im Jahr &Jahr ist das Paket '&Paketname' erschienen.",
+                          "Auf die Variable &Jahr.folgt noch ein weiterer Text.",
+                          "Das Paket heißt: &&Paket&Jahr"))
+```
+:::
+
+<!-- ####################################################################### -->
+<!-- # Praxis                                                                -->
+<!-- ####################################################################### -->
+
+## Praxis
+
+::: {.callout-warning}
+# Übung
+
+:::: {.columns}
+::: {.column width="25%"}
+![](../../Logo/challenge.png)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+<br>
+
+Vergleichen Sie die [Makro](https://s3rdia.github.io/qol/reference/macro.html) mit der `paste()` Schreibweise, um ein Gefühl für die Unterschiede zu bekommen. Wenn Sie innerhalb von [qol](https://s3rdia.github.io/qol/) arbeiten, ist die [Makro Schreibweise](https://s3rdia.github.io/qol/reference/macro.html) präferiert, da sie in einigen Funktionen nativ verbaut ist und keine zusätzlichen Funktionen benötigt, um Objektnamen aufzulösen. Mehr dazu in der nachfolgenden Lektion zu [globalen Konstanten](Globale Konstanten.qmd).
+:::
+::::
+:::
+
+<!-- ####################################################################### -->
+<!-- # Abschluss                                                             -->
+<!-- ####################################################################### -->
+
+## Abschließen
++-------------------+----------+
+| Lektion           | 5sIASAI1 |
++-------------------+----------+
+| Übung             | zR2pL9jB |
++-------------------+----------+

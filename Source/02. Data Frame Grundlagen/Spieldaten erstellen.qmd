@@ -1,0 +1,113 @@
+# Spieldaten erstellen {.unnumbered}
+
+Um nicht immer wieder selber [Spieldatensätze](https://s3rdia.github.io/qol/reference/dummy_data.html) erstellen oder Originaldaten einlesen zu müssen, kann man auch einen Spieldatensatz per Funktion erzeugen. Dabei kann man einstellen, wie viele Fälle generiert werden sollen. Man erhält ein paar Variablen, wie z.B. Haushaltsnummern, Regionen, Alter, Geschlecht, Einkommen, Hochrechnungsfaktoren und noch weitere.
+
+Der Datensatz weist in den unterschiedlichen Merkmalen verschiedene [Verteilungsmuster](../07. Einfache Tabellen/Verteilungen.qmd) auf. Auch unterschiedliche Variablenkombinationen führen zu unterschiedlichen Verteilungen. Wie man sich selber mit einfachen Mitteln einen besseren Überblick über die Daten verschaffen kann, wird in den Kapiteln zu [einfachen Häufigkeiten](../07. Einfache Tabellen/Einfache Häufigkeiten1.qmd) und [Kreuztabellen](../07. Einfache Tabellen/Kreuztabellen1.qmd) gezeigt. [Komplexere Tabelle](../08. Individuelle Tabellen/Individuelle Tabellen.qmd) werden dann noch mal in einem eigenständigen Kapitel behandelt.
+
+<!-- ####################################################################### -->
+<!-- # Theorie                                                               -->
+<!-- ####################################################################### -->
+
+## Theorie
+
+::: {.callout-note}
+# Codeaufbau
+```{r, eval = FALSE}
+<Data Frame> <- dummy_data(<Anzahl der Fälle>, wide = <FALSE/TRUE>)
+```
+:::
+
+::: {.callout-tip}
+# Beispiel
+```{r, eval = FALSE}
+dfMeinDatensatz <- dummy_data(100)
+
+# Gibt man keine Fälle an, wird der Datensatz immer mit 25.000 Fällen generiert.
+# In der Standard-Form werden die Daten als "langer" Datensatz generiert, heißt
+# jede Zeile ist hier eine Person und bei den Variablen handelt es sich um reine
+# kategoriale oder Wertmerkmale.
+dfLang <- dummy_data()
+
+# Sie können darüber hinaus auch die Daten in "weiter" Form generieren. Hierbei
+# wird immer noch die gewünschte Anzahl an Personen generiert, aber die Personenmerkmale
+# werden nun in Form von Variablen pro Person generiert. Jede Zeile ist ein Haushalt
+# mit mehreren Personen. Merkmale, die für den gesamten Haushalt gelten sind einmal
+# im Datensatz enthalten, Personenmerkmale eben mehrfach.
+dfWeit <- dummy_data(wide = TRUE)
+
+# An diesem Punkt ist es sicherlich bereits interessant zu sehen, was sich denn
+# überhaupt hinter den Daten verbirgt. Die Daten kann man sich z.B. in RStudio
+# meist rechts mit einem Klick im "Enviornment Panel" anzeigen lassen, ansonsten
+# per Code so:
+dfMeinDatensatz |> View()
+
+# Für den schnellen Überblick können wir uns auch eine Zusammenfassung anzeigen lassen.
+# Je größer der Datensatz, desto länger dauert die Erstellung.
+dfMeinDatensatz |> content_report()
+
+# Bei größeren Datensätzen fällt der Überblick in dieser Ansicht oft nicht leicht
+# ein besseres Bild kann man sich mit einfachen Tabellen verschaffen. Probieren
+# Sie es ruhig schon mal aus.
+dfMeinDatensatz |> frequencies(c(year, sex, age))
+
+dfMeinDatensatz |> crosstabs(rows    = state,
+                             columns = sex)
+```
+:::
+
+<!-- ####################################################################### -->
+<!-- # Zusätzlich                                                            -->
+<!-- ####################################################################### -->
+
+## Praxis
+
+::: {.callout-note}
+# Da fehlt doch was
+
+:::: {.columns}
+::: {.column width="73%"}
+<br>
+
+Standardmäßig werden einige der Variablen mit fehlenden Werten belegt. Dies lässt sich auch abschalten:
+
+```{r, eval = FALSE}
+dfMeinDatensatz <- dummy_data(1000000, insert_na = FALSE)
+```
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="25%"}
+![](../../Logo/open arms.png)
+:::
+::::
+:::
+
+::: {.callout-note}
+# Daten sind Daten, egal welcher Name drüber steht
+
+:::: {.columns}
+::: {.column width="73%"}
+<br>
+
+Egal mit welcher Datenbasis und Statistik man arbeitet, gewisse Dinge bleiben einfach gleich: Numerisch bleibt numerisch, character bleibt character, Zeile bleibt Zeile und Spalte bleibt Spalte. Sicherlich unterscheiden sich Statistiken in ihrem Thema, der Filterführung und den Analyseebenen, aber ob ich nun Personen in einem Haushalt, in einem Gebäude oder Personal in einer Abteilung, in einem Unternehmen auswerte, ist technisch egal.
+
+Was sagt uns das nun? Ganz einfach: Alles, was Sie in dieser Unterlage an Funktionen und Techniken lernen, können Sie universal auf alle Daten anwenden. Wenn Sie die Überschrift Ihrer Daten weglassen und sich stattdessen auf die gelernten Strukturen und Techniken besinnen, dann können Sie von einem technischen Standpunkt aus jede Statistik auswerten.
+
+In dieser Unterlage werden wir stets auf diesen künstlich erzeugten Spieldatensatz zurückgreifen, aber die gelernte Technik können Sie dann 1:1 auf Ihre eigenen Daten anwenden. Probieren Sie es zwischendurch immer mal wieder aus.
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="25%"}
+![](../../Logo/surprised.png)
+:::
+::::
+:::
+
+<!-- ####################################################################### -->
+<!-- # Abschluss                                                             -->
+<!-- ####################################################################### -->
+
+## Abschließen
++-------------------+----------+
+| Lektion           | yl6Xvebq |
++-------------------+----------+

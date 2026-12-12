@@ -1,0 +1,163 @@
+# Bedingungen Vol. 4 {.unnumbered}
+
+Wir haben bereits einige verschiedene Formen von Bedingungen kennengelernt – [Vol. 1](../02. Data Frame Grundlagen/Bedingungen Vol. 1.qmd), [Vol. 2](../02. Data Frame Grundlagen/Bedingungen Vol. 2.qmd) und [Vol. 3](../03. Data Frame Fortgeschrittene/Bedingungen Vol. 3.qmd) –, die alle eine Gemeinsakeit haben: Sie beziehen sich stets auf die Variablen in einem Datensatz und sind nicht außerhalb eines Datensatzes nutzbar.
+
+Nun gibt es aber noch Bedingungen, die praktisch als Weggabelung für den Programmcode an sich dienen. Stellen Sie sich beispielsweise vor, Sie hätten ein komplettes Aufbereitungsprogramm für Ihre Daten geschrieben, in dem Sie unter anderem überprüfen, ob die Daten plausibel sind. Wenn alles plausibel ist, soll Ihnen eine Nachricht angezeigt werden "Passt, Daumen hoch!", falls aber irgendwo ein Schwellenwert überschritten wird, wollen Sie, dass eine andere Nachricht angezeigt wird "Es gab ein Problem mit Merkmal xy". Die Ausgabe der Nachrichten erfolgt also unter einer bestimmten Bedingung.
+
+Auf diese Form der Bedingungen stößt man in der Regel nur in einem Automatisierungskontext. Wir werden uns in den folgenden Lektionen zu [Schleifen](Schleifen Vol. 1.qmd) und [eigenen Funktionen](Eigene Funktionen.qmd) hierzu auch konkretere Beispiele ansehen. In dieser Lektion versuchen wir dafür mehr das Grundprinzip zu verstehen.
+
+<!-- ####################################################################### -->
+<!-- # Theorie                                                               -->
+<!-- ####################################################################### -->
+
+## Theorie
+
+::: {.callout-note}
+# Codeaufbau
+
+```{r, eval = FALSE}
+# Wichtig: Im Gegensatz zu den if-Bedingungen, die auf einen Datensatz angewendet
+#          werden, müssen hier "und" && und "oder "||" immer mit einer Dopplung
+#          der Zeichen angegeben werden. Die Dopplung bedeutet vereinfacht, dass
+#          immer nur ein Wahrheitswert betrachtet wird, während sich die Schreibweise
+#          mit nur einem Symbol auf Vektoren bezieht und mehrere unterschiedliche
+#          Wahrheitswerte zurückgibt.
+if (<Bedingung> && <Bedingung> || <Bedingung>){
+    <Code>
+        
+} else if (<Bedingung> && <Bedingung> || <Bedingung>){
+    <Code>
+        
+} else{
+    <Code>
+}
+```
+:::
+
+::: {.callout-tip}
+# Beispiel
+
+```{r, eval = FALSE}
+# Legen wir uns ein Objekt an, mit dem wir den Ausgang der danach folgenden Bedingungen
+# steuern können.
+WERT <- 1
+
+# Nun entscheiden wir, je nach Wert, welche Nachricht ausgegeben werden soll
+if (WERT == 1){
+    print("Super, Du bist die Nummer 1!")
+    
+} else if (WERT == 2){
+    print("Hier ist meine Nummer 1: Nummer 2!")
+    
+} else{
+    print(paste0("Der eingegebene Wert ist ", WERT))
+}
+
+# Probieren Sie nun aus, den Wert oben zu verändern und lassen dann den Code neu
+# laufen. Sie werden sehen, dass das Ergebnis unterschiedlich ausfällt und immer
+# nur eine Nachricht ausgegeben wird. Die Nachrichten stehen übrigens stellvertretend
+# für einen beliebigen Code und auch für beliebig viel Code. Testen wir es einmal
+# mit einem anderen Code aus.
+ABZWEIGUNG <- "Lang"
+FALLZAHL   <- 1000
+
+# Hier sollen nun ein paar unterschiedliche Dinge passieren. So stoppt das Programm
+# direkt, wenn eine negative Fallzahl angegeben wurde.
+if (FALLZAHL < 0){
+    stop("Nur Fallzahlen >= 1 erlaubt!")
+    
+# Wurde eine positive Fallzahl angegeben, so entscheidet sich anhand dieser in
+# Kombination mit der Abzweigung, welcher Datensatz generiert wird.
+} else if (ABZWEIGUNG == "Lang" && FALLZAHL >= 1000){
+    dfMeinDatensatz <- dummy_data(FALLZAHL)
+    
+    print(paste0("Langer Datensatz mit ", FALLZAHL, " Fällen wurde erzeugt."))
+    
+} else if (ABZWEIGUNG == "Lang" && FALLZAHL < 1000){
+    dfMeinDatensatz <- dummy_data(500)
+    
+    print(paste0("Langer Datensatz mit 500 Fällen erzeugt."))
+    
+} else if (ABZWEIGUNG == "Weit" && FALLZAHL >= 1000){
+    dfMeinDatensatz <- dummy_data(FALLZAHL, wide = TRUE)
+    
+    print(paste0("Weiter Datensatz mit ", FALLZAHL, " Fällen wurde erzeugt."))
+    
+} else if (ABZWEIGUNG == "Weit" && FALLZAHL < 1000){
+    dfMeinDatensatz <- dummy_data(500, wide = TRUE)
+    
+    print(paste0("Weiter Datensatz mit 500 Fällen wurde erzeugt."))
+    
+# Und wenn alle Stricke reißen, dann löschen wir den Datensatz aus dem Speicher,
+# wenn er vorhanden ist und geben nur eine Nachricht aus.
+}  else{
+    print("An dieser Stelle wird nichts generiert, sondern nur der Speicher geleert.")
+    free_memory("dfMeinDatensatz")
+}
+
+print("Programm ist fehlerfrei durchgelaufen!")
+```
+:::
+
+Wir können diese Art Bedingungen auch in einer verkürzten Schreibweise nutzen, um Objekten einen Wert zuzuweisen. Diese Schreibweise sieht etwas gewöhnungsbedürftig aus, funktioniert aber im Endeffekt, wie eine [einfache Wenn-Dann-Bedingung](../02. Data Frame Grundlagen/Bedingungen Vol. 2.qmd), die man nicht weiter verschachtelt.
+
+::: {.callout-note}
+# Codeaufbau
+
+```{r, eval = FALSE}
+<Objekt> <- if (<Bedingung> && <Bedingung> || <Bedingung>) <Wert> else <Wert>
+```
+:::
+
+::: {.callout-tip}
+# Beispiel
+
+```{r, eval = FALSE}
+WERT <- 1
+
+# Im Grunde lassen wir einfach die ganzen geschweiften Klammern und "else if"
+# Abzweigungen weg und weisen das Ergebnis der Bedingung einem neuen Objekt zu.
+NeuesObjekt1 <- if (WERT == 1) 10 else 0
+
+# Die Schreibweise oben ist praktisch identisch zu der folgenden, nur eben verkürzt
+if (WERT == 1){
+    NeuesObjekt2 <- 10
+} else{
+    NeuesObjekt2 <- 0
+}
+```
+:::
+
+<!-- ####################################################################### -->
+<!-- # Praxis                                                                -->
+<!-- ####################################################################### -->
+
+## Praxis
+
+::: {.callout-warning}
+# Übung
+
+:::: {.columns}
+::: {.column width="25%"}
+![](../../Logo/challenge.png)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+<br>
+
+Machen Sie sich mit dieser Art der Bedingungen vertraut, indem Sie eigene, unterschiedliche Szenarien entwickeln. Es geht erstmal darum sich mit dem Grundprinzip vertraut zu machen. Denken Sie daran, dass im Gegensatz zu den [Bedingungen](../02. Data Frame Grundlagen/Bedingungen Vol. 1.qmd), die wir auf einen Datensatz angewandt haben, hier keine Vektoren in die Bedinungen eingefügt werden, sondern immer nur ein Wahrheitswert betrachtet werden kann.
+:::
+::::
+:::
+
+<!-- ####################################################################### -->
+<!-- # Abschluss                                                             -->
+<!-- ####################################################################### -->
+
+## Abschließen
++-------------------+----------+
+| Lektion           | GQrzxbzp |
++-------------------+----------+
+| Übung             | mC1wN7xP |
++-------------------+----------+

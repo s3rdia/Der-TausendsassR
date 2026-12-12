@@ -1,0 +1,133 @@
+# Operatoren {.unnumbered}
+
+Operatoren sind bestimmte Symbole oder Wörter, mit denen [Berechnungen](../02. Data Frame Grundlagen/Rechenoperationen.qmd), [Vergleiche](../02. Data Frame Grundlagen/Bedingungen Vol. 1.qmd), Verknüpfungen oder [Zuweisungen](../02. Data Frame Grundlagen/Leeren Data Frame anlegen.qmd) durchgeführt werden. Im Einzelnen lassen sich folgende wesentliche Operatoren unterscheiden:
+
+### Arithmetisch
+`+` (Addition), `-` (Subtraktion), `*` (Multiplikation), `/` (Division), `**` bzw. `^` (Exponential), `%%` (Modulo/Restwert), `%/%` (Ganzahlige Division)
+
+Arithmetische Operatoren werden für mathematische Berechnungen genutzt und geben das entsprechende Ergebnis zurück.
+
+::: {.callout-tip}
+# Beispiel
+
+```{r, eval = FALSE}
+1 + 1  
+1 - 1  
+2 * 2  
+2 / 2  
+2 ** 2  
+2 ^ 2  
+5 %% 2  
+5 %/% 2
+```
+:::
+
+### Vergleichend
+`==` (gleich), `!=` (ungleich), `<` (kleiner), `>` (größer), `<=` (kleiner gleich), `>=` (größer gleich), `%in%` (enthalten in), `!` (nicht), `is.na()` (fehlender Wert)
+
+Vergleichende Operatoren werden zur Überprüfung von [Bedingungen](../02. Data Frame Grundlagen/Bedingungen Vol. 1.qmd) genutzt und geben einen logischen Wahrheitswert TRUE oder FALSE zurück.
+
+::: {.callout-tip}
+# Beispiel
+
+```{r, eval = FALSE}
+1 == 2  
+1 != 2  
+1 <  2  
+1 >  2  
+1 <= 2  
+1 >= 2
+1  %in% c(1, 3, 5, 7)
+!1 %in% c(1, 3, 5, 7)
+is.na(NA)
+```
+:::
+
+::: {.callout-note}
+# == und = bedeuten nicht dasselbe
+
+Der vergleichende Operator `==` liest einen Wert aus und wird z.B. in [if-Bedingungen](../02. Data Frame Grundlagen/Bedingungen Vol. 1.qmd) verwendet. Der Zuweisungsoperator `=` schreibt hingegen Werte in ein Objekt oder weist einem [Funktionsparameter](../00. Einführung/Funktionsparameter.qmd) einen Wert zu.
+
+Man könnte sagen: `== != =`
+:::
+
+### Zuweisend
+`<-` bzw. `=` (Objektzuweisung), `=` (Parameterzuweisung)
+
+Zuweisendende Operatoren werden genutzt, um zum einen einem Objekt einen Wert zuzuweisen oder einem [Funktionsparameter](../00. Einführung/Funktionsparameter.qmd) einen Wert zu übergeben.
+
+::: {.callout-tip}
+# Beispiel
+
+```{r, eval = FALSE}
+MeinWert1 <- 1  
+MeinWert2  = c("a", "b", "c")  
+MeinWert3 <- sub_string(text = "Hallo Welt",  
+                        from = 3,  
+                        to   = 8)
+```
+:::
+
+::: {.callout-note}
+# <- vs. = bei Objektzuweisungen
+
+Will man einem Objekt einen Wert zuweisen so funktionieren in der Regel beide Varianten gleichermaßen:
+
+```{r, eval = FALSE}
+MeinWert <- 1  
+MeinWert  = 1
+```
+
+Wenn man sich online nach R Code umsieht, findet man häufiger die Schreibvariante mit `<-`. Diese Unterlage verwendet ebenfalls durchgängig diesen Operator, letztlich ist es aber Geschmacksache.
+:::
+
+### Logisch
+`&` bzw. `&&` (UND), `|` bzw. `||` (ODER), `!` (NICHT)
+
+Logische Operatoren werden zur Verknüpfung von [Bedingungen](../02. Data Frame Grundlagen/Bedingungen Vol. 1.qmd) genutzt. Im Falle des `!` wird eine [Bedingungen](../02. Data Frame Grundlagen/Bedingungen Vol. 1.qmd) umgekehrt, also verneint.
+
+::: {.callout-tip}
+# Beispiel
+
+```{r, eval = FALSE}
+MeinWert1 <- c(TRUE, TRUE,  FALSE, FALSE)  
+MeinWert2 <- c(TRUE, FALSE, TRUE,  FALSE)
+
+MeinWert1 & MeinWert2  
+MeinWert1 | MeinWert2
+
+TRUE && FALSE  
+TRUE || FALSE
+```
+:::
+
+::: {.callout-note}
+# & vs. && bzw. | vs. ||
+
+Die Schreibweise mit einem Zeichen (`&` bzw. `|`) vergleicht alle Elemente eines Vektors miteinander und gibt entsprechend einen Vektor mit Wahrheitswerten zurück.  
+Die Schreibweise mit doppeltem Zeichen (`&&` bzw. `||`) vergleicht genau ein Element und gibt einen Wahrheitswert zurück.
+:::
+
+### Pipe
+`|>`
+
+Der Pipe Operator ermöglicht es, Funktionen in einer chronologischen Abfolge aufzuschreiben. Im einfachsten Fall sagt er "Gib das Ergebnis der Funktion links von mir an den ersten Parameter der Funktion rechts von mir weiter". In der Regel handelt es sich dabei um die Weitergabe eines Data Frames.
+
+::: {.callout-tip}
+# Beispiel
+
+```{r, eval = FALSE}
+MeinDatensatz <- dummy_data() |>
+    if.(age < 18) |> 
+    frequencies(state)
+```
+:::
+
+<!-- ####################################################################### -->
+<!-- # Abschluss                                                             -->
+<!-- ####################################################################### -->
+
+## Abschließen
++-------------------+----------+
+| Lektion           | O3UaGFqt |
++-------------------+----------+

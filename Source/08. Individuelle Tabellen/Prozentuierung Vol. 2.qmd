@@ -1,0 +1,171 @@
+# Prozentuierung Vol. 2 {.unnumbered}
+
+Die [Prozentberechnung](../08. Individuelle Tabellen/Prozentuierung Vol. 1.qmd), die wir uns gerade angesehen haben, ist die gängige Variante. Aber, wenn Tabellen komplexer werden, kann es sein, dass auch die Prozente, die man benötigt, individueller sind. Daher sehen wir uns in dieser Lektion noch ein par speziellere Varianten an. Angefangen mit der, bei der wir Prozente innerhalb eines Blocks aus verschiedenen Merkmalen berechnen.
+
+<!-- ####################################################################### -->
+<!-- # Theorie                                                               -->
+<!-- ####################################################################### -->
+
+## Theorie
+
+::: {.callout-note}
+# Codeaufbau
+
+```{r, eval = FALSE}
+<Data Frame> |> any_table(...,
+                          pct_block = c("rows", "columns"))
+```
+:::
+
+::: {.callout-tip}
+# Beispiel
+
+```{r, eval = FALSE}
+# Wir generieren hier wieder keine fehlenden Werte, um die prozentuale Verteilung
+# genauer erkennen zu können.
+dfMeinDatensatz <- dummy_data(insert_na = FALSE)
+
+# Wir legen uns wieder Formate an. Achten Sie hier mal darauf, dass an zwei Stellen
+# ein "!" vor der Zielausprägung steht. Dies ist ein Trick mit Formaten, den wir
+# uns beim Tabellieren zunutze machen können. Die Prozente, die wir gleich berechnen,
+# gehen immer vom Maximalwert innerhalb einer Variable als 100% Marke aus. Nun kann
+# es sein, dass wir unsere Tabelle aber gerne schlanker halten wollen und nicht
+# mehrfach "Insgesamt = 100%" in der Tabelle stehen haben wollen. Das "!" vor der
+# Ausprägung bewirkt nun, dass die markierte Position zwar zur Berechnung mit verwendet
+# wird, aber letztlich nicht in der Tabelle auftaucht. So können wir das Maximum der
+# "Insgesamt" Position zur Prozentberechnung abgreifen, aber in der Tabelle nicht
+# ausgeben.
+fmtGeschlecht. <- discrete_format(
+    "Insgesamt" = 1:2,
+    "Männer"    = 1,
+    "Frauen"    = 2)
+
+fmtQualifikation. <- discrete_format(
+    "Insgesamt" = c("low", "middle", "high"),
+    "Gering"    = "low",
+    "Mittel"    = "middle",
+    "Hoch"      = "high")
+
+fmtAlter. <- discrete_format(
+    "!Insgesamt"      = 00:100,
+    "unter 18"        = 00:17,
+    "18 bis unter 25" = 18:24,
+    "25 bis unter 35" = 25:34,
+    "35 bis unter 55" = 35:54,
+    "55 bis unter 65" = 55:64,
+    "65 und mehr"     = 65:100)
+
+fmtLand. <- discrete_format(
+    "!Insgesamt" = 1:16,
+    "West"       = 1:10,
+    "Ost"        = 11:16)
+
+# Klarer wird der Effekt anhand eines konkreten Beispiels. Zur Prozentberechnung
+# nutzen wir diesmal den "pct_block" Parameter, der die Prozente innerhalb der
+# letzten übergeordneten Variable in einer verschachtelten Situation berechnet.
+# Wir setzen den Parameter hier auf "rows", da wir Prozente für den Zeilenblock
+# berechnen wollen (nicht zu verwechseln mit Zeilenprozenten). Mit dieser Methode
+# ergeben die Altersgruppen zusammen 100% und die Ausprägungen für das Land ebenfalls.
+# Probieren Sie hier selbst einmal aus, was sich verändert, wenn Sie oben in den
+# Formaten die "!" entfernen.
+dfMeinDatensatz |> any_table("sex + (age, state)",
+                             pct_block = "rows",
+                             formats   = list(state = fmtLand.,
+                                              age   = fmtAlter.,
+                                              sex   = fmtGeschlecht.))
+
+# Testen wir das Ganze auch noch für die Spalten.
+dfMeinDatensatz |> any_table(rows      = "education",
+                             columns   = "sex + (age, state)",
+                             pct_block = "columns",
+                             formats   = list(state     = fmtLand.,
+                                              age       = fmtAlter.,
+                                              sex       = fmtGeschlecht.,
+                                              education = fmtQualifikation.))
+
+# Sie werden feststellen, dass die Spalten nicht zusammen sortiert wurden, wie es
+# in den Zeilen der Fall war. In diesem Fall müssen wir manuell eine andere
+# Sortierreihenfolge angeben. Hierzu ändern wir den "order_by" Parameter auf "blocks".
+# Mehr dazu sehen wir noch in der Lektion zu "Mehr Übersichtlichkeit".
+dfMeinDatensatz |> any_table(rows      = "education",
+                             columns   = "sex + (age, state)",
+                             pct_block = "columns",
+                             order_by  = "blocks",
+                             formats   = list(state     = fmtLand.,
+                                              age       = fmtAlter.,
+                                              sex       = fmtGeschlecht.,
+                                              education = fmtQualifikation.))
+```
+:::
+
+Es gibt noch eine weitere Art Prozente die wir berechnen können. Und zwar können wir den Anteil einer Analysevariable an einer anderen berechnen. Stellen Sie sich z.B. vor, Sie wollten den Anteil bestimmter Einkommensquellen am Gesamteinkommen berechnen. Die einzelnen Einkommenspositionen sind alles Wertmerkmale und keine kategorialen Merkmale. Heißt, wir benötigen einen weiteren Parameter, in diesem Fall `pct_value`.
+
+::: {.callout-note}
+# Codeaufbau
+
+```{r, eval = FALSE}
+<Data Frame> |> any_table(...,
+                          pct_value = list(<Neue Variable> = "<Variable> / <Variable>"))
+```
+:::
+
+::: {.callout-tip}
+# Beispiel
+
+```{r, eval = FALSE}
+dfMeinDatensatz <- dummy_data()
+
+fmtGeschlecht. <- discrete_format(
+    "Insgesamt" = 1:2,
+    "Männer"    = 1,
+    "Frauen"    = 2)
+
+# Wir nehmen hier nur eine kategoriale Variable, um uns voll auf die Analysevariablen
+# konzentrieren zu können. Hier nehmen wir direkt mehrere auf und verrechnen diese
+# innerhalb des "pct_value" Parameters. Wir nehmen zusätzlich die Summen mit auf,
+# um hinterher in der Tabelle die Prozente auch noch mal nachrechnen zu können.
+dfMeinDatensatz |> any_table("sex",
+                             values     = c(probability, weight, balance, income),
+                             pct_value  = list(Wahrscheinlichkeit = "probability / weight",
+                                               BalanceEinkommen   = "balance / income"),
+                             statistics = "sum",
+                             formats    = list(sex = fmtGeschlecht.))
+
+# Diese Berechnungsmöglichkeit funktioniert natürlich auch mit komplexeren
+# Tabellenstrukturen. Probieren Sie es aus.
+```
+:::
+
+<!-- ####################################################################### -->
+<!-- # Praxis                                                                -->
+<!-- ####################################################################### -->
+
+## Praxis
+
+::: {.callout-warning}
+# Übung
+
+:::: {.columns}
+::: {.column width="25%"}
+![](../../Logo/special/wick.png "iG08Ar4N")
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+<br>
+
+Über diese Arten der Prozentuierung muss man erstmal in Ruhe [nachdenken](https://www.youtube.com/watch?v=2cg9JpaPthE). Es kann durchaus sein, dass Ihnen diese Varianten gar nicht so oft begegnen, dennoch lohnt es sich damit vertraut zu machen. Testen Sie es daher fleißig selber aus und erstellen sich selbst eigene Szenarian. Halten Sie auch in Ihren eigenen Daten Ausschau, wo diese Methoden Anwendung finden können.
+:::
+::::
+:::
+
+<!-- ####################################################################### -->
+<!-- # Abschluss                                                             -->
+<!-- ####################################################################### -->
+
+## Abschließen
++-------------------+----------+
+| Lektion           | 8m3KpPr6 |
++-------------------+----------+
+| Übung             | Kj8sF1vT |
++-------------------+----------+

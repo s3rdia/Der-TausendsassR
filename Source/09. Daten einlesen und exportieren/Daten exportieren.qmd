@@ -1,0 +1,121 @@
+# Daten exportieren {.unnumbered}
+
+Der Export von Daten ist recht schnell erklärt: Man nehme einen Datensatz, gebe ihn in die [Exportfunktion](https://s3rdia.github.io/qol/reference/import_export.html), wähle einen Speicherort und fertig. Probieren wir es direkt mal aus.
+
+<!-- ####################################################################### -->
+<!-- # Theorie                                                               -->
+<!-- ####################################################################### -->
+
+## Theorie
+
+::: {.callout-note}
+# Codeaufbau
+
+```{r, eval = FALSE}
+<Data Frame> |> export_data(outfile   = "<Dateipfad>",
+                            var_names = <TRUE/FALSE>)
+```
+:::
+
+::: {.callout-tip}
+# Beispiel
+
+```{r, eval = FALSE}
+dfMeinDatensatz <- dummy_data(100)
+
+# Wollen wir ins CSV Format exportieren, geben wir beim Dateipfad am Ende einfach
+# die entsprechende Dateiendung an.
+# Hinweis: Zum Testen werden alle Dateien im temporären Pfad gespeichert. Normalerweise
+#          würden Sie natürlich eines Ihrer echten Verzeichnisse angeben. Probieren
+#          Sie es ruhig mal aus.
+dfMeinDatensatz |> export_data(file.path(tempdir(), "MeineDaten.csv"))
+
+# Bei Excel-Dateien funktioniert es genauso
+dfMeinDatensatz |> export_data(file.path(tempdir(), "MeineDaten.xlsx"))
+
+# Für den Fall, dass wir die Variablennamen nicht mit ausgeben wollen, können wir
+# dieses Verhalten einfach deaktivieren.
+dfMeinDatensatz |> export_data(file.path(tempdir(), "MeineDaten.csv"),
+                               var_names = FALSE)
+```
+:::
+
+Wesentlich mehr gibt es hierbei nicht zu beachten. Schauen Sie sich gerne selbstständig die weiteren Parameter der [Funktion](https://s3rdia.github.io/qol/reference/import_export.html) an.
+
+Wenn wir einmal in die Situation kommen, wo wir mehrere Dateien auf einmal exportieren wollen, oder mehrere Datensätze in verschiedenene Tabellenblätter einer Excel-Datei schreiben wollen, gibt es dafür eine separate Möglichkeit.
+
+::: {.callout-note}
+# Codeaufbau
+
+```{r, eval = FALSE}
+<Data Frame> |> export_multi(file_list   = list(<Dateiname> = <Data Frame>,
+                                                <Dateiname> = <Data Frame>,
+                                                ...),
+                             out_path    = "<Pfad>",
+                             into_sheets = <TRUE/FALSE>,
+                             separator   = "<Trennzeichen>")
+```
+:::
+
+::: {.callout-tip}
+# Beispiel
+
+```{r, eval = FALSE}
+# Die Funktion ist in ihrer Standardeinstellung so ausgerichtet, dass sie eine
+# Excel-Datei mit mehreren Arbeitsblättern exportiert. Fangen wir also damit an.
+# Wir speichern unsere Datensätze, die wir exportieren wollen, zunächst in einer
+# Liste. Der Objektname ist hinterher der Dateiname. Die Namen der Listeneinträge
+# sind dann die Namen der einzelnen Tabellenblätter.
+MeineExcelDatei <- list(Tabelle1 = dummy_data(10),
+                        Tabelle2 = dummy_data(50),
+                        Tabelle3 = dummy_data(100))
+
+# Anschließend übergeben wir diese Liste an die Exportfunktion und geben einen
+# Speicherpfad an.
+export_multi(MeineExcelDatei, tempdir())
+
+# Wollen wir lieber separate Dateien speichern, statt eine mit mehreren Tabellenblättern,
+# setzen wir den Parameter "into_sheets" auf FALSE.
+export_multi(MeineExcelDatei, tempdir(),
+             into_sheets = FALSE)
+
+# Für den Export in verschiedene CSV-Dateien funktioniert es ganz ähnlich. Hier
+# müssen wir einfach nur ein Trennzeichen angeben, gängig ist z.B. ein Semikolon ";".
+export_multi(MeineExcelDatei, tempdir(),
+             separator = ";")
+```
+:::
+
+<!-- ####################################################################### -->
+<!-- # Praxis                                                                -->
+<!-- ####################################################################### -->
+
+## Praxis
+
+::: {.callout-warning}
+# Übung
+
+:::: {.columns}
+::: {.column width="25%"}
+![](../../Logo/challenge.png)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+<br>
+
+Probieren Sie es mal mit Ihren Daten aus und exportieren Sie diese in unterschiedliche Formate. Beachten Sie dabei: Je größer die Daten, desto länger dauert der Export.
+:::
+::::
+:::
+
+<!-- ####################################################################### -->
+<!-- # Abschluss                                                             -->
+<!-- ####################################################################### -->
+
+## Abschließen
++-------------------+----------+
+| Lektion           | fEEN3Bkk |
++-------------------+----------+
+| Übung             | tG2sF8vB |
++-------------------+----------+

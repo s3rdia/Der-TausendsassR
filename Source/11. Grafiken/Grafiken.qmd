@@ -1,0 +1,13 @@
+# GRAFIKEN {.unnumbered}
+
+[![](../../Logo/artwork/clairobscure.png "zR3pL7jS")](https://www.youtube.com/watch?v=3kMbTzomh94)
+
+Wer genug davon hat auf [Tabellen](../07. Einfache Tabellen/Einfache Tabellen.qmd) zu gucken ist hier in diesem Kapitel genau richtig, denn jetzt fangen wir an zu zeichnen. Man sagt nicht umsonst "Ein Bild sagt mehr, als tausend Worte", denn oft kann eine simple Grafik viel leichter Abweichungen im Zeitverlauf aufzeigen oder Größenverhältnisse in Relation darstellen, als es eine Tabelle vermag. Schön wäre es natürlich, wenn wir Grafiken [einfach und schnell](https://s3rdia.github.io/qol_blog/posts/12.%20Graphics/) erstellen könnten.
+
+Und auch das ist mit [qol](https://s3rdia.github.io/qol/) möglich. Von der Idee bis zur fertigen Grafik dauert es nur Momente. Nutzen Sie die verschiedenen vorgefertigten Grafiktypen und [passen Sie über 100 kosmetische Einstellungen an](Optische Anpassungen.qmd). Das klingt erstmal viel, aber wenn Sie bereits das Kapitel zu den [individuellen Tabellen](../08. Individuelle Tabellen/Individuelle Tabellen.qmd) durchgearbeitet haben, stellen Sie fest: Grafiken lassen sich genauso leicht erstellen.
+
+Der Ansatz, der hier gewählt ist, lässt uns mehr zur Grafikdesignern werden, statt zu Ingenieuren. Sie müssen nicht jedes Zahnrad im Uhrwerk kennen, um hübsche, professionell aussehende Grafiken zu erschaffen. Es reicht, wenn Sie sich das Ergebnis vorstellen können, anschließend müssen Sie nur noch die nötigen Schalter umlegen. Es soll möglich sein, viele unterschiedliche Iterationen in kürzester Zeit mit nur wenigen Handgriffen zu erstellen. Ob [statisch](Diagramme erstellen.qmd) oder [interaktiv](Interaktive Grafiken.qmd) soll dabei keinen Unterschied machen.
+
+### Hinweis
+
+Das Grafikframework hat derzeit Alpha Status und ist noch nicht fertiggestellt, weshalb sich auch dieses Kapitel noch nicht vollständig entfaltet. Man kann aber mit der [Alpha Version](https://github.com/s3rdia/qol/tree/graphics) alle bereits aufgeführten Codebeispiele testen und fleißig selber üben. Hierzu läd man sich einfach den verlinkten Source Code herunter, öffnet `qol.Rproj` und läd den Source Code über `devtools::load_all()`. Dann kann es auch direkt losgehen.

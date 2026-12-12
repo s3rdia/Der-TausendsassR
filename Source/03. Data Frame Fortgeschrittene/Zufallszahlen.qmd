@@ -1,0 +1,192 @@
+# Zufallszahlen {.unnumbered}
+
+Eigentlich sollte man nichts dem Zufall überlassen. Ist es aber mal nötig, auf einen zufälligen Wert zurückzugreifen, kann man sich recht simpel eine Fließkommazahl zwischen 0 und 1 generieren. Wenn man lieber mit ganzzahligen Werten arbeitet, muss man die Zufallszahl anschließend noch selber runden.
+
+<!-- ####################################################################### -->
+<!-- # Theorie                                                               -->
+<!-- ####################################################################### -->
+
+## Theorie
+
+::: {.callout-note}
+# Codeaufbau
+
+```{r, eval = FALSE}
+<Data Frame> <- runif(<Anzahl der zu generierenden Werte>,
+                      min = <Untergrenze>,
+                      max = <Obergrenze>)
+```
+:::
+
+::: {.callout-tip}
+# Beispiel
+
+```{r, eval = FALSE}
+# Genau eine Zufallszahl zwischen 0 und 1
+ZufallsZahl  <- runif(1)
+GanzZufällig <- round_values(ZufallsZahl)
+
+# Genau eine Zufallszahl zwischen 0 und 100
+ZufallsZahl  <- runif(1, 0, 100)
+GanzZufällig <- round_values(ZufallsZahl)
+
+# Oder auch direkt mehrere Werte auf einmal zwischen 5 und 25
+vekZufall       <- runif(50, 5, 25)
+vekGanzZufällig <- round_values(vekZufall)
+```
+:::
+
+<!-- ####################################################################### -->
+<!-- # Praxis                                                                -->
+<!-- ####################################################################### -->
+
+## Praxis
+
+::: {.callout-warning}
+# Übung
+
+:::: {.columns}
+::: {.column width="25%"}
+![](../../Logo/challenge2.png)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+<br>
+
+Zufallszahlen schön und gut, aber wie kommen die jetzt in einen Datensatz rein? Hier sind Sie gefragt. Öffnen sie den [Spieldatensatz](../02. Data Frame Grundlagen/Spieldaten erstellen.qmd) und generieren Sie eine ...
+
+* ...Zufallsvariable von 0 bis 1, die für jeden Fall denselben Wert aufweist.
+* ...Zufallsvariable von 0 bis 1, die für jeden Fall einen anderen Zufallswert aufweist.
+* ...ganzzahlige Zufallsvariable von 1 bis 9, die für jeden Fall einen anderen Zufallswert aufweist.
+* ...Zufallsvariable von -10 bis +10, die für jeden Fall in einem Haushalt identisch ist.
+* ...ganzzahlige Zufallsvariable von 1 bis 16, die für jeden Fall in einem Bundesland identisch ist.
+:::
+::::
+:::
+
+::: {.callout-warning collapse=true}
+# Lösung
+
+:::: {.columns}
+::: {.column width="25%"}
+<br>
+
+![](../../Logo/bow.png)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+```{r, eval = FALSE}
+dfMeinDatensatz <- dummy_data()
+
+################################################################################
+# Zufallsvariable von 0 bis 1, die für jeden Fall denselben Wert aufweist
+################################################################################
+
+# Wir generieren einfach genau einen Wert, den wir dann in eine neue Variable
+# einfügen. 
+dfMeinDatensatz[["Zufall1"]] <- runif(1)
+
+# Man könnte auch die compute. Schreibweise nutzen, die in so einem einfachen
+# Fall aber tatsächlich länger ausfällt.
+dfMeinDatensatz <- dfMeinDatensatz |> compute.(Zufall1 = runif(1))
+
+# Für die kurze Kontrolle können wir die Anzahl der einzigartigen Werte zählen.
+# Kommt 1 heraus, haben wir alles richtig gemacht.
+length(unique(dfMeinDatensatz[["Zufall1"]]))
+
+# Anschließend schauen wir uns das Ergebnis aber auch im Datensatz selber an,
+# um ein besseres Gefühl für die Datenansicht zu bekommen.
+dfMeinDatensatz |> View()
+
+################################################################################
+# Zufallsvariable von 0 bis 1, die für jeden Fall einen anderen Zufallswert
+# aufweist.
+################################################################################
+
+# Um jedem Fall einen zufälligen Wert zuzuweisen, bilden wir einen Vektor, der
+# genauso viele Zufallszahlen enthalten soll, wie es Fälle im Datensatz gibt.
+# Hierzu ermitteln wir die Anzahl der Zeilen im Datensatz und übergeben diesen
+# an die Funktion, die die Zufallszahlen generiert.
+dfMeinDatensatz[["Zufall2"]] <- runif(nrow(dfMeinDatensatz))
+
+# Für die kurze Kontrolle können wir die Anzahl der einzigartigen Werte zählen.
+# Kommt eine hohe Zahl, im Idealfall die Anzahl der Zeilen im Datensatz, heraus,
+# haben wir alles richtig gemacht.
+length(unique(dfMeinDatensatz[["Zufall2"]]))
+
+# Und auch wieder in den Daten anschauen
+dfMeinDatensatz |> View()
+
+################################################################################
+# Ganzzahlige Zufallsvariable von 1 bis 9, die für jeden Fall einen anderen
+# Zufallswert aufweist.
+################################################################################
+
+# Gleiches Spiel, wie zuvor, nur dass wir hier zum einen den Wertebereich genau
+# angeben und anschließend gerundet werden muss.
+dfMeinDatensatz[["Zufall3"]] <- round_values(runif(nrow(dfMeinDatensatz), 1, 9))
+
+# Da es bei dieser Aufgabe nicht ganz so viele einzigartige Werte gibt, können
+# wir uns diese auch komplett anzeigen lassen.
+sort(unique(dfMeinDatensatz[["Zufall3"]]))
+
+# Und auch wieder in den Daten anschauen
+dfMeinDatensatz |> View()
+
+################################################################################
+# Zufallsvariable von -10 bis +10, die für jeden Fall in einem Haushalt identisch
+# ist.
+################################################################################
+
+# Diese Aufgabe ist schon ein wenig fieser, weil man es irgendwie hinbekommen muss
+# Werte zu generieren und auf andere zu übertragen. Daher lösen wir das Ganze in
+# zwei Schritten:
+# 1. Zufallszahl für alle Fälle generieren
+# 2. Wert der ersten Person im Haushalt auf alle Personen im Haushalt übertragen
+dfMeinDatensatz[["Zufall4"]] <- runif(nrow(dfMeinDatensatz), -10, 10)
+dfMeinDatensatz[["Zufall4"]] <- dfMeinDatensatz |> retain_value(Zufall4, by = household_id)
+
+# Zur Überprüfung, gucken wir uns hier einmal die Extremwerte, also Minimum und
+# Maximum an. Diese Werte werden nicht exakt -10 oder +10 sein, wichtig ist aber,
+# dass die Grenzen nicht über- bzw. unterschritten werden.
+min(dfMeinDatensatz[["Zufall4"]])
+max(dfMeinDatensatz[["Zufall4"]])
+
+# Und auch wieder in den Daten anschauen
+dfMeinDatensatz |> View()
+
+################################################################################
+# Ganzzahlige Zufallsvariable von 1 bis 16, die für jeden Fall in einem Bundesland
+# identisch ist.
+################################################################################
+
+# Im Grunde identisch zur vorherigen Aufgabe, nur dass wir hier wieder runden
+# müssen.
+dfMeinDatensatz[["Zufall5"]] <- round_values(runif(nrow(dfMeinDatensatz), 1, 16))
+dfMeinDatensatz[["Zufall5"]] <- dfMeinDatensatz |> retain_value(Zufall5, by = state)
+
+# Ob alle Fälle innerhalb eines Bundeslandes dieselbe Zufallszahl erhalten haben,
+# können wir am einfachsten mit einer Kreuztabelle feststellen. Wir kreuzen dabei
+# einfach die Originalvariable mit der neuen Zufallsvariable und achten darauf,
+# ob jedem Originalschlüssel auch nur ein Zufallsschlüssel zugeordnet ist.
+dfMeinDatensatz |> crosstabs(state, Zufall5)
+
+# Und auch wieder in den Daten anschauen
+dfMeinDatensatz |> View()
+```
+:::
+::::
+:::
+
+<!-- ####################################################################### -->
+<!-- # Abschluss                                                             -->
+<!-- ####################################################################### -->
+
+## Abschließen
++-------------------+----------+
+| Lektion           | dl6pIxQA |
++-------------------+----------+
+| Übung             | fn9jmcoT |
++-------------------+----------+

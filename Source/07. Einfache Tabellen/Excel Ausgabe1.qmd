@@ -1,0 +1,428 @@
+# Excel Ausgabe {.unnumbered}
+
+Bei den [Häufigkeiten](Einfache Häufigkeiten1.qmd) und [Kreuztabellen](Kreuztabellen1.qmd), die wir bisher erstellt haben, wurden die Tabellen immer in der Konsole ausgegeben. Dies ist praktisch für einen ersten schnellen Überblick. Es kann aber durchaus sein, dass man das Ergebnis auch weiterverwenden möchte, nicht nur als Datensatz, sondern auch in einer in Excel aufbereiteten Form. Beide Funktionen bieten hier die Möglichkeit den Ausgabemodus auf Excel umzustellen. Schauen wir uns hier zunächst mal die einfache Variante an.
+
+Diese Formatierungen sind uns übrigens schon zuvor im Kapitel zum [Export mit Stil](../09. Daten einlesen und exportieren/Export mit Stil.qmd) begegnet.
+
+<!-- ####################################################################### -->
+<!-- # Theorie                                                               -->
+<!-- ####################################################################### -->
+
+## Theorie
+
+::: {.callout-note}
+# Codeaufbau
+
+```{r, eval = FALSE}
+<Data Frame> |> frequencies(...,
+                            output = "excel")
+
+<Data Frame> |> crosstabs(...,
+                          output = "excel")
+```
+:::
+
+::: {.callout-tip}
+# Beispiel
+
+```{r, eval = FALSE}
+dfMeinDatensatz <- dummy_data()
+
+# Setzen wir direkt mal ein paar Titel und Fußnoten
+set_titles("Dies ist Überschrift Nummer 1",
+           "Dies ist Überschrift Nummer 2",
+           "Dies ist Überschrift Nummer 3")
+set_footnotes("Dies ist Fußnote Nummer 1",
+              "Dies ist Fußnote Nummer 2",
+              "Dies ist Fußnote Nummer 3")
+
+# Wir verstellen einfach den "output" Paramater und erhalten die Ausgabe im
+# Excel-Format. Ist das Programm installiert, so sollte sich nach kurzer Zeit
+# die Ausgabe öffnen.
+dfMeinDatensatz |> frequencies(sex, means = TRUE, output = "excel")
+dfMeinDatensatz |> crosstabs(state, education,    output = "excel")
+```
+:::
+
+Schon im einfachsten Fall erhalten wir sauber formatierte Tabellen. Und nicht nur das: Wenn Sie innerhalb von Excel mal in den Namensmanager gucken, werden Sie feststellen, dass die verschiedenen Teile der Tabellen (Titel, Fußnoten, Tabelle als ganzes, Werte) alle als Namen definiert sind. Dies ermöglicht es uns solche Tabellen auch wieder spielend leicht zu [importieren](../09. Daten einlesen und exportieren/Daten importieren.qmd)
+
+Beide Funktionen enthalten noch einen weiteren Parameter, der sich `style` nennt. Dieser Parameter kann eine weitere [Funktion zur Formatierung der Excel Ausgabe](https://s3rdia.github.io/qol/reference/excel_output_style.html) aufnehmen. Darin einstellbar sind beispielsweise:
+
+* Die Schriftart, -größe und -farbe
+* Hintergrundfarben
+* Zeilen- und Spaltengrößen
+* Rahmenlinien
+* Textausrichtungen und - einrückungen
+* Heatmap Anzeige
+
+Und noch einige andere Sachen. Auch dieser Parameter kann, wie Titel und Fußnoten, lokal in der Funktion gesetzt werden oder [global](https://s3rdia.github.io/qol/reference/style_options.html), so dass ein bestimmter Stil auf alle Tabellen angewendet wird. [Global](https://s3rdia.github.io/qol/reference/style_options.html) gesetzte Stile werden immer von lokal gesetzten überschrieben, genauso wie es bei Titeln und Fußnoten der Fall ist. Aufgrund des Umfangs, werden wir hier nicht jeden einzelnen Parameter durchgehen, sondern einfach mal etwas ganz buntes erstellen.
+
+::: {.callout-note}
+# Codeaufbau
+
+```{r, eval = FALSE}
+<Data Frame> |> frequencies(...,
+                            style = excel_output_style(...))
+
+<Data Frame> |> crosstabs(...,
+                          style = excel_output_style(...))
+
+# Stil in eine Liste speichern und modifizieren
+<Liste> <- excel_output_style(...)
+<Liste> <- <Liste> |> modify_output_style(...)
+
+# Schauen Sie sich in Ruhe die ganzen verfügbaren Parameter an
+?excel_output_style
+
+# Oder global mit einer weiteren Funktion
+set_style_options(...)
+
+# Und zum Zurücksetzen
+reset_style_options()
+```
+:::
+
+::: {.callout-tip}
+# Beispiel
+
+```{r, eval = FALSE}
+dfMeinDatensatz <- dummy_data()
+
+# Wir setzen zunächst einmal einen Stil, nur für diese Tabelle, mittels des "style"
+# Parameters. Wenn Sie anschließend mal die Tabellen von oben noch einmal erstellen
+# werden Sie sehen, dass diese wie zuvor im Standard-Design erstellt werden.
+dfMeinDatensatz |> frequencies(state,
+                               weight = weight,
+                               output = "excel",
+                               style  = excel_output_style(font              = "Times New Roman",
+                                                           column_widths     = c(5, 10, 15, 20),
+                                                           background_color  = "FF00FF",
+                                                           header_back_color = "00FFFF",
+                                                           header_font_color = "FFFF00",
+                                                           header_font_size  = 20,
+                                                           table_back_color  = "F0F0F0",
+                                                           table_font_size   = 5))
+
+# Für ein wenig mehr Übersicht kann man auch die Formatierungsoptionen nach vorne
+# ziehen und in ein eigenes Objekt speichern, welches man dann nur an die eigentliche
+# Häufigkeitsfunktion übergibt.
+lstStil <- excel_output_style(font              = "Times New Roman",
+                              column_widths     = c(5, 10, 15, 20),
+                              background_color  = "FF00FF",
+                              header_back_color = "00FFFF",
+                              header_font_color = "FFFF00",
+                              header_font_size  = 20,
+                              table_back_color  = "F0F0F0",
+                              table_font_size   = 5)
+
+# Man kann dieses Listenobjekt nachträglich auch noch verändern, wenn es nötig ist.
+# Dies kann z.B. der Fall sein, wenn man denselben Stil auf mehrere Tabellen anwenden
+# will, aber die Spaltenbreiten individuell gesetzt werden müssen. In dem Fall
+# kann man dann einfach das Listenobjekt nachträglich modifizieren.
+lstStil <- lstStil |> modify_output_style(background_color = "00FF00")
+
+dfMeinDatensatz |> frequencies(state,
+                               weight = weight,
+                               output = "excel",
+                               style  = lstStil)
+
+# Setzen wir hingegen einen Stil global, so wird dieser auf jede Tabelle angewendet.
+set_style_options(font             = "Consolas",
+                  header_alignment = "right",
+                  table_font_bold  = TRUE,
+                  table_font_color = "00FFFF",
+                  table_borders    = TRUE,
+                  as_heatmap       = TRUE,
+                  box_back_color   = "FF00FF",
+                  box_font_size    = 25)
+
+# Der eigentliche Code zur Tabellenerstellung, ist dadurch schlanker
+dfMeinDatensatz |> crosstabs(state, education,
+                             output     = "excel",
+                             show_total = FALSE,
+                             na.rm      = TRUE)
+
+# Wenn Sie nun mal die Tabellen von ganz oben neu erstellen, sehen Sie, dass der
+# neue Stil auch dort angewendet wird. Wenn Sie hingegen die einfache Häufigkeit
+# hier über den global gesetzten Optionen neu erstellen, werden sie feststellen,
+# dass der lokale "style" Parameter die globalen Angaben komplett überstimmt.
+# Heißt: lokal > global.
+# Wenn man einen Stil nicht weiter nutzen will, kann man diesen ganz leicht zurücksetzen.
+reset_style_options()
+```
+:::
+
+Des Weiteren können auch noch die [Nummernformate](https://s3rdia.github.io/qol/reference/number_format_style.html) eingestellt werden. Hierüber lässt sich einerseits festlegen, mit wie vielen Nachkommastellen gewichtete Summen, ungewichtete Häufigkeiten oder Prozentwerte ausgegeben werden und andererseits mit welchem Zellenformat die Werte in Excel belegt werden sollen.
+
+::: {.callout-note}
+# Codeaufbau
+
+```{r, eval = FALSE}
+<Data Frame> |> frequencies(...,
+                            style = excel_output_style(number_formats = number_format_style(...)))
+
+<Data Frame> |> crosstabs(...,
+                          style = excel_output_style(number_formats = number_format_style(...)))
+
+# Schauen Sie sich in Ruhe die ganzen verfügbaren Parameter an
+?number_format_style
+
+# Oder global mit einer weiteren Funktion
+set_style_options(...)
+
+# Und zum Zurücksetzen
+reset_style_options()
+```
+:::
+
+::: {.callout-tip}
+# Beispiel
+
+```{r, eval = FALSE}
+dfMeinDatensatz <- dummy_data()
+
+# Auch die Nummernformate können wir lokal setzen
+dfMeinDatensatz |>
+    frequencies(state,
+                weight = weight,
+                output = "excel",
+                style  = excel_output_style(
+                    number_formats = number_format_style(pct_excel    = "0.000",
+                                                         sum_excel    = "#,###,##0.000000",
+                                                         pct_decimals = 6,
+                                                         sum_decimals = 12)))
+
+# Wer ein bisschen mehr Übersicht will kann es auch so schreiben
+lstNummern <- number_format_style(pct_excel    = "0.000",
+                                  sum_excel    = "#,###,##0.000000",
+                                  pct_decimals = 6,
+                                  sum_decimals = 12)
+
+dfMeinDatensatz |>
+    frequencies(state,
+                weight = weight,
+                output = "excel",
+                style  = excel_output_style(number_formats = lstNummern))
+
+# Setzen wir hingegen Nummernformate global, so werden diese auf jede Tabelle angewendet
+set_style_options(pct_excel    = "0.000000",
+                  sum_excel    = "#,###,##0.000",
+                  pct_decimals = 12,
+                  sum_decimals = 3)
+
+# Der eigentliche Code zur Tabellenerstellung, ist dadurch schlanker
+dfMeinDatensatz |> crosstabs(state, education,
+                             weight     = weight,
+                             output     = "excel",
+                             statistics = c("sum", "pct_row", "pct_column"))
+
+# Der global gesetzte Stil wird nun wieder auf alle Tabellen angewandt, solange
+# wir ihn nicht zurücksetzen.
+reset_style_options()
+```
+:::
+
+Neben den stilistischen Anpassungsmöglichkeiten können wir über den `style` Parameter bzw. die [globalen Optionen](https://s3rdia.github.io/qol/reference/style_options.html) auch die Excel Datei direkt abspeichern, statt sie einfach nur zu öffnen.
+
+::: {.callout-note}
+# Codeaufbau
+
+```{r, eval = FALSE}
+# Lokal
+excel_output_style(save_path = "<Pfad zur Dateo>",
+                   file      = "<Dateiname>")
+
+# Global
+set_style_options(save_path = "<Pfad zur Dateo>",
+                  file      = "<Dateiname>")
+```
+:::
+
+::: {.callout-tip}
+# Beispiel
+
+```{r, eval = FALSE}
+dfMeinDatensatz <- dummy_data()
+
+# Normalerweise geben Sie als Speicherpfad einen ganz normalen Pfad an, wie z.B.
+# "C:/MeinPfad/Unterordner". Damit diese Beispiele lauffähig sind, wird hier der
+# temporäre Pfad genutzt. Stellen Sie dies bei sich ruhig einmal zum Testen um,
+# ansonsten sehen Sie nach dem Ausführen des Codes das Ergebnis nicht.
+dfMeinDatensatz |> frequencies(state,
+                               output = "excel",
+                               style  = excel_output_style(save_path = tempdir(),
+                                                           file      = "Häufigkeit.xlsx"))
+
+# Wenn wir einen Speicherpfad und Dateinamen global setzen, müssen wir immer im
+# Blick behalten, dass wenn wir diese Angaben nicht zurücksetzen, jede erzeugte
+# Tabelle die vorherige Datei überschreibt.
+set_style_options(save_path = tempdir(),
+                  file      = "Kreuztabelle.xlsx")
+
+dfMeinDatensatz |> crosstabs(state, education,
+                             output = "excel")
+
+# Daher immer schön zurücksetzen
+reset_style_options()
+```
+:::
+
+Nun ist es zwar schön, dass man jede Tabelle einzeln nach Excel ausgeben kann, aber was ist, wenn man mehrere Tabellen direkt in einer Datei haben will? Kein Problem, auch dafür gibt es [eine Funktion](https://s3rdia.github.io/qol/reference/combine_into_workbook.html), die mehrere Tabellenausgaben vereinen kann. Um diese Variante zu nutzen müssen wir die Daten jeder einzelnen Tabelle abfangen und an diese Funktion übergeben. Es bietet sich dafür an die Ausgabe der einzelnen Tabellen selbst zu unterdrücken und nur die zusammengefügte Datei auszugeben.
+
+::: {.callout-note}
+# Codeaufbau
+
+```{r, eval = FALSE}
+# Tabellenausgabe unterdrücken
+<Data Frame> |> frequencies(...,
+                            print = <TRUE/FALSE>)
+
+<Data Frame> |> crosstabs(...,
+                          print = <TRUE/FALSE>)
+
+# Oder global
+set_print(<TRUE/FALSE>)
+
+# Mehrere Excel Dateien in einer vereinen
+combine_into_workbook(<Tabellenobjekt>, <Tabellenobjekt>, ...)
+```
+:::
+
+::: {.callout-tip}
+# Beispiel
+
+```{r, eval = FALSE}
+dfMeinDatensatz <- dummy_data()
+
+# Wir unterdrücken zunächst die Tabellenausgabe.
+# ACHTUNG: Wenn man dies global tut, immer daran denken, dies auch wieder rückgängig
+#          zu machen, ansonsten wundert man sich, dass keine Tabellen mehr ausgegeben
+#          werden.
+set_print(FALSE)
+
+# Fangen wir zunächst einmal ein paar Tabellen ab
+lstHäufigkeit1 <- dfMeinDatensatz |> frequencies(sex, age,         output = "excel")
+lstKreuzung1   <- dfMeinDatensatz |> crosstabs(state, education,   output = "excel")
+lstHäufigkeit2 <- dfMeinDatensatz |> frequencies(state, education, output = "excel")
+lstKreuzung2   <- dfMeinDatensatz |> crosstabs(age, sex,
+                                               statistics = c("pct_row", "pct_column"),
+                                               output     = "excel")
+
+# Ausgabe wieder erlauben
+set_print(TRUE)
+
+# Nun fügen wir alle Ausgaben zusammen, indem wir die oben abgefangenen Objekte
+# an eine weitere Funktion übergeben. Die Tabellen werden in der hier angegebenen
+# Reihenfolge zusammengefügt.
+combine_into_workbook(lstHäufigkeit1, lstKreuzung1, lstHäufigkeit2, lstKreuzung2)
+
+# Auch diese zusammengefügte Ergebnisdatei kann, wie bei den Funktionen oben,
+# direkt abgespeichert werden.
+set_style_options(save_path = tempdir(),
+                  file      = "Zusammen.xlsx")
+
+combine_into_workbook(lstHäufigkeit2, lstKreuzung2, lstHäufigkeit1, lstKreuzung1)
+
+reset_style_options()
+```
+:::
+
+Mit der Excel-Ausgabe können wir bei Titeln und Fußnoten Verlinkungen auf Internetseiten, Dateien oder Zellen innerhalb der Excel-Datei hinterlegen. Hierfür braucht es lediglich ein paar einfache Schlüsselwörter.
+
+::: {.callout-tip}
+# Beispiel
+
+```{r, eval = FALSE}
+dfMeinDatensatz <- dummy_data()
+
+# Wir legen uns eine temporäre Datei an, auf die wir zum Testen verlinken können.
+# In dem Beispiel, was unten folgt können Sie den Pfad + Dateinamen auch direkt
+# angeben, statt "&txtDatei".
+# Hinweis: Bei der Schreibweise mit "&" vorneweg nutzen wir die Möglichkeit den
+#          Inhalt des Objekts aufzulösen und den vollständigen Pfad einzusetzen.
+#          In SAS wird dies als "Makrovariable" bezeichnet, was wir noch im Kapitel
+#          zur Automatisierung kennenlernen werden.
+txtDatei <- tempfile(fileext = ".txt")
+writeLines("Dies ist ein Test.", con = txtDatei)
+
+# Hier werden Titel und Fußnoten lokal gesetzt. Sie tauchen nur in dieser Tabelle
+# auf. Probieren wir auch direkt mal die verschiednenen Verlinkungsmöglichkeiten
+# aus. Folgende Schlüsselbegriffe leiten eine Verlinkung ein:
+# - "link: <Hyperlink>": Verlinkt auf eine Internetseite
+# - "file: <Pfad>": Verlinkt auf eine Datei
+# - "cell: <Zelle>": Verlinkt auf eine Zelle im selben Tabellenblatt
+# - "cell: <Tabellenblatt>!<Zelle>": Verlinkt auf eine Zelle in einem anderen
+#                                    Tabellenblatt
+dfMeinDatensatz |>
+    frequencies(sex, means = TRUE, output = "excel",
+                titles     = c("Dies ist Überschrift Nummer 1",
+                               "Dies ist Überschrift Nummer 2 link: https://s3rdia.github.io/qol/reference/index.html",
+                               "Dies ist Überschrift Nummer 3 file: &txtDatei"),
+                footnotes  = c("Dies ist Fußnote Nummer 1 cell: W22",
+                               "Dies ist Fußnote Nummer 2",
+                               "Dies ist Fußnote Nummer 3 cell: means!B6"))
+
+# In der globalen Variante funktioniert dies genauso einfach
+set_titles("Dies ist Überschrift Nummer 1",
+           "Dies ist Überschrift Nummer 2 link: https://s3rdia.github.io/qol/reference/index.html",
+           "Dies ist Überschrift Nummer 3 file: &txtDatei")
+set_footnotes("Dies ist Fußnote Nummer 1 cell: W22",
+              "Dies ist Fußnote Nummer 2",
+              "Dies ist Fußnote Nummer 3")
+
+# Es werden nun wieder über alle Tabellen die Titel und Fußnoten wie angegeben gesetzt
+dfMeinDatensatz |> frequencies(sex, means = TRUE, output = "excel")
+dfMeinDatensatz |> crosstabs(state, education,    output = "excel")
+
+# Um dies wieder rückgängig zu machen, setzen wir die globalen Beschriftungen
+# wieder zurück.
+set_titles(NULL)
+set_footnotes(NULL)
+```
+:::
+
+<!-- ####################################################################### -->
+<!-- # Praxis                                                                -->
+<!-- ####################################################################### -->
+
+## Praxis
+
+::: {.callout-warning}
+# Übung
+
+:::: {.columns}
+::: {.column width="25%"}
+<div>
+<img src="../../Logo/jesters/fun.png" alt="fun" title="Np7mK1jH
+
+Spaß
+Ach, ist das nicht alles lustig und toll? Mir fallen noch so viele
+verrückte Sachen ein, die man machen könnte. Wenn man mir einfach nur
+mal den Steuerknüppel in die Hand geben würde, dann würde ich gar nicht
+mehr aufhören Witze zu machen. Zumindest würde ich erst dann aufhören,
+wenn mir selbst vor Lachen der Bauch so sehr schmerzt, dass ich nicht
+mehr kann. Aber die ganzen anderen Narren drücken immer ganz schön auf
+die Spaßbremse. Schön, dass ich wenigstens den Nerd zu einer Kooperation
+bewegen konnte. Da sieht man mal, was möglich ist, wenn man zusammenarbeitet."style="width:100%;">
+</div>
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+<br>
+
+Probieren Sie hier einfach mal fleißig aus und erstellen schöne, bunte Tabellen. Machen Sie sich vor allem mit dem Unterschied zwischen lokalem und [globalem](https://s3rdia.github.io/qol/reference/style_options.html) Stil vertraut und finden für sich heraus, welche Variante Ihnen am ehesten zusagt.
+:::
+::::
+:::
+
+<!-- ####################################################################### -->
+<!-- # Abschluss                                                             -->
+<!-- ####################################################################### -->
+
+## Abschließen
++-------------------+----------+
+| Lektion           | Uuy9I2at |
++-------------------+----------+
+| Übung             | Lq8sF2mT |
++-------------------+----------+

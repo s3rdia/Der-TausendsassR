@@ -1,0 +1,437 @@
+# Daten verknüpfen {.unnumbered}
+
+[Daten anhand von Schlüsselvariablen zu verknüpfen](https://s3rdia.github.io/qol/reference/multi_join.html) klingt zunächst nicht allzu kompliziert. Allerdings gibt es doch einige verschiedene Varianten, die man unterscheiden muss. Will man die Daten linksseitig, rechtsseitig oder beidseitig verknüpfen? Sollen zwei oder mehr Datensätze verknüpft werden? Sind die Schlüsselvariablen gleich oder unterschiedlich benannt? Sollen alle Datensätze anhand der gleichen oder unterschiedlichen Schlüsselvariablen zusammengespielt werden?
+
+All diese Varianten werden einem im Alltag schneller begegnen, als einem lieb ist. Daher gehen wir diese alle einmal Schritt für Schritt durch. Wir starten zunächst mit zwei Datensätzen und schauen uns erstmal an, welche Möglichkeiten wir haben Daten zu verknüpfen.
+
+<!-- ####################################################################### -->
+<!-- # Theorie                                                               -->
+<!-- ####################################################################### -->
+
+## Theorie
+
+::: {.callout-note}
+# Codeaufbau
+
+```{r, eval = FALSE}
+# Zum Verknüpfen von Daten geben wir die gewünschten Datensätze in einer Liste an.
+# Beim "on" Parameter geben wir ein oder mehrere Schlüsselvariablen an, anhand
+# welcher die Daten verknüpft werden sollen. "how" gibt dann an, in welcher Form
+# die Verknüpfung erfolgen soll.
+<Data Frame> <- multi_join(data_frames = list(<Data Frame>, <Data Frame>, ...),
+                           on          = c(<Variable>, <Variable>, ...),
+                           how         = "left"/"right"/"inner"/"full"/"outer"/
+                                          "left_inner"/"right_inner")
+```
+:::
+
+::: {.callout-tip}
+# Beispiel
+
+```{r, eval = FALSE}
+# Um die Verschiedenen Verknüpfungsmöglichkeiten zu verstehen, gucken wir uns
+# einfach mal an, was bei den verschiedenen Verknüpfungsmethoden herauskommt.
+# Wir erstellen dazu zwei minimale Spieldatensätze.
+dfTestDaten1 <- data.frame(Schlüssel = c(1, 1, 1, 2, 2, 2),
+                           a         = c("a", "a", "a", "a", "a", "a"))
+
+dfTestDaten2 <- data.frame(Schlüssel = c(2, 3),
+                           b         = c("b", "b"))
+
+# Dann lassen wir alle vorhandenen Möglichkeiten, Daten zu verknüpfen, einmal
+# durchlaufen und geben das jeweilige Ergebnis in der Konsole aus.
+vekJoinMethoden <- c("left", "right", "inner", "full", "outer", "left_inner", "right_inner")
+
+for (Methode in seq_along(vekJoinMethoden)){
+    # Wir listen beide oben erstellten Datensätze auf und geben bei "on" die Variable
+    # "Schlüssel" an. Wie man oben sehen kann, müssen die tatsächlich vorhandenen
+    # Schlüssel in dieser Variable in beiden Datensätzen nicht übereinstimmen.
+    # Es werden praktisch Schnittmengen gesucht und anhand der Verknüpfngsmethode
+    # letztlich entschieden, in welcher Form verknüpft wird.
+    print(multi_join(list(dfTestDaten1, dfTestDaten2),
+                     on  = "Schlüssel",
+                     how = vekJoinMethoden[[Methode]]))
+    print(paste0("- ", vekJoinMethoden[[Methode]]))
+}
+
+# Wenn man sich die Ergebnisse anguckt, lassen sich die einzelnen Methoden wie
+# folgt beschreiben:
+# - left:  Alle Fälle aus Datensatz 1 bleiben erhalten. Es werden Fälle aus Datensatz 2
+#          angespielt, wenn diese in den Schlüsselvariablen übereinstimmen.
+# - right: Alle Fälle aus Datensatz 2 bleiben erhalten. Es werden Fälle aus Datensatz 1
+#          angespielt, wenn diese in den Schlüsselvariablen übereinstimmen.
+# - inner: Aus beiden Datensätzen bleiben nur die Fälle erhalten, bei denen die
+#          Schlüsselvariablen übereinstimmen.
+# - full:  Alle Fälle aus beiden Datensätzen bleiben erhalten. Fälle mit identischen
+#          Schlüsselvariablen werden verknüpft.
+# - outer: Nur nicht verknüpfbare Fälle aus beiden Datensätzen bleiben erhalten.
+# - left_inner:  Nur nicht verknüpfbare Fälle aus Datensatz 1 bleiben erhalten.
+# - right_inner: Nur nicht verknüpfbare Fälle aus Datensatz 2 bleiben erhalten.
+```
+:::
+
+Die oben dargestellten Beispiele sollte man sich einmal in Ruhe angucken und sacken lassen. In den meisten Fällen wird man den left-join benutzen, weshalb wir uns in den folgenden Beispielen auch darauf beschränken. Testen Sie aber ruhig auch mal aus, was passiert, wenn man unterschiedliche Methoden verwendet.
+
+Ein Hinweis zu den inner-joins: Hierbei muss man immer etwas vorsichtig sein und genau wissen, was man tut, da diese im Grunde implizit Fälle aus den Basisdaten entfernen. Dies kann gewollt sein, um sich einen Selektionsschritt zu sparen, aber da man ein genaues Verständnis dieser Methode braucht, um das zu identifizieren, lohnt es sich lieber einen left-join zu nutzen und dann explizit zu selektieren.
+
+Werfen wir nun einen Blick darauf, wie man auch mehr als zwei [Datensätze anhand von mehreren Schlüsselvariablen zusammenspielen](https://s3rdia.github.io/qol/reference/multi_join.html) kann.
+
+::: {.callout-tip}
+# Beispiel
+
+```{r, eval = FALSE}
+# Wir bereiten zunächst ein paar fiktive Daten vor, die wir anschließend wieder
+# auf verschiedene Weisen zusammenspielen
+dfVoll       <- dummy_data(insert_na = FALSE)
+dfBasis      <- dfVoll |> keep(year, state, household_id, person_id, NUTS3, age)
+
+dfGeschlBild <- dfVoll |> keep(year, state, household_id, person_id, sex, education)
+
+dfEinkommen  <- dfVoll |> summarise_plus(class      = NUTS3,
+                                         values     = income,
+                                         statistics = "mean") |> drop_type_vars()
+
+dfGröße      <- dfVoll |> summarise_plus(class      = c(year, state, sex),
+                                         values     = body_height,
+                                         statistics = "mean") |> drop_type_vars()
+
+# Spielen wir die Daten erstmal nacheinander zusammen. Wir fangen an, in dem wir
+# die Angabe zu Geschlecht und Bildung pro Person an den Basisdatensatz anspielen.
+# Wir übergeben zunächst den Basisdatensatz in der Liste und an zweiter Stelle den,
+# mit den zusätzlichen Angaben. Da wir linksseitig anspielen, bleiben die Angaben des
+# ersten Datensatzes erhalten und die des zweiten werden angespielt. Es werden grundsätzlich
+# alle Merkmale des zweiten Datensatzes angespielt, die nicht zu den Schlüsselvariablen
+# gehören und nicht bereits im Basisdatensatz enthalten sind.
+dfVerknüpft <- multi_join(list(dfBasis, dfGeschlBild),
+                          on = c(year, state, household_id, person_id))
+
+# Vergleicht man nun den Basisdatensatz mit dem neu verknüpften, erkennt man, dass
+# zwei Variablen hinzugekommen sind, nämlich Geschlecht und Bildung. Als nächstes
+# spielen wir das durchschnittliche Einkommen auf NUTS3 Ebene hinzu. Gleiches Vorgehen,
+# wie eben, nur, dass wir dieses mal nur eine Schlüsselvariable benötigen. Als
+# Basisdatensatz nehmen wir dieses Mal den gerade frisch verknüpften Datensatz.
+dfVerknüpft2 <- multi_join(list(dfVerknüpft, dfEinkommen),
+                           on = NUTS3)
+
+# Zuletzt nehmen wir auch noch die durchschnittliche Körpergröße dazu und haben
+# damit alle Spieldatensätze verknüpft.
+dfVerknüpft3 <- multi_join(list(dfVerknüpft2, dfGröße),
+                           on = c(year, state, sex))
+
+# Die Verknüpfungen, die wir oben vorgenommen haben, haben das Prinzip veranschaulicht,
+# wie die einzelnen Datensätze nach und nach zusammenfinden. Damit nun die Funktion
+# ihrem Namen auch gerecht wird, machen wir das Ganze noch mal, nur diesmal alles
+# in einem Rutsch.
+dfVerknüpft4 <- multi_join(list(dfBasis, dfGeschlBild, dfEinkommen, dfGröße),  
+                           # Bei "on" geben wir für das erste Listenelement eine Liste
+                           # an, die wiederum die Verknüpfungsmerkmale pro Verknüpfung
+                           # mit den anderen Datensätzen enthält.
+                           on = list(dfBasis = list(c(year, state, household_id, person_id),  
+                                                    NUTS3,  
+                                                    c(year, state, sex)),
+                                     # Für die weiteren Datensätze werden die jeweiligen
+                                     # Verknüpfungsmerkmale angegeben.
+                                     dfGeschlBild = c(year, state, household_id, person_id),  
+                                     dfEinkommen  = NUTS3,  
+                                     dfGröße      = c(year, state, sex)))
+```
+:::
+
+Solange die Merkmale in allen Datensätzen gleich benannt sind, haben wir leichtes Spiel. Aber was tun, wenn die Schlüsselvariablen in den Datensätzen unterschiedlich benannt sind? Nun, dann spielen wir Sie genauso einfach anhand ihrer Merkmalsnamen zusammen, ganz ohne sie vorher umbenennen zu müssen. 
+
+::: {.callout-tip}
+# Beispiel
+
+```{r, eval = FALSE}
+# Wir bereiten dieselben Datensätze, wie zuvor vor, nur dass wir diesmal die Merkmale
+# zusätzlich umbenennen.
+dfVoll  <- dummy_data(insert_na = FALSE)
+dfBasis <- dfVoll |> keep(year, state, household_id, person_id, NUTS3, age)
+
+dfGeschlBild <- dfVoll |>
+    keep(year, state, household_id, person_id, sex, education) |> 
+    rename_multi("year"         = "Jahr",
+                 "state"        = "Land",
+                 "household_id" = "HHNr",
+                 "person_id"    = "PersNr")
+
+dfEinkommen <- dfVoll |>
+    summarise_plus(class      = NUTS3,
+                   values     = income,
+                   statistics = "mean") |>
+    drop_type_vars() |> 
+    rename_multi("NUTS3" = "Kreis")
+
+dfGröße <- dfVoll |>
+    summarise_plus(class      = c(year, state, sex),
+                   values     = body_height,
+                   statistics = "mean") |>
+    drop_type_vars() |> 
+    rename_multi("year"  = "ZEIT",
+                 "state" = "REGION",
+                 "sex"   = "GESCHLECHT")
+
+# Die einzelnen Varianten kennen wir bereits, gehen wir direkt zur Gesamtvariante über
+dfAndereNamen <- multi_join(list(dfBasis, dfGeschlBild, dfEinkommen, dfGröße),  
+                            # Für den Basisdatensatz geben wir bei "on" dieselben
+                            # Merkmale an, wie zuvor, da sich hier nichts verändert
+                            # hat.
+                            on = list(dfBasis = list(c(year, state, household_id, person_id),  
+                                                     NUTS3,  
+                                                     c(year, state, sex)),
+                                      # Und hier schreiben wir strukturell auch
+                                      # alles gleich auf, nur dass wir die anderen
+                                      # Merkmalsnamen angeben. So einfach kann es sein.
+                                      dfGeschlBild = c(Jahr, Land, HHNr, PersNr),  
+                                      dfEinkommen  = Kreis,  
+                                      dfGröße      = c(ZEIT, REGION, GESCHLECHT)))
+```
+:::
+
+<!-- ####################################################################### -->
+<!-- # Praxis                                                                -->
+<!-- ####################################################################### -->
+
+## Praxis
+
+::: {.callout-warning}
+# Übung
+
+:::: {.columns}
+::: {.column width="25%"}
+![](../../Logo/challenge2.png)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+<br>
+
+Dann schauen wir doch mal, was wir alles miteinander verknüpft bekommen. Bei jeder der folgenden Aufgaben müssen Sie sich die Daten zur [Verknüpfung](https://s3rdia.github.io/qol/reference/multi_join.html) selbst erzeugen.
+
+Der Basisdatensatz wird mit `dummy_data(insert_na = FALSE)` erzeugt. Verknüpfen Sie folgende Informationen mit dem Basisdatensatz:
+
+* Das maximale Körpergewicht pro Jahr.
+* Die Median-Ausgaben je Geschlecht und Bildungsstand.
+* Das durchschnittliche Alter pro Bundesland und Einkommensgruppe.
+* Und zu guter Letzt, machen Sie das alles noch mal, nur dieses mal in einem Rutsch.
+
+Herausforderung:
+
+Gegeben ist `dummy_data(100, insert_na = FALSE)`. Es soll wieder das maximale Körpergewicht pro Jahr angespielt werden. Hierbei sind Sie frei in der Erstellung. Für die Verknüpfung gilt folgende Regel: Es dürfen keine(!) Funktionen genutzt werden, lediglich [Schleifen](../12. Automatisierung/Schleifen Vol. 1.qmd) sind erlaubt.
+:::
+::::
+:::
+
+::: {.callout-warning collapse=true}
+# Lösung
+
+:::: {.columns}
+::: {.column width="25%"}
+<br>
+
+![](../../Logo/open arms.png)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+```{r, eval = FALSE}
+dfBasis <- dummy_data(insert_na = FALSE)
+
+################################################################################
+# Maximales Körpergewicht pro Jahr
+################################################################################
+
+# Zunächst bilden wir uns den zu verknüpfenden Datensatz, wie es oben in den
+# Beispielen bereits passiert ist.
+dfGewicht <- dfBasis |> summarise_plus(class      = year,
+                                       values     = body_weight,
+                                       statistics = "max") |> drop_type_vars()
+
+# Die Verknüpfung selber funktioniert dann so simpel, wie sie nur sein kann.
+# Datensätze in der richtigen Reihenfolge angeben, Schlüsselvariable angeben und
+# los gehts.
+dfBasisGewicht <- multi_join(list(dfBasis, dfGewicht),
+                             on = year)
+
+################################################################################
+# Median-Ausgaben je Geschlecht und Bildungsstand
+################################################################################
+
+# Erst wieder den Datensatz mit den zu verknüpfenden Informationen erstellen
+dfAusgaben <- dfBasis |> summarise_plus(class      = c(sex, education),
+                                        values     = expenses,
+                                        statistics = "median") |> drop_type_vars()
+
+# Anschließend erfolgt die Verknüpfung, wie in der Aufgabe zuvor, nur dass wir
+# diesmal statt einer einzelnen Variable einen Variablenvektor nutzen. Wie sie
+# vielleicht bemerkt haben, gleichen sich die Merkmale im "class" Parameter von
+# "summarise_plus" und dem "on" Parameter von "multi_join". Dies ist nicht immer
+# der Fall, manchmal kann man diese Parallele aber auch als Faustformel nehmen:
+# Wonach man aggregiert, danach spielt man auch wieder zusammen.
+dfBasisMedian <- multi_join(list(dfBasis, dfAusgaben),
+                            on = c(sex, education))
+
+################################################################################
+# Durchschnittliches Alter pro Bundesland und Einkommensgruppe
+################################################################################
+
+# Sie wissen, wie der Hase läuft. Dies ist eine reine Wiederholung der vorherigen
+# Aufgabe.
+dfAlter <- dfBasis |> summarise_plus(class      = c(state, income_class),
+                                     values     = age,
+                                     statistics = "mean") |> drop_type_vars()
+
+dfBasisAlter <- multi_join(list(dfBasis, dfAlter),
+                           on = c(state, income_class))
+
+################################################################################
+# Alles in einem Rutsch
+################################################################################
+
+# Nun also nicht nacheinander in Einzelschritten, sondern in einem Schritt.
+# Wir geben die Datensätze von den vorherigen Aufgaben alle nacheinander in einer
+# Liste an.
+dfAlleZusammen <- multi_join(list(dfBasis, dfGewicht, dfAusgaben, dfAlter),  
+                             # Bei "on" geben wir als erstes eine Liste mit den
+                             # Schlüsselmerkmalen pro Verknüpfung für den Basisdatensatz
+                             # an, in der Reihenfolge der Verknüpfungen.
+                             on = list(dfBasis = list(year,  
+                                                      c(sex, education),  
+                                                      c(state, income_class)),
+                                       # Anschließend noch für die zu verknüpfenden
+                                       # Datensätze die jeweiligen Schlüsselmerkmale
+                                       # angeben.
+                                       dfGewicht  = year,  
+                                       dfAusgaben = c(sex, education),  
+                                       dfAlter    = c(state, income_class)))
+```
+:::
+::::
+:::
+
+<!-- ####################################################################### -->
+<!-- # Zusätzlich                                                            -->
+<!-- ####################################################################### -->
+
+::: {.callout-note}
+# Was meinen Sie?
+
+Kriegen wir SAS und R glücklich miteinander verknüpft? Vereint bis in alle Ewigkeit oder bis dass die Funktion in der nächsten Lektion beide wieder scheidet?
+
+[![](../../Logo/artwork/wedding.png){fig-align="center"}](https://youtu.be/SidxJz94Svs?list=RDSidxJz94Svs&t=40 "Kj7sF3vP")
+
+Lassen Sie sich einfach mal die syntaktische Romantik im Kopf zergehen, die wir hier kreieren könnten, wenn ein Programm zum anderen sagt:
+
+Lass mich der Programmcode sein, der Deine leere Syntax füllt.\
+Lass mich die [Funktion](../12. Automatisierung/Eigene Funktionen.qmd) sein, die Deinen Programmcode automatisiert und Dich vor Kopierfehlern bewahrt.\
+Wenn Du eine Funktion wärst, dann lass mich der einzige Parameter sein, der Dein Herz erobert.\
+Wenn Du eine [for-Schleife](../12. Automatisierung/Schleifen Vol. 1.qmd) wärst, lass mich Dein Iterator sein, damit ich all die schönen Momente mit Dir immer wieder aufs neue erleben kann.\
+Ich wünschte unsere gemeinsame Schleife durchs Leben würde als [while(TRUE)](../12. Automatisierung/Schleifen Vol. 1.qmd) laufen.\
+Wenn Du ein [Streudiagramm](../11. Grafiken/Grafiken.qmd) wärst, dann lass mich die Trendlinie sein, die Deine Punkte ordnet.\
+Lass mich der fehlende Wert in Deiner [Tabelle](../08. Individuelle Tabellen/Individuelle Tabellen.qmd) sein.\
+Wenn Du die Primärsperrung bist, lass mich Dein sekundärer Sperrpartner sein.\
+Lass mich der Datensatz sein, der an Deinen angespielt wird, um ihn zu komplettieren.\
+Lass mich der [Kommentar](../01. Grundlagen/Kommentare.qmd) in Deinem Programmcode sein, der Dich auch Jahre später noch abholt.\
+Lass mich das fehlende Komma sein, dass Deinen Programmcode zum Laufen bringt.\
+Lass mich das [Paket](../01. Grundlagen/Pakete installieren und laden.qmd) sein, das Dein Leben mit neuen Funktionen bereichert.\
+Lass mich Dein Support sein, der all die Bugs behebt.\
+Lass mich all die Objekte sein, die Deinen Speicher füllen.\
+Und lass mich auch der Garbage Collector sein, der Dich von allen Sorgen befreit.\
+
+Ich sags jetzt einfach so, wie es ist: [Ich liebe Dich](https://www.youtube.com/watch?v=gYpql5JdjGE).
+:::
+
+<!-- ####################################################################### -->
+<!-- # Herausforderung                                                       -->
+<!-- ####################################################################### -->
+
+### Herausforderung
+
+::: {.callout-tip collapse=true}
+# Tipps
+
+:::: {.columns}
+::: {.column width="25%"}
+![](../../Logo/grumpy.png)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+<br>
+Immer diese blöden [Schleifen](../12. Automatisierung/Schleifen Vol. 1.qmd). Und jetzt werden einem auch noch alle Funktionen weggenommen! Warum macht man sich eigentlich die Mühe und lernt den ganzen Kram, nur um dann wieder alles weggenommen zu bekommen!? Naja, gehen wir das Ganze mal logisch an. Den einen Datensatz muss ich von oben nach unten durchgucken und dann immer für jeden Fall im anderen Datensatz nachschlagen, welchen Wert ich zuordnen muss. Das kriege ich schon hin, wäre doch gelacht!
+:::
+::::
+:::
+
+::: {.callout-note collapse=true}
+# Blaupause
+
+:::: {.columns}
+::: {.column width="25%"}
+![](../../Logo/counting.png)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+<br>
+Die Aufgabe ist mit zwei kleinen, ineinander verschachtelten Schleifen gelöst. Die äußere Schleife durchläuft alle Zeilen im Basisdatensatz. Die innere Schleife läuft für jede Zeile des Basisdatensatzes und guckt im zu verknüpfenden Datensatz das aktuelle Jahr nach und weist aus der gefundenen Zeile den Wert für das Gewicht zu.
+:::
+::::
+:::
+
+::: {.callout-important collapse=true}
+# Lösung
+
+:::: {.columns}
+::: {.column width="25%"}
+
+![](../../Logo/hurray2.png)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+```{r, eval = FALSE}
+dfBasis   <- dummy_data(100, insert_na = FALSE)  
+dfGewicht <- dfBasis |> summarise_plus(class      = year,  
+                                       values     = body_weight,  
+                                       statistics = "max")  
+  
+# Neue Spalte im Basisdatensatz vorbereiten  
+dfBasis[["GewichtMax"]] <- NA  
+  
+# Die Daten werden nun mit zwei ineinander verschachtelten Schleifen zusammengespielt.
+# Die äußere Schleife durchläuft alle Zeilen im Basisdatensatz.
+for (i in 1:100){  
+    JahrBasis <- dfBasis[["year"]][i]  
+  
+    # Die innere Schleife durchläuft den zu verknüpfenden Datensatz und guckt,
+    # anhand der Schlüsselvariable an welcher Stelle sich der zu verknüpfende Wert
+    # befindet. Der Spieldatensatz enthält bei ausreichender Fallzahl fünf Jahre,
+    # daher haben wir hier bei den Aggregatdaten maximal fünf Iterationen.
+    for (j in 1:5){
+        # Wenn das aktuelle Jahr aus dem Basisdatensatz im zu verknüpfenden gefunden
+        # wurde, dann wird der Gewichtswert zugewiesen. Die Schleife wird anschließend
+        # abgebrochen, da der eindeutig zuzuordnende Wert bereits gefunden wurde.
+        if (dfGewicht[["year"]][j] == JahrBasis){  
+            dfBasis[["GewichtMax"]][i] <- dfGewicht[["body_weight_max"]][j]  
+            break
+        }  
+    }  
+}
+```
+:::
+::::
+:::
+
+<!-- ####################################################################### -->
+<!-- # Abschluss                                                             -->
+<!-- ####################################################################### -->
+
+## Abschließen
++-------------------+----------+
+| Lektion           | RyGS6m3L |
++-------------------+----------+
+| Übung             | bX6vN3mK |
++-------------------+----------+
+| Herausforderung   | mB7wN2xK |
++-------------------+----------+

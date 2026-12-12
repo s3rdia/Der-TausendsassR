@@ -1,0 +1,14 @@
+# EINFÜHRUNG {.unnumbered}
+
+Herzlich willkommen beim TausendsassR! Dieses Projekt soll Ihnen Schritt für Schritt dabei helfen, sich eigenständig in den R-Code einzufinden. Von den einfachsten Grundlagen bis hin zu komplexeren Auswertungen ist hoffentlich für jeden etwas dabei.
+
+R bietet als Open Source Programm manigfaltige Möglichkeiten, um ans Ziel zu kommen, weshalb es niemals möglich sein wird, das komplette Spektrum an Möglichkeiten in einer Unterlage abzubilden. Dieses Dokument befasst sich daher speziell mit dem Paket [Quality of Life (qol)](https://s3rdia.github.io/qol/), welches bestimmte Funktionsweisen und Konzepte aus SAS adaptiert.\
+Wer bereits Erfahrungen mit SAS hat, sollte den [ein](https://s3rdia.github.io/qol/articles/SAS_compare.html) oder [anderen](https://s3rdia.github.io/qol/articles/further_compare.html) Wiedererkennungswert haben. Und wer noch keine Erfahrungen mit SAS hat, lernt vielleicht noch eine andere Perspektive kennen, mit Daten umzugehen. Darüber hinaus werden einige Funktionsweisen aus Base R genutzt.
+
+Alle Programme nutzen als Datengrundlage kleine [Spieldatensätze](../02. Data Frame Grundlagen/Spieldaten erstellen.qmd), die in diesem Projekt generiert werden, so dass jeder die Programmschritte auch selber am eigenen PC nachstellen kann. Die in den Programmen angegebenen Codebeispiele sind komplett lauffähig, so dass man sich deren Ergebnisse direkt am eigenen Bildschirm angucken und nachvollziehen kann.
+
+Zu Beginn gucken wir erstmal, wie diese Unterlage und R ticken. Darüber hinaus gibt es ein paar Tipps, wie man direkt von Anfang an eigene Projekte und den zugehörigen Code [sauber](../00. Einführung/Lesbarkeit des Codes erhöhen.qmd) und [strukturiert](../00. Einführung/Projekte strukturieren.qmd) aufbaut, damit man sich auch Jahre später noch darin zurechtfindet. Das zukünftige Ich soll schließlich gut auf das Ich der Vergangenheit zu sprechen sein.
+
+Legen wir los?
+
+![](../../Logo/anticipation.png){fig-align="center" width=60%}

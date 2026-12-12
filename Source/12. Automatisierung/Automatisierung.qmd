@@ -1,0 +1,11 @@
+# AUTOMATISIERUNG {.unnumbered}
+
+Automatisierung, [Makrovariablen](Makrovariablen.qmd), [Schleifen](Schleifen Vol. 1.qmd), [eigene Funktionen](Eigene Funktionen.qmd), alles Begriffe, bei denen viele Leute sofort abschalten, [die Beine in die Hand nehmen und wegrennen](https://youtu.be/YjhFx1lHfOw?t=18 "HZ3xijad"). Dabei ist das alles gar nicht so schlimm. Automatisierung fängt beispielsweise schon damit an, dass man [eine Jahreszahl in ein Objekt schreibt](Globale Konstanten.qmd) und statt zehnmal in seiner Syntax die Jahreszahl zu wiederholen, übergibt man einfach nur das Objekt. Der Effekt: Man muss nur einmal am Anfang die Jahreszahl anpassen und schon wird die neue Jahreszahl durch das Objekt automatisch an andere Programmteile weitergegeben. Spart Zeit und reduziert Fehlerquellen.
+
+Genauso können mittels [Schleifen](Schleifen Vol. 1.qmd) bestimmte Programmteile wiederholt werden, statt sie mehrfach zu kopieren und manuell anzupassen. Statt hunderte unübersichtliche Codezeilen, braucht man nur ein paar betreuen und sagt ganz einfach: "Und jetzt mach dasselbe, nur 100 mal".
+
+Oder [eigene Funktionen](Eigene Funktionen.qmd), das klingt doch schon wie Astrophysik. Weit gefehlt. Vielleicht ist dies sogar eine der einfachsten Lektionen in der ganzen Unterlage. Einfach über einen bestehenden Code ein Schlüsselwort drüber schreiben und zwei geschweifte Klammern um den Code setzen, fertig. Klingt das kompliziert?
+
+Sie werden feststellen, dass die Lektionen in diesem Kapitel verhältnismäßig unspektakulär sind. Schließlich haben wir es hier nicht mit dunkler Magie zu tun, die nur die höchsten Magier des fünften Ranges wirken können, sondern mit einfachen Mechanismen, die man anfänglich vielleicht nur etwas genauer durchdenken muss. Wenn wir mit diesem Kapitel durch sind werden Sie sicherlich den ein oder anderen Automatismus für sich gewonnen haben.
+
+![](../../Logo/automation.png){fig-align="center" width=60%}

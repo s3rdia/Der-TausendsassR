@@ -1,0 +1,2364 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="de" xml:lang="de"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.9.38">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>Daten transponieren – Der TausendsassR</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../">
+<link href="../../Source/06. Daten verknüpfen und trennen/Daten verknüpfen und trennen.html" rel="next">
+<link href="../../Source/05. Daten verarbeiten/Daten aggregieren Vol. 2.html" rel="prev">
+<script src="../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-33269adcf1721b81efc5ea7fcfe7f0ee.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-dark-5a2acb6f4ed5aeb23a104ba421924b87.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-33269adcf1721b81efc5ea7fcfe7f0ee.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../site_libs/bootstrap/bootstrap-084849978f59e5459d88355db7a5825a.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-dark-6543a3a16633bf497acda7ba08891a42.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../site_libs/bootstrap/bootstrap-084849978f59e5459d88355db7a5825a.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "Keine Treffer",
+    "search-matching-documents-text": "Treffer",
+    "search-copy-link-title": "Link in die Suche kopieren",
+    "search-hide-matches-text": "Zusätzliche Treffer verbergen",
+    "search-more-match-text": "weitere Treffer in diesem Dokument",
+    "search-more-matches-text": "weitere Treffer in diesem Dokument",
+    "search-clear-button-title": "Zurücksetzen",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Abbrechen",
+    "search-submit-button-title": "Abschicken",
+    "search-label": "Suchen"
+  }
+}</script>
+<style>
+p { text-align: justify; }
+</style>
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+  const main = document.querySelector("main.content");
+  if (!main) return;
+  const paragraphs = main.querySelectorAll("p");
+  for (const p of paragraphs) {
+    // Skip paragraphs inside the title block, image captions, or callouts
+    if (p.closest("#title-block-header, .quarto-title-block, figcaption, .callout")) continue;
+    // Skip paragraphs that contain only images and no real text
+    if (p.textContent.trim().length > 0) {
+      p.classList.add("dropcap");
+      break; // Stop after styling the very first text paragraph
+    }
+  }
+});
+</script>
+
+
+<link rel="stylesheet" href="../../style.css">
+</head>
+
+<body class="nav-sidebar floating quarto-light"><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+      // Hack to workaround the fact that safari doesn't
+      // properly recolor the scrollbar when toggling (#1455)
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        window.scrollTo(0, 1);
+        setTimeout(() => {
+          window.scrollTo(0, 0);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const queryPrefersDark = window.matchMedia('(prefers-color-scheme: dark)');
+    const darkModeDefault = queryPrefersDark.matches;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    queryPrefersDark.addEventListener("change", e => {
+      if(window.localStorage.getItem("quarto-color-scheme") !== null)
+        return;
+      const alternate = e.matches
+      toggleColorMode(alternate);
+      localAlternateSentinel = e.matches ? 'alternate' : 'default'; // this is used alongside local storage!
+      toggleGiscusIfUsed(alternate, darkModeDefault);
+    });
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Seitenleiste umschalten" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../../Source/05. Daten verarbeiten/Daten verarbeiten.html">DATEN VERARBEITEN</a></li><li class="breadcrumb-item"><a href="../../Source/05. Daten verarbeiten/Daten transponieren.html">Daten transponieren</a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Seitenleiste umschalten" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Suchen" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="../../">Der TausendsassR</a> 
+        <div class="sidebar-tools-main">
+    <a href="https://github.com/s3rdia/Der-TausendsassR" title="Source Code" class="quarto-navigation-tool px-1" aria-label="Source Code"><i class="bi bi-github"></i></a>
+  <a href="" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Dunkelmodus umschalten"><i class="bi"></i></a>
+</div>
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Suchen"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">MANEGE FREI</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/99. Sonstiges/Vorspiel.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">VORSPIEL</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../../Source/00. Einführung/Einführung.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">EINFÜHRUNG</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="false" aria-label="Abschnitt umschalten">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/00. Einführung/Das wichtigste zuerst.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Das wichtigste zuerst</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/00. Einführung/Von Buchstaben und Sätzen.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Von Buchstaben und Sätzen</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/00. Einführung/Probleme lösbar machen.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Probleme lösbar machen</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/00. Einführung/Wissenswertes.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Wissenswertes</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/00. Einführung/Open Source Charakter.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Open Source Charakter</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/00. Einführung/Credo.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Credo</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/00. Einführung/Projekte strukturieren.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Projekte strukturieren</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/00. Einführung/Lesbarkeit des Codes erhöhen.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Lesbarkeit des Codes erhöhen</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/00. Einführung/Namenskonventionen.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Namenskonventionen</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/00. Einführung/Numerische Werte.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Numerische Werte</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/00. Einführung/Funktionsparameter.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Funktionsparameter</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../../Source/01. Grundlagen/Grundlagen.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">GRUNDLAGEN</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="false" aria-label="Abschnitt umschalten">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/01. Grundlagen/Pakete installieren und laden.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Pakete installieren und laden</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/01. Grundlagen/Ich will ein Spiel spielen.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Ich will ein Spiel spielen</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/01. Grundlagen/Hilfe.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Hilfe</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/01. Grundlagen/Objekttypen.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Objetktypen</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/01. Grundlagen/Operatoren.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Operatoren</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/01. Grundlagen/Kommentare.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Kommentare</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../../Source/02. Data Frame Grundlagen/Data Frame Grundlagen.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">DATA FRAME GRUNDLAGEN</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="false" aria-label="Abschnitt umschalten">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-3" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/02. Data Frame Grundlagen/Leeren Data Frame anlegen.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Leeren Data Frame anlegen</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/02. Data Frame Grundlagen/Mehrere Beobachtungen anlegen.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Mehrere Beobachtungen anlegen</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/02. Data Frame Grundlagen/Neue Variablen anlegen.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Neue Variablen anlegen</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/02. Data Frame Grundlagen/Rechenoperationen.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Rechenoperationen</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/02. Data Frame Grundlagen/Variablentypen umwandeln.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Variablentypen umwandeln</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/02. Data Frame Grundlagen/Spieldaten erstellen.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Spieldaten erstellen</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/02. Data Frame Grundlagen/Variablennamen anzeigen.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Variablennamen anzeigen</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/02. Data Frame Grundlagen/Variablen selektieren.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Variablen selektieren</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/02. Data Frame Grundlagen/Variablen umbenennen.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Variablen umbenennen</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/02. Data Frame Grundlagen/Werte runden.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Werte runden</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/02. Data Frame Grundlagen/Bedingungen Vol. 1.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Bedingungen Vol. 1</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/02. Data Frame Grundlagen/Bedingungen Vol. 2.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Bedingungen Vol. 2</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/02. Data Frame Grundlagen/Daten filtern.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Daten filtern</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/02. Data Frame Grundlagen/Datendateien speichern und öffnen.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Datendateien speichern und öffnen</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../../Source/03. Data Frame Fortgeschrittene/Data Frame Fortgeschrittene.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">DATA FRAME FORTGESCHRITTENE</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="false" aria-label="Abschnitt umschalten">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-4" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/03. Data Frame Fortgeschrittene/Anzahl der Variablen und Fälle.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Anzahl der Variablen und Fälle</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/03. Data Frame Fortgeschrittene/Laufende Nummer.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Laufende Nummer</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/03. Data Frame Fortgeschrittene/Variablen sortieren.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Variablen sortieren</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/03. Data Frame Fortgeschrittene/Werte merken.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Werte merken</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/03. Data Frame Fortgeschrittene/Erste und letzte Fälle markieren.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Erste und letzte Fälle markieren</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/03. Data Frame Fortgeschrittene/Zufallszahlen.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Zufallszahlen</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/03. Data Frame Fortgeschrittene/Variablenname als Text.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Variablenname als Text</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/03. Data Frame Fortgeschrittene/Bedingungen Vol. 3.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Bedingungen Vol. 3</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../../Source/10. Textvariablen/Textvariablen.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">TEXTVARIABLEN</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="false" aria-label="Abschnitt umschalten">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-5" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/10. Textvariablen/Anzahl der Zeichen.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Anzahl der Zeichen</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/10. Textvariablen/Groß- und Kleinschreibung.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Groß- und Kleinschreibung</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/10. Textvariablen/Leerzeichen entfernen.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Leerzeichen entfernen</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/10. Textvariablen/In Zeichenkette suchen.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">In Zeichenkette suchen</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/10. Textvariablen/Suchen und ersetzen.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Suchen und ersetzen</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/10. Textvariablen/Mehrere Variablen als String verbinden.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Mehrere Variablen als String verbinden</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/10. Textvariablen/Teile von Zeichenketten.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Teile von Zeichenketten</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../../Source/09. Daten einlesen und exportieren/Daten einlesen und exportieren.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">DATEN EINLESEN UND EXPORTIEREN</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" role="navigation" aria-expanded="false" aria-label="Abschnitt umschalten">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-6" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/09. Daten einlesen und exportieren/Daten exportieren.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Daten exportieren</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/09. Daten einlesen und exportieren/Export mit Stil.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Export mit Stil</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/09. Daten einlesen und exportieren/Pfade und Dateien erfassen.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Pfade und Dateien erfassen</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/09. Daten einlesen und exportieren/Daten importieren.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Daten importieren</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../../Source/04. Formate/Formate.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">FORMATE</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-7" role="navigation" aria-expanded="false" aria-label="Abschnitt umschalten">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-7" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/04. Formate/Formate anlegen.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Formate anlegen</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/04. Formate/Multilabel.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Multilabel</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/04. Formate/Schlüsselbegriffe.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Schlüsselbegriffe</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/04. Formate/Rekodierung.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Rekodierung</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../../Source/05. Daten verarbeiten/Daten verarbeiten.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">DATEN VERARBEITEN</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-8" role="navigation" aria-expanded="true" aria-label="Abschnitt umschalten">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-8" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/05. Daten verarbeiten/Fälle sortieren.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Fälle sortieren</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/05. Daten verarbeiten/Daten aggregieren Vol. 1.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Daten aggregieren Vol. 1</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/05. Daten verarbeiten/Daten aggregieren Vol. 2.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Daten aggregieren Vol. 2</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/05. Daten verarbeiten/Daten transponieren.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text">Daten transponieren</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../../Source/06. Daten verknüpfen und trennen/Daten verknüpfen und trennen.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">DATEN VERKNÜPFEN UND TRENNEN</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-9" role="navigation" aria-expanded="false" aria-label="Abschnitt umschalten">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-9" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/06. Daten verknüpfen und trennen/Daten stapeln.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Daten stapeln</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/06. Daten verknüpfen und trennen/Daten verknüpfen.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Daten verknüpfen</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/06. Daten verknüpfen und trennen/Daten in mehrere Dateien aufteilen.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Daten in mehrere Dateien aufteilen</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../../Source/07. Einfache Tabellen/Einfache Tabellen.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">EINFACHE TABELLEN</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-10" role="navigation" aria-expanded="false" aria-label="Abschnitt umschalten">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-10" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/07. Einfache Tabellen/Verteilungen.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Verteilungen</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/07. Einfache Tabellen/Einfache Häufigkeiten1.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Einfache Häufigkeiten</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/07. Einfache Tabellen/Kreuztabellen1.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Kreuztabellen</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/07. Einfache Tabellen/Excel Ausgabe1.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Excel Ausgabe</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../../Source/08. Individuelle Tabellen/Individuelle Tabellen.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">INDIVIDUELLE TABELLEN</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-11" role="navigation" aria-expanded="false" aria-label="Abschnitt umschalten">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-11" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/08. Individuelle Tabellen/Einfache Häufigkeiten2.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Einfache Häufigkeiten</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/08. Individuelle Tabellen/Kreuztabellen2.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Kreuztabellen</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/08. Individuelle Tabellen/Prozentuierung Vol. 1.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Prozentuierung Vol. 1</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/08. Individuelle Tabellen/Prozentuierung Vol. 2.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Prozentuierung Vol. 2</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/08. Individuelle Tabellen/Individuelle Berechnungen.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Individuelle Berechnungen</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/08. Individuelle Tabellen/Mehr Übersichtlichkeit.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Mehr Übersichtlichkeit</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/08. Individuelle Tabellen/Heatmaps.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Heatmaps</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/08. Individuelle Tabellen/Excel Ausgabe2.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Excel Ausgabe</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../../Source/11. Grafiken/Grafiken.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">GRAFIKEN</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-12" role="navigation" aria-expanded="false" aria-label="Abschnitt umschalten">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-12" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/11. Grafiken/Diagramme erstellen.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Diagramme erstellen</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/11. Grafiken/Optische Anpassungen.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Optische Anpassungen</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/11. Grafiken/Eigenes Farbschema erstellen.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Eigenes Farbschema erstellen</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/11. Grafiken/Textfelder und Formen.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Textfelder und Formen</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/11. Grafiken/Interaktive Grafiken.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Interatkive Grafiken</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../../Source/12. Automatisierung/Automatisierung.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">AUTOMATISIERUNG</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-13" role="navigation" aria-expanded="false" aria-label="Abschnitt umschalten">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-13" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/12. Automatisierung/Makrovariablen.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Makrovariablen</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/12. Automatisierung/Globale Konstanten.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Globale Konstanten</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/12. Automatisierung/Arbeitsspeicher leeren.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Arbeitsspeicher leeren</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/12. Automatisierung/Bedingungen Vol. 4.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Bedingungen Vol. 4</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/12. Automatisierung/Schleifen Vol. 1.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Schleifen Vol. 1</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/12. Automatisierung/Schleifen Vol. 2.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Schleifen Vol. 2</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/12. Automatisierung/Schleifen Vol. 3.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Schleifen Vol. 3</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/12. Automatisierung/Eigene Funktionen.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Eigene Funktionen</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/12. Automatisierung/Master Datei.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Master Datei</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a href="../../Source/13. Der Vorhang/Der Vorhang.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">DER VORHANG</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-14" role="navigation" aria-expanded="false" aria-label="Abschnitt umschalten">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-14" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../Source/13. Der Vorhang/Der Vorhang2.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">???</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Inhaltsverzeichnis</h2>
+   
+  <ul>
+  <li><a href="#theorie" id="toc-theorie" class="nav-link active" data-scroll-target="#theorie">Theorie</a></li>
+  <li><a href="#praxis" id="toc-praxis" class="nav-link" data-scroll-target="#praxis">Praxis</a>
+  <ul class="collapse">
+  <li><a href="#herausforderung-1" id="toc-herausforderung-1" class="nav-link" data-scroll-target="#herausforderung-1">Herausforderung 1</a></li>
+  <li><a href="#herausforderung-2" id="toc-herausforderung-2" class="nav-link" data-scroll-target="#herausforderung-2">Herausforderung 2</a></li>
+  </ul></li>
+  <li><a href="#abschließen" id="toc-abschließen" class="nav-link" data-scroll-target="#abschließen">Abschließen</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../../Source/05. Daten verarbeiten/Daten verarbeiten.html">DATEN VERARBEITEN</a></li><li class="breadcrumb-item"><a href="../../Source/05. Daten verarbeiten/Daten transponieren.html">Daten transponieren</a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title">Daten transponieren</h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p><a href="https://s3rdia.github.io/qol/reference/transpose_plus.html">Transponieren</a> ist eigentlich schnell erklärt: Was vorher in den Zeilen stand wird nun in die Spalten geschrieben und umgekehrt. Was sich hier so leicht anhört ist aber gedanklich eine der schwierigsten Operationen, die man durchführen kann, weil mehrere Dinge gleichzeitig passieren:</p>
+<ul>
+<li>Daten werden <a href="../../Source/05. Daten verarbeiten/Daten aggregieren Vol. 1.html">aggergiert</a>.</li>
+<li><a href="../../Source/02. Data Frame Grundlagen/Neue Variablen anlegen.html">Neue Variablen werden angelegt</a> und <a href="../../Source/02. Data Frame Grundlagen/Variablen selektieren.html">alte entfernt</a>.</li>
+<li><a href="../../Source/02. Data Frame Grundlagen/Daten filtern.html">Zeilen werden entfernt</a> oder <a href="../../Source/02. Data Frame Grundlagen/Mehrere Beobachtungen anlegen.html">hinzugefügt</a>.</li>
+</ul>
+<p>Im Grunde haben wir all diese Operationen – verteilt über mehrere Lektionen – bereits schonmal durchgeführt. Bisher separat, jetzt alles auf einmal. Warum sollte man aber überhaupt transponieren? Der Schritt lohnt sich immer dann, wenn man mit einer anderen Datenstruktur bestimmte Operationen leichter durchführen kann. Meine Faustformel ist: Rechnen – z.B. Prozente – lässt sich immer einfacher, wenn Variablenausprägungen nebeneinander, statt untereinander im Datensatz stehen. Für alles andere ist es leichter, wenn die Variablenausprägungen untereinander stehen.</p>
+<p>Heißt: Wenn möglich, präferieren Sie eine <code>lange</code> Datensatzform, anstatt eine <code>weite</code>. Das ist übrigens auch ein Grund, warum <a href="https://s3rdia.github.io/qol/reference/summarise_plus.html">summarise_plus</a> in der Lage ist Prozente innerhalb einer Variablengruppe direkt zu berechnen, eben um den Schritt der Transponierung zu sparen.</p>
+<p>Schauen wir uns das Ganze jetzt einmal in Codeform an. Wir beginnen mit der Variante <code>lang nach weit</code>. Unsere bisher genutzten <a href="../../Source/02. Data Frame Grundlagen/Spieldaten erstellen.html">Dummy Daten</a> sind in <code>langer</code> Form, Merkmalsaurpägungen stehen also untereinander. Nun versuchen wir das zu ändern.</p>
+<!-- ####################################################################### -->
+<!-- # Theorie                                                               -->
+<!-- ####################################################################### -->
+<section id="theorie" class="level2">
+<h2 class="anchored" data-anchor-id="theorie">Theorie</h2>
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Hinweis</span>Codeaufbau
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Merkmalsausprägungen von "lang" nach "weit" transponieren</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="sc">&lt;</span>Data Frame<span class="sc">&gt;</span> <span class="er">&lt;</span><span class="sc">-</span> <span class="er">&lt;</span>Data Frame<span class="sc">&gt;</span> <span class="er">|&gt;</span> <span class="fu">transpose_plus</span>(<span class="at">preserve =</span> <span class="fu">c</span>(<span class="sc">&lt;</span>Variable<span class="sc">&gt;</span>, <span class="sc">&lt;</span>Variable<span class="sc">&gt;</span>, ...),</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>                                               <span class="at">pivot    =</span> <span class="fu">c</span>(<span class="st">"&lt;Variable&gt;"</span>, <span class="st">"&lt;Variable&gt;"</span>, ...),</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>                                               <span class="at">values   =</span> <span class="fu">c</span>(<span class="sc">&lt;</span>Variable<span class="sc">&gt;</span>, <span class="sc">&lt;</span>Variable<span class="sc">&gt;</span>, ...),</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>                                               <span class="at">weight   =</span> <span class="sc">&lt;</span>Variable<span class="sc">&gt;</span>,</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>                                               <span class="at">formats  =</span> <span class="fu">list</span>(<span class="sc">&lt;</span>Variable<span class="sc">&gt;</span> <span class="er">=</span> <span class="er">&lt;</span>Format<span class="sc">&gt;</span>,</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>                                                               <span class="sc">&lt;</span>Variable<span class="sc">&gt;</span> <span class="er">=</span> <span class="er">&lt;</span>Format<span class="sc">&gt;</span>,</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>                                                               ...))</span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tipp</span>Beispiel
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>dfMeinDatensatz <span class="ot">&lt;-</span> <span class="fu">dummy_data</span>()</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Nehmen wir an, wir bräuchten einen Datensatz, der nur die Anzahl der Personen</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="co"># pro Bundesland enthält, wobei Männer und Frauen in zwei Variablen nebeneinander</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="co"># stehen sollen. Dazu behalten (preserve) wir die variable "state" in den Zeilen,</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="co"># während wir die Variable "sex" in die Spalten transponieren (pivot).</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>dfTransponiert <span class="ot">&lt;-</span> dfMeinDatensatz <span class="sc">|&gt;</span> <span class="fu">transpose_plus</span>(<span class="at">preserve =</span> state,</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>                                                    <span class="at">pivot    =</span> <span class="st">"sex"</span>)</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a><span class="co"># Wir haben nun von der Struktur her fast schon eine Art Tabelle erzeugt. In</span></span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a><span class="co"># Datensatzform sehen wir hier allerdings schon ein Problem: Transponieren wir</span></span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a><span class="co"># numerische Merkmale, so bestehen die neuen Variablennamen nur aus Zahlen, was</span></span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a><span class="co"># nicht ideal ist. Um dies zu verhindern, nehmen wir gleich wieder unsere Formate</span></span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a><span class="co"># hinzu.</span></span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>fmtGeschlecht. <span class="ot">&lt;-</span> <span class="fu">discrete_format</span>(</span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Insgesamt"</span> <span class="ot">=</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>,</span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Männer"</span>    <span class="ot">=</span> <span class="dv">1</span>,</span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Frauen"</span>    <span class="ot">=</span> <span class="dv">2</span>)</span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a>dfMitFormat <span class="ot">&lt;-</span> dfMeinDatensatz <span class="sc">|&gt;</span> <span class="fu">transpose_plus</span>(<span class="at">preserve =</span> state,</span>
+<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a>                                                 <span class="at">pivot    =</span> <span class="st">"sex"</span>,</span>
+<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a>                                                 <span class="at">formats  =</span> <span class="fu">list</span>(<span class="at">sex =</span> fmtGeschlecht.))</span>
+<span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1"></a><span class="co"># In dieser einfachen Form werden immer die ungewichteten Häufigkeiten angegeben.</span></span>
+<span id="cb2-25"><a href="#cb2-25" aria-hidden="true" tabindex="-1"></a><span class="co"># Man kann aber auch eine Gewichtungsvariable oder direkt bestimmte Wertmerkmale</span></span>
+<span id="cb2-26"><a href="#cb2-26" aria-hidden="true" tabindex="-1"></a><span class="co"># angeben, die in den neu generierten Zellen dargestellt werden sollen.</span></span>
+<span id="cb2-27"><a href="#cb2-27" aria-hidden="true" tabindex="-1"></a>dfMitGewicht <span class="ot">&lt;-</span> dfMeinDatensatz <span class="sc">|&gt;</span> <span class="fu">transpose_plus</span>(<span class="at">preserve =</span> state,</span>
+<span id="cb2-28"><a href="#cb2-28" aria-hidden="true" tabindex="-1"></a>                                                  <span class="at">pivot    =</span> <span class="st">"sex"</span>,</span>
+<span id="cb2-29"><a href="#cb2-29" aria-hidden="true" tabindex="-1"></a>                                                  <span class="at">weight   =</span> weight,</span>
+<span id="cb2-30"><a href="#cb2-30" aria-hidden="true" tabindex="-1"></a>                                                  <span class="at">formats  =</span> <span class="fu">list</span>(<span class="at">sex =</span> fmtGeschlecht.))</span>
+<span id="cb2-31"><a href="#cb2-31" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-32"><a href="#cb2-32" aria-hidden="true" tabindex="-1"></a>dfMitWerten <span class="ot">&lt;-</span> dfMeinDatensatz <span class="sc">|&gt;</span> <span class="fu">transpose_plus</span>(<span class="at">preserve =</span> state,</span>
+<span id="cb2-33"><a href="#cb2-33" aria-hidden="true" tabindex="-1"></a>                                                 <span class="at">pivot    =</span> <span class="st">"sex"</span>,</span>
+<span id="cb2-34"><a href="#cb2-34" aria-hidden="true" tabindex="-1"></a>                                                 <span class="at">values   =</span> <span class="fu">c</span>(weight, income),</span>
+<span id="cb2-35"><a href="#cb2-35" aria-hidden="true" tabindex="-1"></a>                                                 <span class="at">formats  =</span> <span class="fu">list</span>(<span class="at">sex =</span> fmtGeschlecht.))</span>
+<span id="cb2-36"><a href="#cb2-36" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-37"><a href="#cb2-37" aria-hidden="true" tabindex="-1"></a><span class="co"># Bisher haben wir stets eine Variable transponiert, wir können aber auch gleich</span></span>
+<span id="cb2-38"><a href="#cb2-38" aria-hidden="true" tabindex="-1"></a><span class="co"># mehrere auf einmal verschieben. Genauso können wir auch mehrere Variablen in</span></span>
+<span id="cb2-39"><a href="#cb2-39" aria-hidden="true" tabindex="-1"></a><span class="co"># ihrer Form konservieren. Hierzu geben wir einfach Vektoren statt einzelne</span></span>
+<span id="cb2-40"><a href="#cb2-40" aria-hidden="true" tabindex="-1"></a><span class="co"># Variablennamen an.</span></span>
+<span id="cb2-41"><a href="#cb2-41" aria-hidden="true" tabindex="-1"></a>fmtAlter. <span class="ot">&lt;-</span> <span class="fu">discrete_format</span>(</span>
+<span id="cb2-42"><a href="#cb2-42" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Insgesamt"</span>       <span class="ot">=</span> <span class="dv">0</span><span class="sc">:</span><span class="dv">100</span>,</span>
+<span id="cb2-43"><a href="#cb2-43" aria-hidden="true" tabindex="-1"></a>    <span class="st">"unter 18"</span>        <span class="ot">=</span> <span class="dv">00</span><span class="sc">:</span><span class="dv">17</span>,</span>
+<span id="cb2-44"><a href="#cb2-44" aria-hidden="true" tabindex="-1"></a>    <span class="st">"18 bis unter 55"</span> <span class="ot">=</span> <span class="dv">18</span><span class="sc">:</span><span class="dv">54</span>,</span>
+<span id="cb2-45"><a href="#cb2-45" aria-hidden="true" tabindex="-1"></a>    <span class="st">"55 bis unter 65"</span> <span class="ot">=</span> <span class="dv">55</span><span class="sc">:</span><span class="dv">64</span>,</span>
+<span id="cb2-46"><a href="#cb2-46" aria-hidden="true" tabindex="-1"></a>    <span class="st">"65 und mehr"</span>     <span class="ot">=</span> <span class="dv">65</span><span class="sc">:</span><span class="dv">100</span>)</span>
+<span id="cb2-47"><a href="#cb2-47" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-48"><a href="#cb2-48" aria-hidden="true" tabindex="-1"></a>dfMehrere <span class="ot">&lt;-</span> dfMeinDatensatz <span class="sc">|&gt;</span> <span class="fu">transpose_plus</span>(<span class="at">preserve =</span> <span class="fu">c</span>(state, age),</span>
+<span id="cb2-49"><a href="#cb2-49" aria-hidden="true" tabindex="-1"></a>                                               <span class="at">pivot    =</span> <span class="fu">c</span>(<span class="st">"sex"</span>, <span class="st">"education"</span>),</span>
+<span id="cb2-50"><a href="#cb2-50" aria-hidden="true" tabindex="-1"></a>                                               <span class="at">formats  =</span> <span class="fu">list</span>(<span class="at">sex =</span> fmtGeschlecht.,</span>
+<span id="cb2-51"><a href="#cb2-51" aria-hidden="true" tabindex="-1"></a>                                                               <span class="at">age =</span> fmtAlter.))</span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+</div>
+<p>Merkmale können beim <a href="https://s3rdia.github.io/qol/reference/transpose_plus.html">Transponieren</a> auch gleichzeitig noch ineinander verschachtelt werden. Soll heißen, man braucht z.B. nicht Altersgruppen und Geschlecht einzeln nebeneinander, sondern die Kombination aus beiden. Hierzu brauchen wir nichts weiter zu tun, als zwischen zwei Variablennamen im <code>pivot</code> Parameter ein <code>+</code> Zeichen zu setzen.</p>
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Hinweis</span>Codeaufbau
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="sc">&lt;</span>Data Frame<span class="sc">&gt;</span> <span class="er">&lt;</span><span class="sc">-</span> <span class="er">&lt;</span>Data Frame<span class="sc">&gt;</span> <span class="er">|&gt;</span> <span class="fu">transpose_plus</span>(<span class="at">pivot =</span> <span class="st">"&lt;Variable&gt; + &lt;Variable&gt;"</span>),</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>                                               ...<span class="er">)</span></span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tipp</span>Beispiel
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>dfMeinDatensatz <span class="ot">&lt;-</span> <span class="fu">dummy_data</span>()</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Wir bilden erst wieder unsere Formate</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>fmtGeschlecht. <span class="ot">&lt;-</span> <span class="fu">discrete_format</span>(</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Insgesamt"</span> <span class="ot">=</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>,</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Männer"</span>    <span class="ot">=</span> <span class="dv">1</span>,</span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Frauen"</span>    <span class="ot">=</span> <span class="dv">2</span>)</span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>fmtAlter. <span class="ot">&lt;-</span> <span class="fu">discrete_format</span>(</span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Insgesamt"</span>       <span class="ot">=</span> <span class="dv">0</span><span class="sc">:</span><span class="dv">100</span>,</span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>    <span class="st">"unter 18"</span>        <span class="ot">=</span> <span class="dv">00</span><span class="sc">:</span><span class="dv">17</span>,</span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>    <span class="st">"18 bis unter 55"</span> <span class="ot">=</span> <span class="dv">18</span><span class="sc">:</span><span class="dv">54</span>,</span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a>    <span class="st">"55 bis unter 65"</span> <span class="ot">=</span> <span class="dv">55</span><span class="sc">:</span><span class="dv">64</span>,</span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a>    <span class="st">"65 und mehr"</span>     <span class="ot">=</span> <span class="dv">65</span><span class="sc">:</span><span class="dv">100</span>)</span>
+<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a><span class="co"># Probieren wir es hier direkt mal aus. Bei "pivot" einfach ein "+" zwischen beide</span></span>
+<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a><span class="co"># Variablen setzen, der Rest bleibt wie gehabt.</span></span>
+<span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1"></a>dfVerschachtelt <span class="ot">&lt;-</span> dfMeinDatensatz <span class="sc">|&gt;</span> <span class="fu">transpose_plus</span>(<span class="at">preserve =</span> state,</span>
+<span id="cb4-19"><a href="#cb4-19" aria-hidden="true" tabindex="-1"></a>                                                     <span class="at">pivot    =</span> <span class="st">"sex + age"</span>,</span>
+<span id="cb4-20"><a href="#cb4-20" aria-hidden="true" tabindex="-1"></a>                                                     <span class="at">formats  =</span> <span class="fu">list</span>(<span class="at">sex =</span> fmtGeschlecht.,</span>
+<span id="cb4-21"><a href="#cb4-21" aria-hidden="true" tabindex="-1"></a>                                                                     <span class="at">age =</span> fmtAlter.))</span>
+<span id="cb4-22"><a href="#cb4-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-23"><a href="#cb4-23" aria-hidden="true" tabindex="-1"></a><span class="co"># Eine Frage liegt nun auf der Hand: Was ist, wenn man sowohl die verschachtelte,</span></span>
+<span id="cb4-24"><a href="#cb4-24" aria-hidden="true" tabindex="-1"></a><span class="co"># als auch die nicht verschachtelten Varianten braucht? Antwort: Dann schreibt man</span></span>
+<span id="cb4-25"><a href="#cb4-25" aria-hidden="true" tabindex="-1"></a><span class="co"># es einfach genauso hin.</span></span>
+<span id="cb4-26"><a href="#cb4-26" aria-hidden="true" tabindex="-1"></a>dfAllesZusammen <span class="ot">&lt;-</span> dfMeinDatensatz <span class="sc">|&gt;</span> <span class="fu">transpose_plus</span>(<span class="at">preserve =</span> state,</span>
+<span id="cb4-27"><a href="#cb4-27" aria-hidden="true" tabindex="-1"></a>                                                     <span class="at">pivot    =</span> <span class="fu">c</span>(<span class="st">"sex"</span>, <span class="st">"sex + age"</span>, <span class="st">"age"</span>),</span>
+<span id="cb4-28"><a href="#cb4-28" aria-hidden="true" tabindex="-1"></a>                                                     <span class="at">formats  =</span> <span class="fu">list</span>(<span class="at">sex =</span> fmtGeschlecht.,</span>
+<span id="cb4-29"><a href="#cb4-29" aria-hidden="true" tabindex="-1"></a>                                                                     <span class="at">age =</span> fmtAlter.))</span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+</div>
+<p>In den bisherigen Beispielen haben wir im Ergebnis immer Summen erhalten. Das ist die voreingestellte Standardberechnung. Wir können aber auch, wie zuvor bei der <a href="../../Source/05. Daten verarbeiten/Daten aggregieren Vol. 1.html">Aggregation</a> von Daten, einstellen, welche <a href="../../Source/02. Data Frame Grundlagen/Rechenoperationen.html">Rechenoperation</a> durchgeführt werden soll. Hierbei sind auch wieder eine oder direkt mehrere auf einmal möglich.</p>
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Hinweis</span>Codeaufbau
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="sc">&lt;</span>Data Frame<span class="sc">&gt;</span> <span class="er">&lt;</span><span class="sc">-</span> <span class="er">&lt;</span>Data Frame<span class="sc">&gt;</span> <span class="er">|&gt;</span> <span class="fu">transpose_plus</span>(<span class="at">statistics =</span> <span class="fu">c</span>(<span class="st">"&lt;Statistik&gt;"</span>, <span class="st">"&lt;Statistik&gt;"</span>, ...),</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>                                               ...)</span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tipp</span>Beispiel
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>dfMeinDatensatz <span class="ot">&lt;-</span> <span class="fu">dummy_data</span>()</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Geben wir uns doch mal die gewichteten und ungewichteten Summen aus</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>dfMitOhneGewicht <span class="ot">&lt;-</span> dfMeinDatensatz <span class="sc">|&gt;</span> <span class="fu">transpose_plus</span>(<span class="at">preserve   =</span> state,</span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>                                                      <span class="at">pivot      =</span> <span class="st">"sex"</span>,</span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>                                                      <span class="at">statistics =</span> <span class="fu">c</span>(<span class="st">"sum"</span>, <span class="st">"freq"</span>),</span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>                                                      <span class="at">weight     =</span> weight)</span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a><span class="co"># Oder wir berechnen uns direkt prozentuale Anteile</span></span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>dfProzent <span class="ot">&lt;-</span> dfMeinDatensatz <span class="sc">|&gt;</span> <span class="fu">transpose_plus</span>(<span class="at">preserve   =</span> state,</span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a>                                               <span class="at">pivot      =</span> <span class="fu">c</span>(<span class="st">"sex"</span>, <span class="st">"education"</span>),</span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a>                                               <span class="at">statistics =</span> <span class="st">"pct_group"</span>,</span>
+<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a>                                               <span class="at">na.rm      =</span> <span class="cn">TRUE</span>)</span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+</div>
+<p>Widmen wir uns nun der Variante <code>weit nach lang</code>, die in jedem Fall erstmal ungewohnt erscheinen wird, da wir bisher nicht mit <code>weiten</code> Daten geübt haben. In unserem Fall nehmen wir Daten, bei denen jede Zeile einen kompletten Haushalt darstellt und es für jede Person in diesem Haushalt ein separates Merkmal für z.B. das Alter oder die Qualifikation gibt. Immer, wenn ein Merkmalsname häufiger als einmal vorkommt, kann man davon ausgehen, dass dies ein Personenmerkmal ist, kommt ein Merkmalsname nur einmal vor, gilt für alle Personen im Haushalt dasselbe. So viel zur Ausgangslage.</p>
+<p>Nun wollen wir aus diesem Haushaltsdatensatz wieder einen <code>langen</code> Personendatensatz formen. Dafür müssen wir die mehrfach vorkommenden Spalten in neue Zeilen <a href="https://s3rdia.github.io/qol/reference/transpose_plus.html">transponieren</a>. Hierfür nehmen wir einfach dieselbe Funktion, wie zuvor, nur dass wir den <code>pivot</code> Parameter etwas anders schreiben.</p>
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Hinweis</span>Codeaufbau
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Merkmale von "weit" nach "lang" transponieren</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="sc">&lt;</span>Data Frame<span class="sc">&gt;</span> <span class="er">&lt;</span><span class="sc">-</span> <span class="er">&lt;</span>Data Frame<span class="sc">&gt;</span> <span class="er">|&gt;</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>    <span class="fu">transpose_plus</span>(<span class="at">values =</span> <span class="fu">list</span>(<span class="sc">&lt;</span>Neue Variable<span class="sc">&gt;</span> <span class="er">=</span> <span class="fu">c</span>(<span class="st">"&lt;Ausprägung&gt;"</span>, <span class="st">"&lt;Ausprägung&gt;"</span>, ...))</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>                   <span class="at">pivot  =</span> <span class="fu">list</span>(<span class="sc">&lt;</span>Neue Variable<span class="sc">&gt;</span> <span class="er">=</span> <span class="fu">c</span>(<span class="st">"&lt;Variable&gt;"</span>, <span class="st">"&lt;Variable&gt;"</span>, ...),</span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>                                 <span class="sc">&lt;</span>Neue Variable<span class="sc">&gt;</span> <span class="er">=</span> <span class="fu">c</span>(<span class="st">"&lt;Variable&gt;"</span>, <span class="st">"&lt;Variable&gt;"</span>, ...)),</span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>                   ...)</span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tipp</span>Beispiel
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>dfMeinDatensatz <span class="ot">&lt;-</span> <span class="fu">dummy_data</span>(<span class="at">wide =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Um die Einzeldatensätze von weit nach lang umzuformen, behalten wir die Haushaltsmerkmale</span></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a><span class="co"># in ihrer Form bei (preserve) und geben die Personenmerkmale als zu transponieren (pivot)</span></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a><span class="co"># an. Man könnte hier die Merkmalsnamen als Vektor angeben, wir können uns in diesem</span></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a><span class="co"># Beispiel auch das Leben einfacher machen, indem wir die bestehende Nummerierung</span></span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a><span class="co"># automatisch über "paste0" generieren.</span></span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a><span class="co"># In "pivot" geben wir zunächst die neuen Variablennamen an und danach, welche bestehenden</span></span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a><span class="co"># variablen darin aufgehen sollen. Nutzen wir den Parameter "values" zusätzlich, indem</span></span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a><span class="co"># wir eine Liste angeben, die einen neuen Variablennamen sowie eine Nummerierung oder</span></span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a><span class="co"># auch beliebige Texte enthält, erhalten wir eine weitere Variable, die uns erkennen</span></span>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a><span class="co"># lässt, welche Variable letztlich den Wert einer Zeile geliefert hat.</span></span>
+<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a>dfLang <span class="ot">&lt;-</span> dfMeinDatensatz <span class="sc">|&gt;</span></span>
+<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a>    <span class="fu">transpose_plus</span>(<span class="at">preserve =</span> <span class="fu">c</span>(year, state, household_id, weight),</span>
+<span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a>                   <span class="at">values   =</span> <span class="fu">list</span>(<span class="at">PersonNr   =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">7</span>),</span>
+<span id="cb8-16"><a href="#cb8-16" aria-hidden="true" tabindex="-1"></a>                   <span class="at">pivot    =</span> <span class="fu">list</span>(<span class="at">Geschlecht =</span> <span class="fu">paste0</span>(<span class="st">"sex_"</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">7</span>),</span>
+<span id="cb8-17"><a href="#cb8-17" aria-hidden="true" tabindex="-1"></a>                                   <span class="at">Alter      =</span> <span class="fu">paste0</span>(<span class="st">"age_"</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">7</span>)),</span>
+<span id="cb8-18"><a href="#cb8-18" aria-hidden="true" tabindex="-1"></a>                   <span class="at">na.rm    =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb8-19"><a href="#cb8-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-20"><a href="#cb8-20" aria-hidden="true" tabindex="-1"></a><span class="co"># Nehmen wir noch ein weiteres Beispiel dazu und bilden zunächst einen weiten Datensatz</span></span>
+<span id="cb8-21"><a href="#cb8-21" aria-hidden="true" tabindex="-1"></a>dfMeinDatensatz <span class="ot">&lt;-</span> <span class="fu">dummy_data</span>()</span>
+<span id="cb8-22"><a href="#cb8-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-23"><a href="#cb8-23" aria-hidden="true" tabindex="-1"></a>fmtGeschlecht. <span class="ot">&lt;-</span> <span class="fu">discrete_format</span>(</span>
+<span id="cb8-24"><a href="#cb8-24" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Insgesamt"</span> <span class="ot">=</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>,</span>
+<span id="cb8-25"><a href="#cb8-25" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Männer"</span>    <span class="ot">=</span> <span class="dv">1</span>,</span>
+<span id="cb8-26"><a href="#cb8-26" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Frauen"</span>    <span class="ot">=</span> <span class="dv">2</span>)</span>
+<span id="cb8-27"><a href="#cb8-27" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-28"><a href="#cb8-28" aria-hidden="true" tabindex="-1"></a><span class="co"># Dieser Datensatz enthält nun verschiedene Wertmerkmale nach Geschlecht</span></span>
+<span id="cb8-29"><a href="#cb8-29" aria-hidden="true" tabindex="-1"></a>dfWerteGeschlecht <span class="ot">&lt;-</span> dfMeinDatensatz <span class="sc">|&gt;</span></span>
+<span id="cb8-30"><a href="#cb8-30" aria-hidden="true" tabindex="-1"></a>    <span class="fu">transpose_plus</span>(<span class="at">preserve =</span> state,</span>
+<span id="cb8-31"><a href="#cb8-31" aria-hidden="true" tabindex="-1"></a>                   <span class="at">pivot    =</span> <span class="st">"sex"</span>,</span>
+<span id="cb8-32"><a href="#cb8-32" aria-hidden="true" tabindex="-1"></a>                   <span class="at">values   =</span> <span class="fu">c</span>(weight, income, expenses),</span>
+<span id="cb8-33"><a href="#cb8-33" aria-hidden="true" tabindex="-1"></a>                   <span class="at">formats  =</span> <span class="fu">list</span>(<span class="at">sex =</span> fmtGeschlecht.),</span>
+<span id="cb8-34"><a href="#cb8-34" aria-hidden="true" tabindex="-1"></a>                   <span class="at">na.rm    =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb8-35"><a href="#cb8-35" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-36"><a href="#cb8-36" aria-hidden="true" tabindex="-1"></a><span class="co"># Im Gegensatz zum ersten Beispiel haben wir nun keine Nummerierung zur Verfügung,</span></span>
+<span id="cb8-37"><a href="#cb8-37" aria-hidden="true" tabindex="-1"></a><span class="co"># aber mit Texten funktioniert es genauso. Bei "values" geben wir die neuen Kategorialen</span></span>
+<span id="cb8-38"><a href="#cb8-38" aria-hidden="true" tabindex="-1"></a><span class="co"># Ausprägungen an, bei "pivot" sortieren wir die vorhandenen Merkmalen den neuen</span></span>
+<span id="cb8-39"><a href="#cb8-39" aria-hidden="true" tabindex="-1"></a><span class="co"># Merkmalsnamen zu.</span></span>
+<span id="cb8-40"><a href="#cb8-40" aria-hidden="true" tabindex="-1"></a>dfLangGeschlecht <span class="ot">&lt;-</span> dfWerteGeschlecht <span class="sc">|&gt;</span></span>
+<span id="cb8-41"><a href="#cb8-41" aria-hidden="true" tabindex="-1"></a>    <span class="fu">transpose_plus</span>(<span class="at">preserve =</span> state,</span>
+<span id="cb8-42"><a href="#cb8-42" aria-hidden="true" tabindex="-1"></a>                   <span class="at">values   =</span> <span class="fu">list</span>(<span class="at">Geschlecht =</span> <span class="fu">c</span>(<span class="st">"Insgesamt"</span>, <span class="st">"Männer"</span>, <span class="st">"Frauen"</span>)),</span>
+<span id="cb8-43"><a href="#cb8-43" aria-hidden="true" tabindex="-1"></a>                   <span class="at">pivot    =</span> <span class="fu">list</span>(<span class="at">Gewicht    =</span> <span class="fu">c</span>(<span class="st">"weight_Insgesamt"</span>,   <span class="st">"weight_Männer"</span>,   <span class="st">"weight_Frauen"</span>),</span>
+<span id="cb8-44"><a href="#cb8-44" aria-hidden="true" tabindex="-1"></a>                                   <span class="at">Einkommen  =</span> <span class="fu">c</span>(<span class="st">"income_Insgesamt"</span>,   <span class="st">"income_Männer"</span>,   <span class="st">"income_Frauen"</span>),</span>
+<span id="cb8-45"><a href="#cb8-45" aria-hidden="true" tabindex="-1"></a>                                   <span class="at">Ausgaben   =</span> <span class="fu">c</span>(<span class="st">"expenses_Insgesamt"</span>, <span class="st">"expenses_Männer"</span>, <span class="st">"expenses_Frauen"</span>)))</span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+</div>
+<p>Es gibt noch eine weitere Variante der <code>weit nach lang</code> <a href="https://s3rdia.github.io/qol/reference/transpose_plus.html">Transponierung</a>. Es ist nämlich auch möglich, die Merkmale untereinander zu setzen und so eine Art <code>Supermerkmal</code> zu erschaffen, welches alle Kategorien enthält. Um dies zu erreichen, lassen wir den <code>values</code> Parameter weg und geben explizit an, dass die Kategorien gestapelt werden sollen.</p>
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Hinweis</span>Codeaufbau
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Merkmale von "weit" nach "lang" transponieren</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="sc">&lt;</span>Data Frame<span class="sc">&gt;</span> <span class="er">&lt;</span><span class="sc">-</span> <span class="er">&lt;</span>Data Frame<span class="sc">&gt;</span> <span class="er">|&gt;</span></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>    <span class="fu">transpose_plus</span>(<span class="at">pivot =</span> <span class="fu">list</span>(<span class="sc">&lt;</span>Neue Variable<span class="sc">&gt;</span> <span class="er">=</span> <span class="fu">c</span>(<span class="st">"&lt;Variable&gt;"</span>, <span class="st">"&lt;Variable&gt;"</span>, ...),</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>                                <span class="sc">&lt;</span>Neue Variable<span class="sc">&gt;</span> <span class="er">=</span> <span class="fu">c</span>(<span class="st">"&lt;Variable&gt;"</span>, <span class="st">"&lt;Variable&gt;"</span>, ...)),</span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>                   <span class="at">stack =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>                   ...)</span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tipp</span>Beispiel
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Nehmen wir uns wieder unseren selbst geformten Datensatz zur Hand</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>dfMeinDatensatz <span class="ot">&lt;-</span> <span class="fu">dummy_data</span>()</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>fmtGeschlecht. <span class="ot">&lt;-</span> <span class="fu">discrete_format</span>(</span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Insgesamt"</span> <span class="ot">=</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>,</span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Männer"</span>    <span class="ot">=</span> <span class="dv">1</span>,</span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Frauen"</span>    <span class="ot">=</span> <span class="dv">2</span>)</span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a>dfWerteGeschlecht <span class="ot">&lt;-</span> dfMeinDatensatz <span class="sc">|&gt;</span> <span class="fu">transpose_plus</span>(<span class="at">preserve =</span> state,</span>
+<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a>                                                 <span class="at">pivot    =</span> <span class="st">"sex"</span>,</span>
+<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a>                                                 <span class="at">values   =</span> <span class="fu">c</span>(weight, income, expenses),</span>
+<span id="cb10-12"><a href="#cb10-12" aria-hidden="true" tabindex="-1"></a>                                                 <span class="at">formats  =</span> <span class="fu">list</span>(<span class="at">sex =</span> fmtGeschlecht.),</span>
+<span id="cb10-13"><a href="#cb10-13" aria-hidden="true" tabindex="-1"></a>                                                 <span class="at">na.rm    =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb10-14"><a href="#cb10-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-15"><a href="#cb10-15" aria-hidden="true" tabindex="-1"></a><span class="co"># Wir schreiben den Befehl so hin, wie zuvor, nur dass wir den "values" Parameter</span></span>
+<span id="cb10-16"><a href="#cb10-16" aria-hidden="true" tabindex="-1"></a><span class="co"># weglassen und stattdessen den "stack" Parameter auf TRUE setzen. Es werden dann</span></span>
+<span id="cb10-17"><a href="#cb10-17" aria-hidden="true" tabindex="-1"></a><span class="co"># drei Variablen gebildet, welche die Kategorien "Gewicht", "Einkommen" und "Ausgaben"</span></span>
+<span id="cb10-18"><a href="#cb10-18" aria-hidden="true" tabindex="-1"></a><span class="co"># den Variablen zuordnen, die ehemaligen Variablennamen werden zu Ausprägungen in</span></span>
+<span id="cb10-19"><a href="#cb10-19" aria-hidden="true" tabindex="-1"></a><span class="co"># einem weiteren Merkmal und das letzte Merkmal enthält die Werte zu den einzelnen</span></span>
+<span id="cb10-20"><a href="#cb10-20" aria-hidden="true" tabindex="-1"></a><span class="co"># Ausprägungen.</span></span>
+<span id="cb10-21"><a href="#cb10-21" aria-hidden="true" tabindex="-1"></a>dfSuperLang <span class="ot">&lt;-</span> dfWerteGeschlecht <span class="sc">|&gt;</span></span>
+<span id="cb10-22"><a href="#cb10-22" aria-hidden="true" tabindex="-1"></a>    <span class="fu">transpose_plus</span>(<span class="at">preserve =</span> state,</span>
+<span id="cb10-23"><a href="#cb10-23" aria-hidden="true" tabindex="-1"></a>                   <span class="at">pivot    =</span> <span class="fu">list</span>(<span class="at">Gewicht    =</span> <span class="fu">c</span>(<span class="st">"weight_Insgesamt"</span>,   <span class="st">"weight_Männer"</span>,   <span class="st">"weight_Frauen"</span>),</span>
+<span id="cb10-24"><a href="#cb10-24" aria-hidden="true" tabindex="-1"></a>                                   <span class="at">Einkommen  =</span> <span class="fu">c</span>(<span class="st">"income_Insgesamt"</span>,   <span class="st">"income_Männer"</span>,   <span class="st">"income_Frauen"</span>),</span>
+<span id="cb10-25"><a href="#cb10-25" aria-hidden="true" tabindex="-1"></a>                                   <span class="at">Ausgaben   =</span> <span class="fu">c</span>(<span class="st">"expenses_Insgesamt"</span>, <span class="st">"expenses_Männer"</span>, <span class="st">"expenses_Frauen"</span>)),</span>
+<span id="cb10-26"><a href="#cb10-26" aria-hidden="true" tabindex="-1"></a>                   <span class="at">stack    =</span> <span class="cn">TRUE</span>)</span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+</div>
+<!-- ####################################################################### -->
+<!-- # Praxis                                                                -->
+<!-- ####################################################################### -->
+</section>
+<section id="praxis" class="level2">
+<h2 class="anchored" data-anchor-id="praxis">Praxis</h2>
+<div class="callout callout-style-default callout-warning no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warnung</span>Übung
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<div class="columns">
+<div class="column" style="width:25%;">
+<p><img src="../../Logo/sleepy2.png" class="img-fluid"></p>
+</div><div class="column" style="width:2%;">
+
+</div><div class="column" style="width:73%;">
+<p><br></p>
+<p>Oh mein Gott, jetzt auch noch üben? Da dreht sich ja der Kopf! Ich <a href="https://s3rdia.github.io/qol/reference/transpose_plus.html">transponiere</a> mich heute höchstens noch von der Vertikalen in die Horizontale und hole mir eine ordentliche Portion Schlaf ab. Wer ansonsten noch Lust hat, kann sich gerne mit ein paar Schreibübungen vergnügen.</p>
+<p>Transponieren Sie mit dem langen <a href="https://s3rdia.github.io/qol/reference/dummy_data.html">Dummy Datensatz</a> von lang nach weit …</p>
+<ul>
+<li>… die Angaben zum Geschlecht mit Insgesamt Wert. Es sollen gewichtete Summen, ungewichtete Häufigkeiten und Prozente ausgegeben werden.</li>
+<li>… die Angaben zum Geschlecht gekreuzt mit den Angaben zur Bildung. Jahr, Bundesland (dichotom nach West/Ost) und beliebige Altersgruppen sollen in ihrer Form erhalten bleiben.</li>
+<li>… die Angaben zum Jahr und beliebigen Altersgruppen einzeln und gekreuzt. Geschlecht (mit Insgesamt) und drei beliebige Einkommensklassen (zusätzlich Insgesamt) sollen in ihrer Form erhalten bleiben. Für das Merkmal “weight” sollen Prozente gebildet werden, für die Körpergröße soll das Maximum ermittelt werden und für die Ausgaben das Minimum.</li>
+</ul>
+<p>Transponieren Sie mit dem weiten <a href="https://s3rdia.github.io/qol/reference/dummy_data.html">Dummy Datensatz</a> von weit nach lang …</p>
+<ul>
+<li>… die Angaben zu Körpergröße und -gewicht. Berechnen Sie anschließend den BMI.</li>
+<li>… die Angaben so, dass Sie anschließend in einem Rutsch die Zahl der Haushalte und Personen ermitteln können.</li>
+<li>… die Angaben zur Bildung und beliebigen Altersgruppen. Die Angaben zum Jahr und Bundesland sollen in ihrer Form erhalten bleiben. Ermitteln Sie anschließend das gewichtete durchschnittliche Einkommen (Median und arithmetisches Mittel) für alle möglichen Kombinationen der vorhandenen Merkmale.</li>
+</ul>
+<p>Und wem das noch nicht reicht, kriegt hier noch zwei Herausforderungen, für die nur eine Regel gilt: Jeglicher existierender Transponierungsbefehl ist verboten.</p>
+<ol type="1">
+<li>Nehmen Sie <code>dummy_data(1000,              insert_na = FALSE)</code> und transponieren Sie die Angabe zum Geschlecht pro Haushalt von lang nach weit.</li>
+<li>Nehmen Sie <code>dummy_data(1000, wide = TRUE, insert_na = FALSE)</code> und transponieren Sie die Angabe zum Geschlecht pro Haushalt von weit nach lang.</li>
+</ol>
+</div>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-warning no-icon callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-12-contents" aria-controls="callout-12" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warnung</span>Lösung
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-12" class="callout-12-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<div class="columns">
+<div class="column" style="width:25%;">
+<p><br></p>
+<p><img src="../../Logo/teddy.png" class="img-fluid"></p>
+</div><div class="column" style="width:2%;">
+
+</div><div class="column" style="width:73%;">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>dfLang <span class="ot">&lt;-</span> <span class="fu">dummy_data</span>()</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>dfWeit <span class="ot">&lt;-</span> <span class="fu">dummy_data</span>(<span class="at">wide =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a><span class="do">################################################################################</span></span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a><span class="co"># Geschlecht, insgesamt und verschiedene Statistiken</span></span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a><span class="do">################################################################################</span></span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a><span class="co"># Zunächst legen wir wieder ein Multilabel Format für das Geschlecht an</span></span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a>fmtGeschlecht. <span class="ot">&lt;-</span> <span class="fu">discrete_format</span>(</span>
+<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Insgesamt"</span> <span class="ot">=</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>,</span>
+<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Männer"</span>    <span class="ot">=</span> <span class="dv">1</span>,</span>
+<span id="cb11-12"><a href="#cb11-12" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Frauen"</span>    <span class="ot">=</span> <span class="dv">2</span>)</span>
+<span id="cb11-13"><a href="#cb11-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-14"><a href="#cb11-14" aria-hidden="true" tabindex="-1"></a><span class="co"># Der Transponierungsbefehl funktioniert auch ohne den "preserve" Parameter, wobei</span></span>
+<span id="cb11-15"><a href="#cb11-15" aria-hidden="true" tabindex="-1"></a><span class="co"># diese Form wahrscheinlich eher selten genutzt wird. Um gewichtete Summen zu erhalten,</span></span>
+<span id="cb11-16"><a href="#cb11-16" aria-hidden="true" tabindex="-1"></a><span class="co"># setzen wir die Gewichtungsvariable ein und definieren noch die gewünschten Statistiken.</span></span>
+<span id="cb11-17"><a href="#cb11-17" aria-hidden="true" tabindex="-1"></a>dfGeschlechtWeit <span class="ot">&lt;-</span> dfLang <span class="sc">|&gt;</span></span>
+<span id="cb11-18"><a href="#cb11-18" aria-hidden="true" tabindex="-1"></a>    <span class="fu">transpose_plus</span>(<span class="at">pivot      =</span> <span class="st">"sex"</span>,</span>
+<span id="cb11-19"><a href="#cb11-19" aria-hidden="true" tabindex="-1"></a>                   <span class="at">weight     =</span> weight,</span>
+<span id="cb11-20"><a href="#cb11-20" aria-hidden="true" tabindex="-1"></a>                   <span class="at">formats    =</span> <span class="fu">list</span>(<span class="at">sex =</span> fmtGeschlecht.),</span>
+<span id="cb11-21"><a href="#cb11-21" aria-hidden="true" tabindex="-1"></a>                   <span class="at">statistics =</span> <span class="fu">c</span>(<span class="st">"sum"</span>, <span class="st">"freq"</span>, <span class="st">"pct_group"</span>))</span>
+<span id="cb11-22"><a href="#cb11-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-23"><a href="#cb11-23" aria-hidden="true" tabindex="-1"></a><span class="do">################################################################################</span></span>
+<span id="cb11-24"><a href="#cb11-24" aria-hidden="true" tabindex="-1"></a><span class="co"># Geschlecht gekreuzt mit Bildung</span></span>
+<span id="cb11-25"><a href="#cb11-25" aria-hidden="true" tabindex="-1"></a><span class="do">################################################################################</span></span>
+<span id="cb11-26"><a href="#cb11-26" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-27"><a href="#cb11-27" aria-hidden="true" tabindex="-1"></a><span class="co"># Formate anlegen</span></span>
+<span id="cb11-28"><a href="#cb11-28" aria-hidden="true" tabindex="-1"></a>fmtLand. <span class="ot">&lt;-</span> <span class="fu">discrete_format</span>(</span>
+<span id="cb11-29"><a href="#cb11-29" aria-hidden="true" tabindex="-1"></a>    <span class="st">"West"</span> <span class="ot">=</span> <span class="dv">01</span><span class="sc">:</span><span class="dv">10</span>,</span>
+<span id="cb11-30"><a href="#cb11-30" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Ost"</span>  <span class="ot">=</span> <span class="dv">11</span><span class="sc">:</span><span class="dv">16</span>)</span>
+<span id="cb11-31"><a href="#cb11-31" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-32"><a href="#cb11-32" aria-hidden="true" tabindex="-1"></a>fmtAlter. <span class="ot">&lt;-</span> <span class="fu">discrete_format</span>(</span>
+<span id="cb11-33"><a href="#cb11-33" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Insgesamt"</span>       <span class="ot">=</span> <span class="dv">0</span><span class="sc">:</span><span class="dv">100</span>,</span>
+<span id="cb11-34"><a href="#cb11-34" aria-hidden="true" tabindex="-1"></a>    <span class="st">"unter 18"</span>        <span class="ot">=</span> <span class="dv">00</span><span class="sc">:</span><span class="dv">17</span>,</span>
+<span id="cb11-35"><a href="#cb11-35" aria-hidden="true" tabindex="-1"></a>    <span class="st">"18 bis unter 55"</span> <span class="ot">=</span> <span class="dv">18</span><span class="sc">:</span><span class="dv">54</span>,</span>
+<span id="cb11-36"><a href="#cb11-36" aria-hidden="true" tabindex="-1"></a>    <span class="st">"55 bis unter 65"</span> <span class="ot">=</span> <span class="dv">55</span><span class="sc">:</span><span class="dv">64</span>,</span>
+<span id="cb11-37"><a href="#cb11-37" aria-hidden="true" tabindex="-1"></a>    <span class="st">"65 und mehr"</span>     <span class="ot">=</span> <span class="dv">65</span><span class="sc">:</span><span class="dv">100</span>)</span>
+<span id="cb11-38"><a href="#cb11-38" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-39"><a href="#cb11-39" aria-hidden="true" tabindex="-1"></a><span class="co"># Merkmale im "pivot" Parameter werden über ein "+" gekreuzt. Über "preserve"</span></span>
+<span id="cb11-40"><a href="#cb11-40" aria-hidden="true" tabindex="-1"></a><span class="co"># geben wir die Merkmale an, die in ihrer Form beibehalten werden sollen.</span></span>
+<span id="cb11-41"><a href="#cb11-41" aria-hidden="true" tabindex="-1"></a>dfGeschlBildung <span class="ot">&lt;-</span> dfLang <span class="sc">|&gt;</span></span>
+<span id="cb11-42"><a href="#cb11-42" aria-hidden="true" tabindex="-1"></a>    <span class="fu">transpose_plus</span>(<span class="at">preserve =</span> <span class="fu">c</span>(year, state, age),</span>
+<span id="cb11-43"><a href="#cb11-43" aria-hidden="true" tabindex="-1"></a>                   <span class="at">pivot    =</span> <span class="st">"sex + education"</span>,</span>
+<span id="cb11-44"><a href="#cb11-44" aria-hidden="true" tabindex="-1"></a>                   <span class="at">formats  =</span> <span class="fu">list</span>(<span class="at">state =</span> fmtLand., <span class="at">age =</span> fmtAlter.))</span>
+<span id="cb11-45"><a href="#cb11-45" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-46"><a href="#cb11-46" aria-hidden="true" tabindex="-1"></a><span class="do">################################################################################</span></span>
+<span id="cb11-47"><a href="#cb11-47" aria-hidden="true" tabindex="-1"></a><span class="co"># Jahr gekreuzt mit Altersgruppen und einzeln</span></span>
+<span id="cb11-48"><a href="#cb11-48" aria-hidden="true" tabindex="-1"></a><span class="do">################################################################################</span></span>
+<span id="cb11-49"><a href="#cb11-49" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-50"><a href="#cb11-50" aria-hidden="true" tabindex="-1"></a><span class="co"># Formate anlegen. Für das Einkommensformat nutzen wir wieder ein Intervallformat,</span></span>
+<span id="cb11-51"><a href="#cb11-51" aria-hidden="true" tabindex="-1"></a><span class="co"># weil wir es mit Fließkommazahlen zu tun haben.</span></span>
+<span id="cb11-52"><a href="#cb11-52" aria-hidden="true" tabindex="-1"></a>fmtAlter. <span class="ot">&lt;-</span> <span class="fu">discrete_format</span>(</span>
+<span id="cb11-53"><a href="#cb11-53" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Insgesamt"</span>       <span class="ot">=</span> <span class="dv">0</span><span class="sc">:</span><span class="dv">100</span>,</span>
+<span id="cb11-54"><a href="#cb11-54" aria-hidden="true" tabindex="-1"></a>    <span class="st">"unter 18"</span>        <span class="ot">=</span> <span class="dv">00</span><span class="sc">:</span><span class="dv">17</span>,</span>
+<span id="cb11-55"><a href="#cb11-55" aria-hidden="true" tabindex="-1"></a>    <span class="st">"18 bis unter 55"</span> <span class="ot">=</span> <span class="dv">18</span><span class="sc">:</span><span class="dv">54</span>,</span>
+<span id="cb11-56"><a href="#cb11-56" aria-hidden="true" tabindex="-1"></a>    <span class="st">"55 bis unter 65"</span> <span class="ot">=</span> <span class="dv">55</span><span class="sc">:</span><span class="dv">64</span>,</span>
+<span id="cb11-57"><a href="#cb11-57" aria-hidden="true" tabindex="-1"></a>    <span class="st">"65 und mehr"</span>     <span class="ot">=</span> <span class="dv">65</span><span class="sc">:</span><span class="dv">100</span>)</span>
+<span id="cb11-58"><a href="#cb11-58" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-59"><a href="#cb11-59" aria-hidden="true" tabindex="-1"></a>fmtGeschlecht. <span class="ot">&lt;-</span> <span class="fu">discrete_format</span>(</span>
+<span id="cb11-60"><a href="#cb11-60" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Insgesamt"</span> <span class="ot">=</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>,</span>
+<span id="cb11-61"><a href="#cb11-61" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Männer"</span>    <span class="ot">=</span> <span class="dv">1</span>,</span>
+<span id="cb11-62"><a href="#cb11-62" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Frauen"</span>    <span class="ot">=</span> <span class="dv">2</span>)</span>
+<span id="cb11-63"><a href="#cb11-63" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb11-64"><a href="#cb11-64" aria-hidden="true" tabindex="-1"></a>fmtEinkommen. <span class="ot">&lt;-</span> <span class="fu">interval_format</span>(</span>
+<span id="cb11-65"><a href="#cb11-65" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Insgesamt"</span>           <span class="ot">=</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="st">"high"</span>),</span>
+<span id="cb11-66"><a href="#cb11-66" aria-hidden="true" tabindex="-1"></a>    <span class="st">"unter 500"</span>           <span class="ot">=</span>    <span class="dv">0</span><span class="sc">:</span> <span class="dv">500</span>,</span>
+<span id="cb11-67"><a href="#cb11-67" aria-hidden="true" tabindex="-1"></a>    <span class="st">"500 bis unter 1000"</span>  <span class="ot">=</span>  <span class="dv">500</span><span class="sc">:</span><span class="dv">1000</span>,</span>
+<span id="cb11-68"><a href="#cb11-68" aria-hidden="true" tabindex="-1"></a>    <span class="st">"1000 bis unter 2000"</span> <span class="ot">=</span> <span class="dv">1000</span><span class="sc">:</span><span class="dv">2000</span>,</span>
+<span id="cb11-69"><a href="#cb11-69" aria-hidden="true" tabindex="-1"></a>    <span class="st">"2000 und mehr"</span>       <span class="ot">=</span> <span class="fu">c</span>(<span class="dv">2000</span>, <span class="st">"high"</span>))</span>
+<span id="cb11-70"><a href="#cb11-70" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-71"><a href="#cb11-71" aria-hidden="true" tabindex="-1"></a><span class="co"># Hier kombinieren wir im Grunde, was wir bereits in den vorherigen Aufgaben gemacht</span></span>
+<span id="cb11-72"><a href="#cb11-72" aria-hidden="true" tabindex="-1"></a><span class="co"># haben. Was sich ändert ist, wie wir die einzelnen Variablen den gewünschten</span></span>
+<span id="cb11-73"><a href="#cb11-73" aria-hidden="true" tabindex="-1"></a><span class="co"># Statistiken zuordnen, damit wir auch nur diese erhalten und nicht nachträglich</span></span>
+<span id="cb11-74"><a href="#cb11-74" aria-hidden="true" tabindex="-1"></a><span class="co"># noch selektieren müssen.</span></span>
+<span id="cb11-75"><a href="#cb11-75" aria-hidden="true" tabindex="-1"></a>dfJahrAlter <span class="ot">&lt;-</span> dfLang <span class="sc">|&gt;</span></span>
+<span id="cb11-76"><a href="#cb11-76" aria-hidden="true" tabindex="-1"></a>    <span class="fu">transpose_plus</span>(<span class="at">preserve   =</span> <span class="fu">c</span>(sex, income),</span>
+<span id="cb11-77"><a href="#cb11-77" aria-hidden="true" tabindex="-1"></a>                   <span class="at">pivot      =</span> <span class="fu">c</span>(<span class="st">"year"</span>, <span class="st">"age"</span>, <span class="st">"year + age"</span>),</span>
+<span id="cb11-78"><a href="#cb11-78" aria-hidden="true" tabindex="-1"></a>                   <span class="at">values     =</span> <span class="fu">c</span>(weight, body_height, expenses),</span>
+<span id="cb11-79"><a href="#cb11-79" aria-hidden="true" tabindex="-1"></a>                   <span class="at">statistics =</span> <span class="fu">list</span>(<span class="st">"pct_group"</span> <span class="ot">=</span> weight,</span>
+<span id="cb11-80"><a href="#cb11-80" aria-hidden="true" tabindex="-1"></a>                                     <span class="st">"max"</span>       <span class="ot">=</span> body_height,</span>
+<span id="cb11-81"><a href="#cb11-81" aria-hidden="true" tabindex="-1"></a>                                     <span class="st">"min"</span>       <span class="ot">=</span> expenses), </span>
+<span id="cb11-82"><a href="#cb11-82" aria-hidden="true" tabindex="-1"></a>                   <span class="at">formats    =</span> <span class="fu">list</span>(<span class="at">sex    =</span> fmtGeschlecht.,</span>
+<span id="cb11-83"><a href="#cb11-83" aria-hidden="true" tabindex="-1"></a>                                     <span class="at">income =</span> fmtEinkommen.,</span>
+<span id="cb11-84"><a href="#cb11-84" aria-hidden="true" tabindex="-1"></a>                                     <span class="at">age    =</span> fmtAlter.))</span>
+<span id="cb11-85"><a href="#cb11-85" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-86"><a href="#cb11-86" aria-hidden="true" tabindex="-1"></a><span class="do">################################################################################</span></span>
+<span id="cb11-87"><a href="#cb11-87" aria-hidden="true" tabindex="-1"></a><span class="co"># Körpergröße, -gewicht und BMI</span></span>
+<span id="cb11-88"><a href="#cb11-88" aria-hidden="true" tabindex="-1"></a><span class="do">################################################################################</span></span>
+<span id="cb11-89"><a href="#cb11-89" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-90"><a href="#cb11-90" aria-hidden="true" tabindex="-1"></a><span class="co"># Auch im Falle einer weit nach lang Transponierung können wir den "preserve"</span></span>
+<span id="cb11-91"><a href="#cb11-91" aria-hidden="true" tabindex="-1"></a><span class="co"># Parameter weglassen, auch diese Form wird vermutlich eher selten benötigt.</span></span>
+<span id="cb11-92"><a href="#cb11-92" aria-hidden="true" tabindex="-1"></a><span class="co"># Im Falle der Aufgabe reicht es aber vollkommen aus darüber die Angaben zu</span></span>
+<span id="cb11-93"><a href="#cb11-93" aria-hidden="true" tabindex="-1"></a><span class="co"># Körpergröße und -gewicht in eine lange Form zu bringen und entspannt nebeneinander</span></span>
+<span id="cb11-94"><a href="#cb11-94" aria-hidden="true" tabindex="-1"></a><span class="co"># den BMI für alle Personen zu berechnen.</span></span>
+<span id="cb11-95"><a href="#cb11-95" aria-hidden="true" tabindex="-1"></a>dfBMI <span class="ot">&lt;-</span> dfWeit <span class="sc">|&gt;</span>  </span>
+<span id="cb11-96"><a href="#cb11-96" aria-hidden="true" tabindex="-1"></a>    <span class="fu">transpose_plus</span>(<span class="at">pivot =</span> <span class="fu">list</span>(Größe   <span class="ot">=</span> <span class="fu">paste0</span>(<span class="st">"body_height_"</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">7</span>),</span>
+<span id="cb11-97"><a href="#cb11-97" aria-hidden="true" tabindex="-1"></a>                                <span class="at">Gewicht =</span> <span class="fu">paste0</span>(<span class="st">"body_weight_"</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">7</span>)),</span>
+<span id="cb11-98"><a href="#cb11-98" aria-hidden="true" tabindex="-1"></a>                   <span class="at">na.rm =</span> <span class="cn">TRUE</span>) <span class="sc">|&gt;</span></span>
+<span id="cb11-99"><a href="#cb11-99" aria-hidden="true" tabindex="-1"></a>    <span class="fu">compute.</span>(<span class="at">BMI =</span> Gewicht <span class="sc">/</span> (Größe <span class="sc">/</span> <span class="dv">100</span>)<span class="sc">^</span><span class="dv">2</span>)</span>
+<span id="cb11-100"><a href="#cb11-100" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-101"><a href="#cb11-101" aria-hidden="true" tabindex="-1"></a><span class="do">################################################################################</span></span>
+<span id="cb11-102"><a href="#cb11-102" aria-hidden="true" tabindex="-1"></a><span class="co"># Haushalte und Personen in einem Rutsch</span></span>
+<span id="cb11-103"><a href="#cb11-103" aria-hidden="true" tabindex="-1"></a><span class="do">################################################################################</span></span>
+<span id="cb11-104"><a href="#cb11-104" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-105"><a href="#cb11-105" aria-hidden="true" tabindex="-1"></a><span class="co"># Diese Aufgabe zeigt, mit welchen minimalistischen Mitteln man an das Ergebnis</span></span>
+<span id="cb11-106"><a href="#cb11-106" aria-hidden="true" tabindex="-1"></a><span class="co"># kommen kann. Wir transponieren die Angaben zur ersten Person im Haushalt in</span></span>
+<span id="cb11-107"><a href="#cb11-107" aria-hidden="true" tabindex="-1"></a><span class="co"># eine lange Form und können anschließend per aggregation die automatisch generierte</span></span>
+<span id="cb11-108"><a href="#cb11-108" aria-hidden="true" tabindex="-1"></a><span class="co"># VALUE variable ausummieren. Da summarise_plus standardmäßig Summen und ungewichtete</span></span>
+<span id="cb11-109"><a href="#cb11-109" aria-hidden="true" tabindex="-1"></a><span class="co"># Häufigkeiten ausgibt, brauchen wir hier auch nichts weiter einzustellen. Die</span></span>
+<span id="cb11-110"><a href="#cb11-110" aria-hidden="true" tabindex="-1"></a><span class="co"># Summe stellt am Ende die Zahl der Haushalte dar und die ungewichtete Häufigkeit</span></span>
+<span id="cb11-111"><a href="#cb11-111" aria-hidden="true" tabindex="-1"></a><span class="co"># die Zahl der Personen.</span></span>
+<span id="cb11-112"><a href="#cb11-112" aria-hidden="true" tabindex="-1"></a>dfHHPersonen <span class="ot">&lt;-</span> dfWeit <span class="sc">|&gt;</span></span>
+<span id="cb11-113"><a href="#cb11-113" aria-hidden="true" tabindex="-1"></a>    <span class="fu">transpose_plus</span>(<span class="at">pivot  =</span> <span class="fu">list</span>(<span class="at">Haushalt =</span> <span class="fu">paste0</span>(<span class="st">"first_person_"</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">7</span>))) <span class="sc">|&gt;</span> </span>
+<span id="cb11-114"><a href="#cb11-114" aria-hidden="true" tabindex="-1"></a>    <span class="fu">summarise_plus</span>(<span class="at">values =</span> VALUE)</span>
+<span id="cb11-115"><a href="#cb11-115" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-116"><a href="#cb11-116" aria-hidden="true" tabindex="-1"></a><span class="do">################################################################################</span></span>
+<span id="cb11-117"><a href="#cb11-117" aria-hidden="true" tabindex="-1"></a><span class="co"># year über TYPE_NR selektieren</span></span>
+<span id="cb11-118"><a href="#cb11-118" aria-hidden="true" tabindex="-1"></a><span class="do">################################################################################</span></span>
+<span id="cb11-119"><a href="#cb11-119" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-120"><a href="#cb11-120" aria-hidden="true" tabindex="-1"></a><span class="co"># Ein Format benötigen wir für die Altersgruppen</span></span>
+<span id="cb11-121"><a href="#cb11-121" aria-hidden="true" tabindex="-1"></a>fmtAlter. <span class="ot">&lt;-</span> <span class="fu">discrete_format</span>(</span>
+<span id="cb11-122"><a href="#cb11-122" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Insgesamt"</span>       <span class="ot">=</span> <span class="dv">0</span><span class="sc">:</span><span class="dv">100</span>,</span>
+<span id="cb11-123"><a href="#cb11-123" aria-hidden="true" tabindex="-1"></a>    <span class="st">"unter 18"</span>        <span class="ot">=</span> <span class="dv">00</span><span class="sc">:</span><span class="dv">17</span>,</span>
+<span id="cb11-124"><a href="#cb11-124" aria-hidden="true" tabindex="-1"></a>    <span class="st">"18 bis unter 55"</span> <span class="ot">=</span> <span class="dv">18</span><span class="sc">:</span><span class="dv">54</span>,</span>
+<span id="cb11-125"><a href="#cb11-125" aria-hidden="true" tabindex="-1"></a>    <span class="st">"55 bis unter 65"</span> <span class="ot">=</span> <span class="dv">55</span><span class="sc">:</span><span class="dv">64</span>,</span>
+<span id="cb11-126"><a href="#cb11-126" aria-hidden="true" tabindex="-1"></a>    <span class="st">"65 und mehr"</span>     <span class="ot">=</span> <span class="dv">65</span><span class="sc">:</span><span class="dv">100</span>)</span>
+<span id="cb11-127"><a href="#cb11-127" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-128"><a href="#cb11-128" aria-hidden="true" tabindex="-1"></a><span class="co"># Das Gewicht gilt für jede Person in einem Haushalt gleichermaßen, daher muss</span></span>
+<span id="cb11-129"><a href="#cb11-129" aria-hidden="true" tabindex="-1"></a><span class="co"># dieses Merkmal beibehalten werden (preserve), während das Einkommen pro Person</span></span>
+<span id="cb11-130"><a href="#cb11-130" aria-hidden="true" tabindex="-1"></a><span class="co"># angegeben wird und somit transponiert werden muss (pivot). Die Angaben können</span></span>
+<span id="cb11-131"><a href="#cb11-131" aria-hidden="true" tabindex="-1"></a><span class="co"># dann im Anschluss über den Aggregationsbefehl zusammengefasst werden.</span></span>
+<span id="cb11-132"><a href="#cb11-132" aria-hidden="true" tabindex="-1"></a>dfEinkommen <span class="ot">&lt;-</span> dfWeit <span class="sc">|&gt;</span></span>
+<span id="cb11-133"><a href="#cb11-133" aria-hidden="true" tabindex="-1"></a>    <span class="fu">transpose_plus</span>(<span class="at">preserve =</span> <span class="fu">c</span>(year, state, weight),</span>
+<span id="cb11-134"><a href="#cb11-134" aria-hidden="true" tabindex="-1"></a>                   <span class="at">pivot    =</span> <span class="fu">list</span>(<span class="at">Bildung   =</span> <span class="fu">paste0</span>(<span class="st">"education_"</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">7</span>),</span>
+<span id="cb11-135"><a href="#cb11-135" aria-hidden="true" tabindex="-1"></a>                                   <span class="at">Alter     =</span> <span class="fu">paste0</span>(<span class="st">"age_"</span>,       <span class="dv">1</span><span class="sc">:</span><span class="dv">7</span>),</span>
+<span id="cb11-136"><a href="#cb11-136" aria-hidden="true" tabindex="-1"></a>                                   <span class="at">Einkommen =</span> <span class="fu">paste0</span>(<span class="st">"income_"</span>,    <span class="dv">1</span><span class="sc">:</span><span class="dv">7</span>))) <span class="sc">|&gt;</span> </span>
+<span id="cb11-137"><a href="#cb11-137" aria-hidden="true" tabindex="-1"></a>    <span class="fu">summarise_plus</span>(<span class="at">class      =</span> <span class="fu">c</span>(year, state, Bildung, Alter),</span>
+<span id="cb11-138"><a href="#cb11-138" aria-hidden="true" tabindex="-1"></a>                   <span class="at">values     =</span> Einkommen,</span>
+<span id="cb11-139"><a href="#cb11-139" aria-hidden="true" tabindex="-1"></a>                   <span class="at">weight     =</span> weight,</span>
+<span id="cb11-140"><a href="#cb11-140" aria-hidden="true" tabindex="-1"></a>                   <span class="at">statistics =</span> <span class="fu">c</span>(<span class="st">"median"</span>, <span class="st">"mean"</span>),</span>
+<span id="cb11-141"><a href="#cb11-141" aria-hidden="true" tabindex="-1"></a>                   <span class="at">formats    =</span> <span class="fu">list</span>(<span class="at">Alter =</span> fmtAlter.),</span>
+<span id="cb11-142"><a href="#cb11-142" aria-hidden="true" tabindex="-1"></a>                   <span class="at">nesting    =</span> <span class="st">"all"</span>)</span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- ####################################################################### -->
+<!-- # Herausforderung 1                                                     -->
+<!-- ####################################################################### -->
+<section id="herausforderung-1" class="level3">
+<h3 class="anchored" data-anchor-id="herausforderung-1">Herausforderung 1</h3>
+<div class="callout callout-style-default callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-13-contents" aria-controls="callout-13" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tipp</span>Tipps
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-13" class="callout-13-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<div class="columns">
+<div class="column" style="width:25%;">
+<p><img src="../../Logo/sleepy.png" class="img-fluid"></p>
+</div><div class="column" style="width:2%;">
+
+</div><div class="column" style="width:73%;">
+<p><br> Ach, ich werde plötzlich so müde, wenn ich nur “Herausforderung” höre. Auf dem Papier ist das ja gar nicht so schwer, da schreibe ich einfach nur das, was in den Zeilen steht nach und nach in die Spalten. Eins nach dem anderen eben. Erster Haushalt: Person 1 in Spalte 1, Person 2 in Spalte 2. Nächster Haushalt: Person 1 in Spalte 1, Person 2 in Spalte 2, Person 3 in Spalte 3. Und so weiter und so weiter.</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-14-contents" aria-controls="callout-14" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Hinweis</span>Blaupause
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-14" class="callout-14-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<div class="columns">
+<div class="column" style="width:25%;">
+<p><img src="../../Logo/counting.png" class="img-fluid"></p>
+</div><div class="column" style="width:2%;">
+
+</div><div class="column" style="width:73%;">
+<p><br> Wir schreiben eine <a href="../../Source/12. Automatisierung/Schleifen Vol. 1.html">Schleife</a> und prüfen in jedem Durchlauf, ob wir uns noch in demselben Haushalt befinden. Wenn dem so ist schreiben wir die Angaben zum Geschlecht in einen neuen Datensatz in eine neue Spalte. Um zu behalten, in welche Spalte wir die Angaben schreiben müssen, benötigen wir einen weiteren Zähler, der hochzählt, solange wir uns im selben Haushalt befinden und zurückgesetzt wird, sobald wir einen neuen Haushalt betreten.</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-important no-icon callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-15-contents" aria-controls="callout-15" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Wichtig</span>Lösung
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-15" class="callout-15-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<div class="columns">
+<div class="column" style="width:25%;">
+<div>
+<p><img src="../../Logo/jesters/arrogance.png" alt="arrogance" title="Kj4sF6vA
+
+Arroganz
+Immer dieses ermüdende Gelaber von den anderen Narren. Man muss Sachen auch einfach
+mal so sagen, wie sie sind und auf den Tisch hauen. All das Rumgezweifle und falsche
+Bescheidenheit bringen einen auch nicht weiter. Wenn man was gut gemacht hat, dann
+sollte man auch stolz auf sich selbst sein. Und wenn jemand Mist labert, dann soll
+er das auch zu hören bekommen. Ich bin eine Freundin der klaren Worte." style="width:100%;"></p>
+</div>
+</div><div class="column" style="width:2%;">
+
+</div><div class="column" style="width:73%;">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Wir erstellen zunächst den in der Aufgabe gegebenen Datensatz. Was wir direkt</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="co"># ergänzen ist eine Haushaltsnummer, die über alle Haushalte hinweg eindeutig ist.</span></span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Die im Haushalt vorhandene Nummer ist nur pro Jahr und Bundesland eindeutig.</span></span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Wir können so den Schleifendurchlauf etwas einfacher gestalten.</span></span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>dfLang            <span class="ot">&lt;-</span> <span class="fu">dummy_data</span>(<span class="dv">1000</span>, <span class="at">insert_na =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>dfLang[[<span class="st">"HH_ID"</span>]] <span class="ot">&lt;-</span> dfLang <span class="sc">|&gt;</span> <span class="fu">running_number</span>(<span class="at">by =</span> <span class="fu">c</span>(year, state, household_id),</span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a>                                              <span class="at">group_nr =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a><span class="co"># Vorab legen wir schon mal einen Datensatz an, der nur die erste Haushaltsnummer</span></span>
+<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a><span class="co"># enthält. Hier schreiben wir gleich die Daten in weiter Form hinein.</span></span>
+<span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a>dfWeit <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="st">"HH_ID"</span> <span class="ot">=</span> <span class="dv">1</span>)</span>
+<span id="cb12-12"><a href="#cb12-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-13"><a href="#cb12-13" aria-hidden="true" tabindex="-1"></a><span class="co"># Nun legen wir noch unsere Startzähler für Haushalte und Personen an. Die Personen</span></span>
+<span id="cb12-14"><a href="#cb12-14" aria-hidden="true" tabindex="-1"></a><span class="co"># starten bei 0, da sie direkt im ersten Schleifendurchlauf auf 1 gesetzt werden.</span></span>
+<span id="cb12-15"><a href="#cb12-15" aria-hidden="true" tabindex="-1"></a>AktuellerHH  <span class="ot">&lt;-</span> <span class="dv">1</span></span>
+<span id="cb12-16"><a href="#cb12-16" aria-hidden="true" tabindex="-1"></a>PersonZähler <span class="ot">&lt;-</span> <span class="dv">0</span></span>
+<span id="cb12-17"><a href="#cb12-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-18"><a href="#cb12-18" aria-hidden="true" tabindex="-1"></a><span class="co"># Die Schleife läuft nun an allen Zeilen im Datensatz vorbei</span></span>
+<span id="cb12-19"><a href="#cb12-19" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (Person <span class="cf">in</span> <span class="fu">seq_len</span>(<span class="fu">nrow</span>(dfLang))){</span>
+<span id="cb12-20"><a href="#cb12-20" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Wenn sich die Haushaltsnummer ändert, wir in den Daten also einen neuen</span></span>
+<span id="cb12-21"><a href="#cb12-21" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Haushalt vorfinden, wird die Haushaltsnummer um 1 erhöht und der Zähler</span></span>
+<span id="cb12-22"><a href="#cb12-22" aria-hidden="true" tabindex="-1"></a>    <span class="co"># für die Personen wieder auf 1 zurückgesetzt. Zuvor schreiben wir noch die</span></span>
+<span id="cb12-23"><a href="#cb12-23" aria-hidden="true" tabindex="-1"></a>    <span class="co"># aktuelle laufende Haushaltsnummer in den weiten Datensatz, um hinterer</span></span>
+<span id="cb12-24"><a href="#cb12-24" aria-hidden="true" tabindex="-1"></a>    <span class="co"># die Personen immer noch zu den Haushalten zuordnen zu können.</span></span>
+<span id="cb12-25"><a href="#cb12-25" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> (AktuellerHH <span class="sc">!=</span> dfLang[Person, <span class="st">"HH_ID"</span>]){</span>
+<span id="cb12-26"><a href="#cb12-26" aria-hidden="true" tabindex="-1"></a>        dfWeit[AktuellerHH, <span class="st">"HH_ID"</span>] <span class="ot">&lt;-</span> AktuellerHH</span>
+<span id="cb12-27"><a href="#cb12-27" aria-hidden="true" tabindex="-1"></a>    </span>
+<span id="cb12-28"><a href="#cb12-28" aria-hidden="true" tabindex="-1"></a>        AktuellerHH  <span class="ot">&lt;-</span> AktuellerHH <span class="sc">+</span> <span class="dv">1</span></span>
+<span id="cb12-29"><a href="#cb12-29" aria-hidden="true" tabindex="-1"></a>        PersonZähler <span class="ot">&lt;-</span> <span class="dv">1</span></span>
+<span id="cb12-30"><a href="#cb12-30" aria-hidden="true" tabindex="-1"></a>    }</span>
+<span id="cb12-31"><a href="#cb12-31" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Ansonsten betrachten wir die nächste Person im selben Haushalt</span></span>
+<span id="cb12-32"><a href="#cb12-32" aria-hidden="true" tabindex="-1"></a>    <span class="cf">else</span>{</span>
+<span id="cb12-33"><a href="#cb12-33" aria-hidden="true" tabindex="-1"></a>        PersonZähler <span class="ot">&lt;-</span> PersonZähler <span class="sc">+</span> <span class="dv">1</span></span>
+<span id="cb12-34"><a href="#cb12-34" aria-hidden="true" tabindex="-1"></a>    }</span>
+<span id="cb12-35"><a href="#cb12-35" aria-hidden="true" tabindex="-1"></a>    </span>
+<span id="cb12-36"><a href="#cb12-36" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Nun schreiben wir die Angabe zum Geschlecht, aus der aktuellen Zeile des</span></span>
+<span id="cb12-37"><a href="#cb12-37" aria-hidden="true" tabindex="-1"></a>    <span class="co"># langen Datensatzes, in eine Variable des weiten Datensatzes. Welche Variable</span></span>
+<span id="cb12-38"><a href="#cb12-38" aria-hidden="true" tabindex="-1"></a>    <span class="co"># im weiten Datensatz angesprochen oder angelegt wird, hängt von der aktuellen</span></span>
+<span id="cb12-39"><a href="#cb12-39" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Person im Haushalt ab.</span></span>
+<span id="cb12-40"><a href="#cb12-40" aria-hidden="true" tabindex="-1"></a>    dfWeit[AktuellerHH, <span class="fu">paste0</span>(<span class="st">"Geschlecht"</span>, PersonZähler)] <span class="ot">&lt;-</span> dfLang[[Person, <span class="st">"sex"</span>]]</span>
+<span id="cb12-41"><a href="#cb12-41" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb12-42"><a href="#cb12-42" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-43"><a href="#cb12-43" aria-hidden="true" tabindex="-1"></a><span class="co"># Da der letzte Schleifendurchlauf keine Haushaltsnummer mehr in den Datensatz</span></span>
+<span id="cb12-44"><a href="#cb12-44" aria-hidden="true" tabindex="-1"></a><span class="co"># schreibt, holen wir dies hier einmalig nach.</span></span>
+<span id="cb12-45"><a href="#cb12-45" aria-hidden="true" tabindex="-1"></a>dfWeit[AktuellerHH, <span class="st">"HH_ID"</span>] <span class="ot">&lt;-</span> AktuellerHH</span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- ####################################################################### -->
+<!-- # Herausforderung 2                                                     -->
+<!-- ####################################################################### -->
+</section>
+<section id="herausforderung-2" class="level3">
+<h3 class="anchored" data-anchor-id="herausforderung-2">Herausforderung 2</h3>
+<div class="callout callout-style-default callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-16-contents" aria-controls="callout-16" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tipp</span>Tipps
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-16" class="callout-16-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<div class="columns">
+<div class="column" style="width:25%;">
+<p><img src="../../Logo/coffee.png" class="img-fluid"></p>
+</div><div class="column" style="width:2%;">
+
+</div><div class="column" style="width:73%;">
+<p><br> Erstmal Kaffee, da werden die müden Geister wieder wach. Ich glaube ich mache auch hier eins nach dem anderen, Zeile für Zeile. Aber aufgepasst beim Zählen! Erster Haushalt: Person 1 in Zeile 1, Person 2 in Zeile 2. Nächster Haushalt: Person 1 in Zeile 3, Person 2 in Zeile 4, Person 3 in Zeile 5. Und so weiter und so weiter.</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-17-contents" aria-controls="callout-17" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Hinweis</span>Blaupause
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-17" class="callout-17-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<div class="columns">
+<div class="column" style="width:25%;">
+<p><img src="../../Logo/peace.png" class="img-fluid"></p>
+</div><div class="column" style="width:2%;">
+
+</div><div class="column" style="width:73%;">
+<p><br> Diesmal nehmen wir zwei ineinander verschachtelte <a href="../../Source/12. Automatisierung/Schleifen Vol. 1.html">Schleifen</a>. Die äußere durchläuft die Zeilen, die innere die Spalten. Jede Spalte, die einen Wert enthält, wird in eine neue Zeile geschrieben, stoßen wir auf einen fehlenden Wert, wechseln wir zum nächsten Haushalt und fangen wieder bei der ersten Spalte an.</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-important no-icon callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-18-contents" aria-controls="callout-18" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Wichtig</span>Lösung
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-18" class="callout-18-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<div class="columns">
+<div class="column" style="width:25%;">
+<p><img src="../../Logo/dance.png" class="img-fluid"></p>
+</div><div class="column" style="width:2%;">
+
+</div><div class="column" style="width:73%;">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Wir erstellen zunächst den in der Aufgabe gegebenen Datensatz. Was wir direkt</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="co"># ergänzen ist eine Haushaltsnummer, die über alle Haushalte hinweg eindeutig ist.</span></span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Die im Haushalt vorhandene Nummer ist nur pro Jahr und Bundesland eindeutig.</span></span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Wir können so den Schleifendurchlauf etwas einfacher gestalten.</span></span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a>dfWeit            <span class="ot">&lt;-</span> <span class="fu">dummy_data</span>(<span class="dv">1000</span>, <span class="at">wide =</span> <span class="cn">TRUE</span>, <span class="at">insert_na =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a>dfWeit[[<span class="st">"HH_ID"</span>]] <span class="ot">&lt;-</span> dfWeit <span class="sc">|&gt;</span> <span class="fu">running_number</span>(<span class="at">by =</span> <span class="fu">c</span>(year, state, household_id))</span>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a><span class="co"># Vorab legen wir schon mal einen leeren Datensatz an. Hier schreiben wir gleich</span></span>
+<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a><span class="co"># die Daten in langer Form hinein.</span></span>
+<span id="cb13-10"><a href="#cb13-10" aria-hidden="true" tabindex="-1"></a>dfLang <span class="ot">&lt;-</span> <span class="fu">data.frame</span>()</span>
+<span id="cb13-11"><a href="#cb13-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-12"><a href="#cb13-12" aria-hidden="true" tabindex="-1"></a><span class="co"># Nun legen wir noch unseren Personenzähler, der über alle Personen unabhängig</span></span>
+<span id="cb13-13"><a href="#cb13-13" aria-hidden="true" tabindex="-1"></a><span class="co"># vom Haushalt gilt, an. Außerdem merken wir uns einmal die Zahl der Merkmale, die</span></span>
+<span id="cb13-14"><a href="#cb13-14" aria-hidden="true" tabindex="-1"></a><span class="co"># wir transponieren müssen, um dies nicht wiederholt abfragen zu müssen.</span></span>
+<span id="cb13-15"><a href="#cb13-15" aria-hidden="true" tabindex="-1"></a>PersonZähler   <span class="ot">&lt;-</span> <span class="dv">1</span></span>
+<span id="cb13-16"><a href="#cb13-16" aria-hidden="true" tabindex="-1"></a>AnzahlMerkmale <span class="ot">&lt;-</span> <span class="fu">ncol</span>(dfWeit <span class="sc">|&gt;</span> <span class="fu">keep</span>(<span class="st">"sex_:"</span>))</span>
+<span id="cb13-17"><a href="#cb13-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-18"><a href="#cb13-18" aria-hidden="true" tabindex="-1"></a><span class="co"># Die äußere Schleife läuft nun an allen Zeilen im Datensatz vorbei</span></span>
+<span id="cb13-19"><a href="#cb13-19" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (Haushalt <span class="cf">in</span> <span class="fu">seq_len</span>(<span class="fu">nrow</span>(dfWeit))){</span>
+<span id="cb13-20"><a href="#cb13-20" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Während die innere pro Haushalt alle benötigten Spaltenmerkmale abklappert</span></span>
+<span id="cb13-21"><a href="#cb13-21" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> (Person <span class="cf">in</span> <span class="fu">seq_len</span>(AnzahlMerkmale)){</span>
+<span id="cb13-22"><a href="#cb13-22" aria-hidden="true" tabindex="-1"></a>        <span class="co"># Wenn wir bei der Geschlechtsangabe der aktuellen Person eine gültige</span></span>
+<span id="cb13-23"><a href="#cb13-23" aria-hidden="true" tabindex="-1"></a>        <span class="co"># Angabe vorfinden, übertragen wir sie in eine neue Zeile.</span></span>
+<span id="cb13-24"><a href="#cb13-24" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> (<span class="sc">!</span><span class="fu">is.na</span>(dfWeit[[Haushalt, <span class="fu">paste0</span>(<span class="st">"sex_"</span>, Person)]])){</span>
+<span id="cb13-25"><a href="#cb13-25" aria-hidden="true" tabindex="-1"></a>            <span class="co"># Wir schreiben die aktuelle Haushalts- und Personennummer zur späteren</span></span>
+<span id="cb13-26"><a href="#cb13-26" aria-hidden="true" tabindex="-1"></a>            <span class="co"># Identifikation auf.</span></span>
+<span id="cb13-27"><a href="#cb13-27" aria-hidden="true" tabindex="-1"></a>            dfLang[PersonZähler, <span class="st">"HH_ID"</span>]       <span class="ot">&lt;-</span> Haushalt</span>
+<span id="cb13-28"><a href="#cb13-28" aria-hidden="true" tabindex="-1"></a>            dfLang[PersonZähler, <span class="st">"Personen_ID"</span>] <span class="ot">&lt;-</span> Person</span>
+<span id="cb13-29"><a href="#cb13-29" aria-hidden="true" tabindex="-1"></a>            </span>
+<span id="cb13-30"><a href="#cb13-30" aria-hidden="true" tabindex="-1"></a>            <span class="co"># Nun schreiben wir die Angabe zum Geschlecht, aus der aktuellen Spalte</span></span>
+<span id="cb13-31"><a href="#cb13-31" aria-hidden="true" tabindex="-1"></a>            <span class="co"># des weiten Datensatzes, in eine neue Zeile des langen Datensatzes.</span></span>
+<span id="cb13-32"><a href="#cb13-32" aria-hidden="true" tabindex="-1"></a>            <span class="co"># Hier nutzen wir nun nicht die aktuelle Personennummer, da wir sonst</span></span>
+<span id="cb13-33"><a href="#cb13-33" aria-hidden="true" tabindex="-1"></a>            <span class="co"># immer nur dieselben paar Zeilen überschreiben würden. Stattdessen</span></span>
+<span id="cb13-34"><a href="#cb13-34" aria-hidden="true" tabindex="-1"></a>            <span class="co"># zählen wir immer weiter und nutzen einen unabhängigen Zähler, um</span></span>
+<span id="cb13-35"><a href="#cb13-35" aria-hidden="true" tabindex="-1"></a>            <span class="co"># den Überblick zu behalten, in welche Zeile wir unsere Angaben</span></span>
+<span id="cb13-36"><a href="#cb13-36" aria-hidden="true" tabindex="-1"></a>            <span class="co"># schreiben müssen.</span></span>
+<span id="cb13-37"><a href="#cb13-37" aria-hidden="true" tabindex="-1"></a>            dfLang[PersonZähler, <span class="st">"Geschlecht"</span>] <span class="ot">&lt;-</span> dfWeit[[Haushalt, <span class="fu">paste0</span>(<span class="st">"sex_"</span>, Person)]]</span>
+<span id="cb13-38"><a href="#cb13-38" aria-hidden="true" tabindex="-1"></a>        </span>
+<span id="cb13-39"><a href="#cb13-39" aria-hidden="true" tabindex="-1"></a>            <span class="co"># Nun noch den globalen Personenzähler um 1 erhöhen</span></span>
+<span id="cb13-40"><a href="#cb13-40" aria-hidden="true" tabindex="-1"></a>            PersonZähler <span class="ot">&lt;-</span> PersonZähler <span class="sc">+</span> <span class="dv">1</span></span>
+<span id="cb13-41"><a href="#cb13-41" aria-hidden="true" tabindex="-1"></a>        }</span>
+<span id="cb13-42"><a href="#cb13-42" aria-hidden="true" tabindex="-1"></a>    }</span>
+<span id="cb13-43"><a href="#cb13-43" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- ####################################################################### -->
+<!-- # Abschluss                                                             -->
+<!-- ####################################################################### -->
+</section>
+</section>
+<section id="abschließen" class="level2">
+<h2 class="anchored" data-anchor-id="abschließen">Abschließen</h2>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 27%">
+<col style="width: 15%">
+</colgroup>
+<tbody>
+<tr class="odd">
+<td>Lektion</td>
+<td>bO2aV8yQ</td>
+</tr>
+<tr class="even">
+<td>Übung</td>
+<td>gyldMQGO</td>
+</tr>
+<tr class="odd">
+<td>Herausforderung 1</td>
+<td>tG9sF1vN</td>
+</tr>
+<tr class="even">
+<td>Herausforderung 2</td>
+<td>mC6wN3xK</td>
+</tr>
+</tbody>
+</table>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const a = window.document.createElement('a');
+      a.classList.add('top-right');
+      a.classList.add('quarto-color-scheme-toggle');
+      a.href = "";
+      a.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      a.appendChild(i);
+      window.document.body.appendChild(a);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Kopiert");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Kopiert");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+      <a href="../../Source/05. Daten verarbeiten/Daten aggregieren Vol. 2.html" class="pagination-link" aria-label="Daten aggregieren Vol. 2">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text">Daten aggregieren Vol. 2</span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="../../Source/06. Daten verknüpfen und trennen/Daten verknüpfen und trennen.html" class="pagination-link" aria-label="DATEN VERKNÜPFEN UND TRENNEN">
+        <span class="nav-page-text">DATEN VERKNÜPFEN UND TRENNEN</span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

@@ -1,0 +1,88 @@
+# Master Datei {.unnumbered}
+
+Ganz zu Beginn hatten wir uns angesehen, wie wir [Projekte strukturieren](../00. Einführung/Projekte strukturieren.qmd) können. Wenn wir dies in so einem Stil machen, haben wir durchaus viele Ordner und Skriptdateien, mit denen wir umgehen müssen. Aber wie bringen wir diese alle unter einen Hut? Nützlich wäre eine übergreifende Datei, von der aus man alle Skriptdateien des Projekts ansteuern und diese flexibel von dort aus laufen lassen könnte. Genau diese Datei können wir mit dem Befehl [build_master](https://s3rdia.github.io/qol/reference/build_master.html) vollautomatisch erzeugen.
+
+<!-- ####################################################################### -->
+<!-- # Theorie                                                               -->
+<!-- ####################################################################### -->
+
+## Theorie
+
+::: {.callout-note}
+# Codeaufbau
+
+```{r, eval = FALSE}
+build_master(dir         = "<Projektpfad>",
+             master_name = "<Dateiname>",
+             author      = "<Name>",
+             layout      = "compact"/"full")
+```
+:::
+
+::: {.callout-tip}
+# Beispiel
+
+```{r, eval = FALSE}
+# Wir legen zunächst eine Teststruktur an, um das Ergebnis des Befehls auch in
+# Aktion zu sehen. Geben Sie als Speicherpfad gerne einen Ordner an, den Sie
+# leicht einsehen können.
+PFAD           <- tempdir()
+ANZAHL_ORDNER  <- 3
+ANZAHL_SKRIPTS <- 3
+
+Unterordner <- file.path(PFAD, "Projektpfad", paste0("Unterordner", seq_len(ANZAHL_ORDNER)))
+invisible(lapply(Unterordner, dir.create, recursive = TRUE, showWarnings = FALSE))
+
+invisible(file.create(file.path(rep(Unterordner, each = ANZAHL_SKRIPTS),
+                                paste0("Skript", seq_len(ANZAHL_ORDNER * ANZAHL_SKRIPTS), ".R"))))
+
+# Und dann erschaffen wir unsere Master Datei
+build_master(dir         = file.path(PFAD, "Projektpfad"),
+             master_name = "Master Datei (compact)",
+             author      = "Der TausendsassR")
+
+file.show(file.path(PFAD, "Projektpfad/Master Datei (compact).Rmd"))
+
+# Oder auch wahlweise in einem etwas ausführlicheren Format
+build_master(dir         = file.path(PFAD, "Projektpfad"),
+             master_name = "Master Datei (full)",
+             author      = "Der TausendsassR",
+             layout      = "full")
+
+file.show(file.path(PFAD, "Projektpfad/Master Datei (full).Rmd"))
+```
+:::
+
+<!-- ####################################################################### -->
+<!-- # Praxis                                                                -->
+<!-- ####################################################################### -->
+
+## Praxis
+
+::: {.callout-warning}
+# Übung
+
+:::: {.columns}
+::: {.column width="25%"}
+![](../../Logo/challenge.png)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+<br>
+
+Probieren Sie anhand Ihrer eigenen [Projektstruktur](../00. Einführung/Projekte strukturieren.qmd) aus, wie einfach es ist eine eigene Steuerzentrale zu generieren.
+:::
+::::
+:::
+
+<!-- ####################################################################### -->
+<!-- # Abschluss                                                             -->
+<!-- ####################################################################### -->
+
+## Abschließen
++-------------------+----------+
+| Lektion           | f9L8vDF4 |
++-------------------+----------+
+| Übung             | f5dL9jBc |
++-------------------+----------+

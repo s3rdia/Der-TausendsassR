@@ -1,0 +1,222 @@
+# Daten in mehrere Dateien aufteilen {.unnumbered}
+
+Daten [verknüpfen](Daten verknüpfen.qmd) und trennen liegt sehr nah beeinander. Im Grunde habe wir bereits in einigen Lektion Daten voneinander getrennt, sei es, dass wir [Merkmale](../02. Data Frame Grundlagen/Variablen selektieren.qmd) oder [Beobachtungen entfernt](../02. Data Frame Grundlagen/Daten filtern.qmd) haben. Es gibt aber noch eine weitere Möglichkeit [Daten aufzuteilen](https://s3rdia.github.io/qol/reference/split_by.html), in dem wir z.B. einen Datensatz in mehrere kleinere Aufteilen und das anhand der Ausprägungen eines bestimmten Merkmals. Schauen wir uns das mal an.
+
+<!-- ####################################################################### -->
+<!-- # Theorie                                                               -->
+<!-- ####################################################################### -->
+
+## Theorie
+
+::: {.callout-note}
+# Codeaufbau
+
+```{r, eval = FALSE}
+<Liste> <- <Data Frame> |> split_by(<Variable>, <Variable>, ...)
+```
+:::
+
+::: {.callout-tip}
+# Beispiel
+
+```{r, eval = FALSE}
+dfMeinDatensatz <- dummy_data()
+
+# Im Gegensatz zu den meisten anderen Funktionen, die wir kennengelernt haben,
+# erhält man durch "split_by" keinen Datensatz, sondern eine Liste von Datensätzen.
+# Wir trennen den Datensatz zunächst einmal nach dem Bildungsstand.
+# Wenn Sie sich die Liste auszugsweise ansehen wollen, markieren Sie einfach
+# hier links den Namen der Liste und führen diesen Code dann aus.
+lstBildung <- dfMeinDatensatz |> split_by(education)
+
+# Wir können uns einmal ansehen, ob die Aufteilung auch funktioniert hat und damit
+# gleichzeitig auch, wie wir jetzt die Datensätze in der Liste ansprechen können.
+# Wir schauen uns beispielsweise aus dem Datensatz "low" in der Liste das Merkmal
+# "education" an. Dieses enthält nun lediglich die Ausprägung "low", so wie wir
+# es beabsichtig haben. Bei den anderen Datensätzen entsprechend.
+lstBildung[["low"]]    |> frequencies(education)
+lstBildung[["middle"]] |> frequencies(education)
+lstBildung[["high"]]   |> frequencies(education)
+
+# Wir können auch gleich mehrere Aufteilungen auf einmal vornehmen. Diese geschehen
+# nicht verschachtelt, sondern getrennt voneinander. Soll heißen, geben wir mehrere
+# Variablen zum zerteilen an, wird der Ursprungsdatensatz nacheinander anhand der
+# gegebenen Merkmale zerteilt.
+lstLandBildung <- dfMeinDatensatz |> split_by(state, education)
+
+# Um dies zu visualisieren gucken wir uns einmal folgende Ausgaben an. Sie werden
+# feststellen, dass im ersten Fall nur das erste Land im Datensatz verblieben ist,
+# dafür aber noch alle Bildungsstände enthalten sind. Im zweiten Fall sind hingegen
+# noch alle Länder enthalten, aber nur noch der jeweilige Bildungsstand.
+lstLandBildung[["1"]]   |> frequencies(c(state, education))
+lstLandBildung[["low"]] |> frequencies(c(state, education))
+```
+:::
+
+Auch bei diesem Befehl lassen sich wieder die [Formate](../04. Formate/Formate.qmd) gewinnbringend einsetzen. Wir können damit nicht nur unsere Daten anhand bereits vorhandener Ausprägungen aufteilen, sondern auch anhand festgelegter Kategorien.
+
+::: {.callout-note}
+# Codeaufbau
+
+```{r, eval = FALSE}
+<Liste> <- <Data Frame> |> split_by(...,
+                                    formats = list(<Variable> = <Format>,
+                                                   <Variable> = <Format>,
+                                                   ...))
+```
+:::
+
+::: {.callout-tip}
+# Beispiel
+
+```{r, eval = FALSE}
+dfMeinDatensatz <- dummy_data()
+
+# Wir bilden uns zunächst zwei Formate zum Testen
+fmtGeschlecht. <- discrete_format(
+    "Insgesamt" = 1:2,
+    "Männer"    = 1,
+    "Frauen"    = 2)
+
+fmtLänder. <- discrete_format(
+    "Deutschland"            = 1:16,
+    "Schleswig-Holstein"     = 1,
+    "Hamburg"                = 2,
+    "Niedersachsen"          = 3,
+    "Bremen"                 = 4,
+    "Nordrhein-Westfalen"    = 5,
+    "Hessen"                 = 6,
+    "Rheinland-Pfalz"        = 7,
+    "Baden-Württemberg"      = 8,
+    "Bayern"                 = 9,
+    "Saarland"               = 10,
+    "Westdeutschland"        = 1:10,
+    "Berlin"                 = 11,
+    "Brandenburg"            = 12,
+    "Mecklenburg-Vorpommern" = 13,
+    "Sachsen"                = 14,
+    "Sachsen-Anhalt"         = 15,
+    "Thüringen"              = 16,
+    "Ostdeutschland"         = 11:16)
+
+# Nun wenden wir die Formate einfach über den "formats" Parameter auf unsere Daten
+# an. Es werden dann zunächst alle Formate auf die Daten angewendet und diese
+# anschließend anhand der neuen Ausprägungen getrennt. 
+lstFormate <- dfMeinDatensatz |> split_by(sex, state,
+                                          formats = list(sex   = fmtGeschlecht.,
+                                                         state = fmtLänder.))
+
+# Heißt, wir haben in allen Datensätzen die formatierten Ausprägungen
+lstFormate[["Insgesamt"]]   |> frequencies(state)
+lstFormate[["Deutschland"]] |> frequencies(sex)
+```
+:::
+
+Neben der Möglichkeit, [Daten anhand von Merkmalsausprägungen zu zerteilen](https://s3rdia.github.io/qol/reference/split_by.html), kann man auch komplexere Selektionen über [Bedingungen](../02. Data Frame Grundlagen/Bedingungen Vol. 1.qmd) vornehmen. Diese funktionieren hier genauso, wie wir sie bereits kennengelernt haben. Wir können nicht nur eine [Bedingung](../02. Data Frame Grundlagen/Bedingungen Vol. 1.qmd) nutzen, sondern auch mehrere auf einmal.
+
+::: {.callout-note}
+# Codeaufbau
+
+```{r, eval = FALSE}
+<Liste> <- <Data Frame> |> split_by(<Bedingung>, <Bedingung>, ...,
+                                    inverse = <FALSE/TRUE>)
+```
+:::
+
+::: {.callout-tip}
+# Beispiel
+
+```{r, eval = FALSE}
+dfMeinDatensatz <- dummy_data()
+
+# Wenn wir nun anstatt eines Variablennamens eine Bedingung in die Klammer einfügen,
+# dann erhalten wir wieder eine Liste, in diesem Fall mit nur einem Datensatz,
+# der gemäß dieser Bedingung gefiltert wurde.
+lstGeschlecht <- dfMeinDatensatz |> split_by(sex == 1)
+
+# Kontrollieren können wir das Ganze dann so
+lstGeschlecht[["sex == 1"]] |> frequencies(sex)
+
+# Bei einer einzelnen Bedingung macht diese Variante vermutlich nicht so viel Sinn.
+# Daher ist es auch möglich direkt mehrere Bedingungen anzugeben.
+lstBedingungen <- dfMeinDatensatz |> split_by(sex == 1,
+                                              " 15 <= age < 65 ",
+                                              age >= 18 & education == "middle")
+
+# Bedingungen können auch bei Bedarf umgekehrt werden, hierzu gibt es den Parameter
+# "inverse", den man einfach auf TRUE setzen kann.
+lstBedingungen <- dfMeinDatensatz |> split_by(sex == 1,
+                                              " 15 <= age < 65 ",
+                                              age >= 18 & education == "middle",
+                                              inverse = TRUE)
+
+# Und wenn Sie mögen, können Sie auch Bedingungen und die Selektion einzelner
+# Merkmalsausprägungen miteinander verbinden.
+lstBeidesZusammen <- dfMeinDatensatz |> split_by(sex,
+                                                 sex == 1,
+                                                 " 15 <= age < 65 ",
+                                                 age >= 18 & education == "middle",
+                                                 education)
+```
+:::
+
+<!-- ####################################################################### -->
+<!-- # Praxis                                                                -->
+<!-- ####################################################################### -->
+
+## Praxis
+
+::: {.callout-warning}
+# Übung
+
+:::: {.columns}
+::: {.column width="25%"}
+![](../../Logo/cut.png)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+<br>
+
+Dann rupfen und reißen Sie mal die Daten fröhlich auseinander. Probieren Sie auch ruhig immer mal wieder mit bereits bekannten Funktionen herum. Was passiert z.B., wenn Sie folgendes tun: dfMeinDatensatz |> split_by(sex) |> stack_data()?
+
+:::
+::::
+:::
+
+<!-- ####################################################################### -->
+<!-- # Zusätzlich                                                            -->
+<!-- ####################################################################### -->
+
+::: {.callout-note}
+# Oder wird es doch nichts mit dem Lied von SAS und R?
+
+:::: {.columns}
+::: {.column width="25%"}
+[![](../../Logo/special/bride2.png)](https://youtu.be/m6_wV9DtZTU?list=RD7A8NgPVizP4&t=19 "yQ5pL5wG")
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="46%"}
+<br>
+
+Sie entscheiden! Die echten Highlights kommen erst noch in den nächsten Kapiteln. Wenn Sie bis hierhin gekommen sind, haben Sie weiter Vertrauen. Egal wie unwahrscheinlich es ist, dass SAS und R zusammenfinden, lassen Sie uns die Chance beim Schopfe packen, allen Widrigkeiten zum Trotz.
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="25%"}
+[![](../../Logo/special/groom2.png)](https://www.youtube.com/watch?v=6-1CNysxefc "Kj6sF4vR")
+:::
+::::
+:::
+
+<!-- ####################################################################### -->
+<!-- # Abschluss                                                             -->
+<!-- ####################################################################### -->
+
+## Abschließen
++-------------------+----------+
+| Lektion           | lcbyYH7u |
++-------------------+----------+
+| Übung             | yQ5pL8wN |
++-------------------+----------+

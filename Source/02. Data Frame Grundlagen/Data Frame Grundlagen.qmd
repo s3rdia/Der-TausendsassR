@@ -1,0 +1,5 @@
+# DATA FRAME GRUNDLAGEN {.unnumbered}
+
+Um überhaupt irgendwelche Auswertungen durchführen zu können, benötigt man ein Paar grundlgende Werkzeuge, wie Hammer, Schraubenzieher und Zange – im metaphorischen Sinne. Dieses Kapitel ist daher sozusagen der Erste-Hilfe-Kasten für den Umgang mit Daten. Sie lernen, wie man selber [Daten anlegt](Leeren Data Frame anlegen.qmd), erste [Variablen bildet](Neue Variablen anlegen.qmd), [Rechenoperationen](Rechenoperationen.qmd) durchführt, [Bedingungen](Bedingungen Vol. 1.qmd) schreibt und anwendet, [Daten filtert](Daten filtern.qmd) und auch, wie man [Daten speichert und läd](Datendateien speichern und öffnen.qmd). Die in diesem Kapitel beschriebenen Funktionen und Methoden bilden das Fundament für das, was noch kommt, weshalb es umso wichtiger ist, diese fleißig zu üben, damit sie umso fester sitzen.
+
+![](../../Logo/working2.png){fig-align="center" width=60%}

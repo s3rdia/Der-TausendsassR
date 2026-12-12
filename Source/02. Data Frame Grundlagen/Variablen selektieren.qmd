@@ -1,0 +1,158 @@
+# Variablen selektieren {.unnumbered}
+
+Die Daten, mit denen man arbeitet, enthalten meist deutlich mehr Merkmale, als man für seine Auswertungen benötigt. Daher lohnt es sich meist nur die benötigten Merkmale im Datensatz zu behalten. Dies schont zum einen den Arbeitsspeicher und zum anderen laufen Programme auch schneller durch.
+
+Merkmale können nicht nur beim Einlesen der Daten selektiert werden, sondern auch noch nachträglich. Hierfür gibt es zwei Möglichkeiten:
+
+1. Man behält nur die gewünschten Variablen im Data Frame mit [keep](https://s3rdia.github.io/qol/reference/keep_dropp.html)
+2. Man entfernt die nicht benötigten Variablen aus dem Data Frame mit [dropp](https://s3rdia.github.io/qol/reference/keep_dropp.html)
+
+<!-- ####################################################################### -->
+<!-- # Theorie                                                               -->
+<!-- ####################################################################### -->
+
+## Theorie
+
+::: {.callout-note}
+# Codeaufbau
+```{r, eval = FALSE}
+<Data Frame> <- <Data Frame> |>  keep(<Variable>, <Variable>, ...)
+<Data Frame> <- <Data Frame> |> dropp(<Variable>, <Variable>, ...)
+```
+:::
+
+::: {.callout-tip}
+# Beispiel
+```{r, eval = FALSE}
+dfMeinDatensatz <- dummy_data()
+
+# Nur bestimmte Merkmale behalten
+dfKeepDatensatz1 <- dfMeinDatensatz |> keep(age, sex, state)
+dfKeepDatensatz2 <- dfMeinDatensatz |> keep(age, sex, state, order_vars = TRUE)
+
+# Bestimmte Variablen entfernen
+dfDropDatensatz <- dfMeinDatensatz |> dropp(age, sex, state)
+
+# Hinweis: Viele Befehle des qol Pakets ermöglichen es Variablennamen mit und ohne
+#          Anführungszeichen zu schreiben. Dies ist nicht in jedem Paket der Fall.
+#          Meist gibt es eine feste Schreibweise.
+
+# Nur bestimmte Merkmale behalten
+dfKeepDatensatz1 <- dfMeinDatensatz |> keep("age", "sex", "state")
+dfKeepDatensatz2 <- dfMeinDatensatz |> keep("age", "sex", "state", order_vars = TRUE)
+
+# Bestimmte Variablen entfernen
+dfDropDatensatz <- dfMeinDatensatz |> dropp("age", "sex", "state")
+```
+:::
+
+Je nach Situation benötigt man unterschiedlich viele Variablen. Wenn es mal mehr sind, kann es lästig sein, wenn man diese alle manuell auflisten muss. Die beiden genannten Befehle enthalten daher noch ein paar Komfortfunktionen, die das Leben leichter machen. So lassen sich beispielsweise alle Variablen zwischen zwei angegebenen selektieren oder auch Variablen, die bestimmte Texte im Namen tragen.
+
+::: {.callout-note}
+# Codeaufbau
+```{r, eval = FALSE}
+<Data Frame> <- <Data Frame> |>  keep(<Variable>:<Variable>, <Variable>-<Variable>, ":<Variable>:", ...)
+<Data Frame> <- <Data Frame> |> dropp(<Variable>:<Variable>, <Variable>-<Variable>, ":<Variable>:", ...)
+```
+:::
+
+::: {.callout-tip}
+# Beispiel
+```{r, eval = FALSE}
+dfMeinDatensatz <- dummy_data()
+
+# Mehrere Variablen in einem Bereich behalten oder entfernen, einschließlich
+# der angegebenen Variablen.
+dfKeepDatensatz1 <- dfMeinDatensatz |>  keep(age:body_weight)
+dfDropDatensatz1 <- dfMeinDatensatz |> dropp(age:body_weight)
+
+# Mehrere Variablen behalten oder entfernen, die mit einem bestimmten Text beginnen.
+# Der Doppelpunkt ":" steht hier als Platzhalter für jeglichen nachfolgenden Text.
+dfKeepDatensatz2 <- dfMeinDatensatz |>  keep("body:")
+dfDropDatensatz2 <- dfMeinDatensatz |> dropp("body:")
+
+# Mehrere Variablen behalten oder entfernen, die mit einem bestimmten Text enden.
+dfKeepDatensatz3 <- dfMeinDatensatz |>  keep(":id")
+dfDropDatensatz3 <- dfMeinDatensatz |> dropp(":id")
+
+# Mehrere Variablen behalten oder entfernen, die einen bestimmten Text enthalten.
+dfKeepDatensatz4 <- dfMeinDatensatz |>  keep(":on:")
+dfDropDatensatz4 <- dfMeinDatensatz |> dropp(":on:")
+
+# Es gibt noch eine weitere Variante Variablen zu selektieren. Und zwar können wir
+# durchnummerierte Variablen, mit gleichem Stamm, selektieren, unabhängig davon,
+# wo sie im Datensatz stehen. Selbst wenn noch andere Variablen zwischen diesen
+# stehen, werden nur die erfasst, die auf das angegebene Muster passen. Hierfür
+# muss einfach nur ein "-" zwischen zwei Variablennamen mit gleichem Muster
+# geschrieben werden.
+dfWeit <- dummy_data(1000, wide = TRUE)
+
+dfWeitKeep <- dfWeit |>  keep(age_1-age_5)
+dfWeitDrop <- dfWeit |> dropp(age_1-age_5)
+```
+:::
+
+<!-- ####################################################################### -->
+<!-- # Praxis                                                                -->
+<!-- ####################################################################### -->
+
+## Praxis
+
+::: {.callout-warning}
+# Übung
+
+:::: {.columns}
+::: {.column width="25%"}
+![](../../Logo/challenge2.png)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+<br>
+
+Behalten und entfernen Sie selber Variablen aus unterschiedlichen Datensätzen. Probieren Sie auch mal [keep](https://s3rdia.github.io/qol/reference/keep_dropp.html) und [dropp](https://s3rdia.github.io/qol/reference/keep_dropp.html) direkt nacheinander zu verwenden, was passiert dann?
+:::
+::::
+:::
+
+<!-- ####################################################################### -->
+<!-- # Zusätzlich                                                            -->
+<!-- ####################################################################### -->
+
+::: {.callout-note}
+# Wann keep und wann dropp?
+
+:::: {.columns}
+::: {.column width="73%"}
+\
+Wenn Sie sich fragen, wann man was benutzen sollte, dann ist die klare Antwort: Kommt darauf an.
+
+Oft nutzt man den Weg, mit dem man weniger Schreibarbeit hat, es kann sich aber auch lohnen darüber nachzudenken, mit welchem Weg man sein Programm lesbarer gestaltet. Beispielsweise kann es sinnvoller sein anfänglich mit [keep](https://s3rdia.github.io/qol/reference/keep_dropp.html) zu arbeiten, um besser zu dokumentieren, mit welchen Variablen gearbeitet wird.\
+Benennt man beispielsweise Originalvariablen zu Beginn um – wie in [Namenskonventionen](../00. Einführung/Namenskonventionen.qmd) vorgeschlagen –, und verarbeitet sie in neuen Variablen weiter, kann man alle Originalvariablen über folgenden Code alle auf einmal entfernen:
+
+```{r, eval = FALSE}
+dfMeinDatensatz <- dfMeinDatensatz |> dropp("O:")
+```
+
+ACHTUNG: Es darf dafür natürlich keine selbstgebildete Variable mit "O" anfangen.
+
+Wählen Sie aus diesen Überlegungen heraus den jeweils passenderen oder praktischeren Weg aus. Was sich in jedem Fall lohnt ist, unnötige Variablen so früh wie möglich loszuwerden. Werfen Sie daher immer mal wieder einen Blick in Ihre Daten, um zu überprüfen, ob Sie "unsichtbaren" Ballast mitschleppen, den Sie gar nicht brauchen.
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="25%"}
+[![](../../Logo/elephant.png)](https://www.youtube.com/watch?v=3dp-_WFa_GU "yQ4pL6wD")
+:::
+::::
+:::
+
+<!-- ####################################################################### -->
+<!-- # Abschluss                                                             -->
+<!-- ####################################################################### -->
+
+## Abschließen
++-------------------+----------+
+| Lektion           | IEcBhX6w |
++-------------------+----------+
+| Übung             | R0KjtLnl |
++-------------------+----------+

@@ -1,0 +1,95 @@
+# Globale Konstanten {.unnumbered}
+
+Der Begriff der globalen Konstanten ist ganz am Anfang unter den [Namenskonventionen](../00. Einführung/Namenskonventionen.qmd) schon mal gefallen. Doch was soll das eigentlich sein? Dafür müssen wir zunächst unterscheiden, was der Unterschied zwischen lokal und global ist. Lokale Variablen sind z.B. die Merkmale in einem Datensatz, da ihr Gültigkeitsbereich nicht über den Datensatz hinaus reicht. Heißt, man kann sie nicht nutzen, ohne zuerst den Datensatz angesprochen zu haben. Globale Variablen oder besser gesagt Objekte, sind jederzeit unabhängig nutzbar, sogar skriptübergreifend. Wo hier die Feinheiten liegen, werden wir uns noch genauer und anlassbezogen in den folgenden Kapiteln anschauen.
+
+Wir reden in dieser Lektion also von Objekten, die jederzeit verfügbar sind. Und wissen Sie was? Sie haben die meiste Zeit über genau solche Objekte bereits erstellt, ob es nun [Datensätze](../02. Data Frame Grundlagen/Leeren Data Frame anlegen.qmd), [Formate](../04. Formate/Formate.qmd), Listen oder was auch immer waren. Lassen Sie in irgendeinem Kapitel einen Code laufen und springen dann in ein anderes Kapitel, sind die Daten immer noch abrufbereit. Das ist global. Nun haben wir schon so viel Text und so wenig Inhalt, was soll das Ganze also?
+
+Es lohnt sich, sich damit vertraut zu machen, dass Objekte eine bestimmte "Lebensdauer" haben und diese meist begrenzt sein sollte, Objekte oder Variablen also eher lokal sein sollten und nur die wenigsten Objekte global. Wenn man effizient programmieren will, schleppt man nicht unendlich lange jeden einzelnen Zwischenschritt mit, sondern [entfernt zwischendurch auch Objekte aus dem Arbeitsspeicher](Arbeitsspeicher leeren.qmd). Man sollte z.B. überlegen, brauche ich alle Objekte über mein aktuelles Skript hinaus oder nicht? Wenn man zu dem Schluss kommt, dass es bestimmte Objekte gibt, die man skriptübergreifend immer wieder benötigt, dann sollte man diese Objekte nach Möglichkeit so weit vorne im Skript anlegen, wie möglich. Dies sind dann die unveränderlichen Informationen, die wir hier als globale Konstanten bezeichnen.
+
+Globale Konstanten können ganz plastisch feststehende Jahresangaben sein (z.B. das aktuelle Jahr), das aktuelle Datum für einen Zeitstempel, unveränderliche Pfadangaben oder Dateinamen. Wenn man diese Angaben zu Beginn seines Programms zentral sammelt, kann man sich so eine kleine Steuerzentrale einrichten: Die Jahresangabe eben an der einen Stelle umgesetzt und schon werden alle anderen Programme für ein bestimmtes Jahr ausgeführt, das Datum in der Tabellenüberschrift ändert sich automatisch auf das heutige, da der Zeitstempel anfänglich neu abgegriffen wird und hunderte Dateien werden auf einem neuen Pfad ausgegeben, nur weil wir einen Eintrag am Anfang geändert haben. Klingt super und ist ganz simpel. Jetzt aber genug gelabert, schauen wir uns das mal an.
+
+<!-- ####################################################################### -->
+<!-- # Theorie                                                               -->
+<!-- ####################################################################### -->
+
+## Theorie
+
+::: {.callout-tip}
+# Beispiel
+
+```{r, eval = FALSE}
+# Wir schreiben globale Konstanten immer im Upper Snake Case, um sie im Programmverlauf
+# einfach von allen anderen Objekten unterscheiden zu können.
+JAHR  <- as.numeric(format(Sys.Date(), "%Y"))
+DATUM <- format(Sys.Date(), "%d.%m.%Y")
+
+ANALYSE_MERKMAL <- "sex"
+BESCHRIFTUNG    <- "Geschlecht"
+
+PFAD      <- tempdir()
+DATEINAME <- "Auswertung &JAHR nach &BESCHRIFTUNG..xlsx"
+
+# Nun erstellen wir einfach mal eine kurze Auswertung und gucken, wo wir unsere
+# globalen Konstanten überall einsetzen können.
+dfMeinDatensatz <- dummy_data()
+
+dfMeinDatensatz |> 
+    if.(year == JAHR) |> 
+    frequencies(ANALYSE_MERKMAL,
+                titles    = c("&DATUM",
+                              "Einfache Häufigkeit für das Merkmal &BESCHRIFTUNG im Jahr &JAHR"),
+                footnotes = c("Hier kommt das Merkmal &ANALYSE_MERKMAL zum Einsatz"))
+
+# Wie Sie sehen, können wir globale Konstanten praktisch an jeder Stelle einbinden.
+# Gehen wir noch einen Schritt weiter und speichern eine Auswertung als Excel Datei ab.
+dfMeinDatensatz |> 
+    if.(year == JAHR) |> 
+    any_table(rows       = "state + &ANALYSE_MERKMAL",
+              columns    = "education + year",
+              titles     = c("&DATUM",
+                             "Auswertung für das Merkmal &BESCHRIFTUNG im Jahr &JAHR"),
+              footnotes  = c("Hier kommt das Merkmal &ANALYSE_MERKMAL zum Einsatz"),
+              var_labels = list("&ANALYSE_MERKMAL" = BESCHRIFTUNG,
+                                education = "", year = ""),
+              box        = "Land und &BESCHRIFTUNG",
+              style      = excel_output_style(sheet_name = JAHR,
+                                              save_path  = PFAD,
+                                              file       = DATEINAME))
+```
+:::
+
+Und nun versuchen Sie einfach mal oben die globalen Konstanten zu verändern und lassen den restlichen Code unberührt. Lassen Sie danach nochmal alles laufen. Sie werden sehen, dass sich die Auswertungen und Beschriftungen automatisch den neuen Gegebenheiten anpassen. Oben stehen nur zwei Auswertungen, stellen Sie sich aber nun mehrere vor und wie oft man potentiell bestimmte Informationen wiederholt, was man sich sonst gar nicht bewusst macht. Anstatt sich zu merken, dass man die Jahresangabe in 5 Skripts, davon in Skript 1 in den Zeilen 12, 84, 123 und 231, in Skript 2 in den Zeilen ... usw. anpassen muss, passt man die Angabe lediglich an einer Stelle ganz oben im ersten Skript an und ist fertig. Der Rest geht automatisch.
+
+<!-- ####################################################################### -->
+<!-- # Praxis                                                                -->
+<!-- ####################################################################### -->
+
+## Praxis
+
+::: {.callout-warning}
+# Übung
+
+:::: {.columns}
+::: {.column width="25%"}
+[![](../../Logo/special/astro.png "7mK6vLmB")](https://raw.githubusercontent.com/s3rdia/Der-TausendsassR/refs/heads/main/rewards/57zFh0XXu3ub.png)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+<br>
+
+Ganz schön viel Theorie, für so wenig Code. Aber genau darum geht es: Automatisierung ist kein Hexenwerk! Es braucht ein wenig theoretischen Anlauf, um sich gedanklich darauf einzustellen und zu verstehen, wie diese Mechanismen funktionieren und ineinander greifen. Die Umsetzung ist am Ende meist das geringste Problem. Nehmen Sie sich am besten eines Ihrer eigenen Programme vor und halten Sie Ausschau danach, wo man Informationen ausklammern und nach vorne ziehen kann. Sie sind dann bestens für die Reise in den [interstellaren](https://www.youtube.com/watch?v=FByEFOAQeU0) Raum gerüstet.
+:::
+::::
+:::
+
+<!-- ####################################################################### -->
+<!-- # Abschluss                                                             -->
+<!-- ####################################################################### -->
+
+## Abschließen
++-------------------+----------+
+| Lektion           | uolFvzvl |
++-------------------+----------+
+| Übung             | bX4vN5mJ |
++-------------------+----------+

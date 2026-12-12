@@ -1,0 +1,60 @@
+# Funktionsparameter {.unnumbered}
+
+![](../../Logo/confused.png){style="float:right" width=30%}
+
+Was ist das eigentlich? Funktionsparameter sind die Begriffe, die hinter dem Funktionsnamen in Klammern stehen (mein_funktionsname(parameter1, parameter2, …)), und über die sich individuelle Werte an die Funktion übergeben lassen. In R hat man die Möglichkeit beim Funktionsaufruf, die Parameter zu benennen oder auch die Bezeichnung einfach wegzulassen. An dieser Stelle ist „immer alle Parameter hinschreiben“ oder „immer alle weglassen“ nicht ideal. Die Mischung macht es hier.
+
+Funktionen mit wenigen Parametern sind sicherlich eher dazu geeignet mal eine Bezeichnung wegzulassen. Allerdings sollte man Weglassen immer mit Augenmaß handhaben, denn das Programm soll lesbar bleiben. Wenn ein Funktionsname und die Werte, die man für die Parameter einsetzt, für sich sprechen, sollte man eher doppelte oder überflüssige Informationen weglassen.
+
+<br>
+
+```{r, eval = FALSE}
+# Hier sollte eindeutig sein, was die Funktion tut, auch ohne Angabe
+# der Parameter
+dfMeinDatensatz <- dfMeinDatensatz |> merkmale_entfernen(c(OAlter, OGeschlecht))
+
+# Die folgende Schreibweise wäre deutlich sperriger und redundant
+dfMeinDatensatz <- dfMeinDatensatz |>
+        merkmale_entfernen(zu_entfernende_merkmale = c(OAlter, OGeschlecht))
+
+# Bei folgender Funktion soll eine Kreuztabelle entstehen, was auch eindeutig
+# ist. Es ist aber nicht direkt ersichtlich, welches Merkmal in den Zeilen und
+# welches in den Spalten abgebildet wird.
+dfMeinDatensatz |> crosstabs(OAlter, OGeschlecht)
+
+# Hier lohnt es sich durchaus die Parameter explizit anzugeben
+dfMeinDatensatz |> crosstabs(rows    = OAlter, columns = OGeschlecht)
+dfMeinDatensatz |> crosstabs(columns = OAlter, rows    = OGeschlecht)
+```
+
+Faustregel ist in jedem Fall: Je mehr Parameter man bei einer Funktion nutzt, desto eher sollte man diese auch alle benennen. Es gibt einen entscheidenden Unterschied bei beiden Varianten: Benennt man die Parameter nicht, so müssen sie in der von der Funktion vorgesehenen Reihenfolge angegeben werden. Werden sie benannt, können die Parameter in beliebiger Reihenfolge geschrieben werden.
+
+```{r, eval = FALSE}
+# Funktionsdefinition
+meine_funktion <- function(datensatz, vektor, liste){}
+
+# Folgende Schreibweise funktioniert
+dfMeinDatensatz <- meine_funktion(dfMeinDatensatz, vecMeinVektor, lstMeineListe)
+
+# Diese führt zu Fehlern
+dfMeinDatensatz <- meine_funktion(vecMeinVektor, lstMeineListe, dfMeinDatensatz)
+
+# Mit namentlich benannten Parametern funktionieren aber beide Schreibweisen
+# von oben.
+dfMeinDatensatz <- meine_funktion(datensatz = dfMeinDatensatz,
+                                  vektor    = vecMeinVektor,
+                                  liste     = lstMeineListe)
+
+dfMeinDatensatz <- meine_funktion(vektor    = vecMeinVektor,
+                                  liste     = lstMeineListe,
+                                  datensatz = dfMeinDatensatz)
+```
+
+<!-- ####################################################################### -->
+<!-- # Abschluss                                                             -->
+<!-- ####################################################################### -->
+
+## Abschließen
++-------------------+----------+
+| Lektion           | nEn2Yrhd |
++-------------------+----------+

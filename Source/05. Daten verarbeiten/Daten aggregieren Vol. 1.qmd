@@ -1,0 +1,881 @@
+# Daten aggregieren Vol. 1 {.unnumbered}
+
+Das [Aggregieren](https://s3rdia.github.io/qol/reference/summarise_plus.html) oder auch Zusammenfassen von Daten ist vermutlich eine der Kernoperationen – wenn nicht sogar DIE Kernoperation. Ob wir sie bewusst durchführen oder unbewusst, indem wir z.B. [Daten tabellieren](../07. Einfache Tabellen/Einfache Tabellen.qmd), sie begleitet uns an vielen Stellen.
+
+Um sich eine Aggregation erstmal bildlich vorstellen zu können, rufen Sie sich einmal die Einzeldatenansicht vor Augen. Hier haben Sie hunderte, tausende oder gar millionen von einzelnen Fällen in einem Datensatz. Es ist unmöglich auf einen Blick abzuschätzen, wie viele z.B. Männer und Frauen in dem Datensatz enthalten sind. Bildet man nun aber das Aggregat der Geschlechtsvariable erhält man einen Datensatz, der nur noch je eine Zeile für Männer und eine für Frauen enthält. Fangen wir mit dieser einfachen Aggregation an.
+
+<!-- ####################################################################### -->
+<!-- # Theorie                                                               -->
+<!-- ####################################################################### -->
+
+## Theorie
+
+::: {.callout-note}
+# Codeaufbau
+
+```{r, eval = FALSE}
+<Data Frame> <- <Data Frame> |> summarise_plus(class      = c(<Variable>, <Variable>, ...),
+                                               values     = c(<Variable>, <Variable>, ...),
+                                               statistics = c("<Statistik>", "<Statistik>", ...),
+                                               weight     = <Variable>)
+```
+:::
+
+::: {.callout-tip}
+# Beispiel
+
+```{r, eval = FALSE}
+dfMeinDatensatz <- dummy_data()
+
+# Die Variablen, die unter "class" angegeben werden, sind diejenigen, nach denen
+# das Ergebnis gruppiert wird. Gibt man lediglich Gruppierungsvariablen an, so erhält
+# man die zugehörigen ungewichteten Häufigkeiten als Ergebnis.
+dfAggregat <- dfMeinDatensatz |> summarise_plus(class = sex)
+
+# Werden zusätzlich Wertvariablen angegeben, erhält man deren aufsummierte Häufigkeit
+# innerhalb der gewählten Gruppierung sowie zusätzlich die ungewichtete Fallzahl.
+# Wir nehmen beispielsweise die Gewichtungsvariable, um die Bevölkerungszahl zu
+# erhalten.
+dfBevölkerung <- dfMeinDatensatz |> summarise_plus(class  = sex,
+                                                   values = weight)
+                                                    
+# Werden mehrere Variablennamen als Vektor an "class" übergeben, dann werden die
+# Variablen ineinander verschachtelt und man erhält ein detaillierteres Aggregat.
+dfVerschachtelt <- dfMeinDatensatz |> summarise_plus(class  = c(year, sex),
+                                                     values = weight)
+                                                    
+# Um ein Ergebnis zu gewichten, nutzt man den "weight" parameter. D.h. jeder Fall
+# geht nicht nur als 1 Fall in das Ergebnis ein, sondern wird mit einem fest
+# zugewiesenen Gewicht mit einkalkuliert – z.B. kann eine Person stellvertretend
+# für 100 Personen stehen. Standardmäßig werden in diesem Fall die gewichteten
+# und ungewichteten Häufigkeiten ausgegeben.
+dfGewichtet <- dfMeinDatensatz |> summarise_plus(class  = sex,
+                                                 values = income,
+                                                 weight = weight)
+
+# Wir können aber auch ganz individuell bestimmen, welche Art Werte wir berechnen
+# wollen. Hierfür nutzen wir den "statistics" Parameter. Hier berechnen wir nun
+# einmal den Mittelwert der individuellen Einkommen.
+dfMittel <- dfMeinDatensatz |> summarise_plus(class      = sex,
+                                              values     = income,
+                                              statistics = "mean")
+
+# Oder auch direkt mehrere verschiedene Sachen auf einmal
+dfMehrere <- dfMeinDatensatz |> summarise_plus(class      = c(year, sex, education),
+                                               values     = c(weight, income),
+                                               statistics = c("sum", "freq", "pct_group"))
+
+# Es gibt verschiedene Berechnungsmöglichkeiten, dazu zählen:
+#
+# "sum"       -> Gewichtete und ungewichtete Summe
+# "sum_wgt"   -> Summe aller Gewichte
+# "freq"      -> Ungewichtete Häufigkeit
+# "freq_g0"   -> Ungewichtete Häufigkeit aller Werte größer als null
+# "pct_group" -> Gewichtete und ungewichtete Prozentwerte innerhalb der jeweiligen Gruppe
+# "pct_total" -> Gewichtete und ungewichtete Prozentwerte im Verhältnis zur Gesamtsumme
+# "mean"      -> Gewichteter und ungewichteter Mittelwert
+# "median"    -> Gewichteter und ungewichteter Median
+# "mode"      -> Gewichteter und ungewichteter Modus
+# "min"       -> Minimum
+# "max"       -> Maximum
+# "sd"        -> Gewichtete und ungewichtete Standardabweichung
+# "variance"  -> Gewichtete und ungewichtete Varianz
+# "first"     -> Erster Wert
+# "last"      -> Letzter Wert
+# "pn"        -> Gewichtete und ungewichtete Perzentile (beliebige Werte wie
+#                p1, p2, p3, ..., p99 möglich); verwendet die SAS-Standardmethode
+#                zur Perzentilberechnung (Typ 2, wie in "quantile()" beschrieben)
+# "missing"   -> Fehlende Werte, die durch die Wertvariablen entstehen
+```
+:::
+
+So, wie oben, werden stets alle Berechnungsmöglichkeiten für alle unter `values` angegebenen Analysevariablen durchgeführt. Wenn wir nur bestimmte Methoden auf bestimmte Variablen anwenden wollen, können wir das ebenfalls über den `statistcis` Parameter lösen. Hierzu übergeben wir statt einem Vektor aus Schlüsselbegriffen eine Liste, mit der wir den Schlüsselbegriffen die gewünschten Merkmale zuordnen.
+
+::: {.callout-note}
+# Codeaufbau
+
+```{r, eval = FALSE}
+<Data Frame> <- <Data Frame> |>
+    summarise_plus(...,
+                   statistics = list("<Statistik>" = c(<Variable>, <Variable>, ...),
+                                     "<Statistik>" = c(<Variable>, <Variable>, ...),
+                                     ...))
+```
+:::
+
+::: {.callout-tip}
+# Beispiel
+
+```{r, eval = FALSE}
+dfMeinDatensatz <- dummy_data()
+
+# Geben wir mehrere Variablen unter "values" an, so können wir diese im "statistics"
+# Parameter beliebig auf die einzelnen Berechnungsmöglichkeiten verteilen.
+dfBestimmte <- dfMeinDatensatz |>
+    summarise_plus(class      = sex,
+                   values     = c(weight, income),
+                   statistics = list("sum"       = c(weight, income),
+                                     "freq"      = weight,
+                                     "pct_group" = income))
+```
+:::
+
+Wenn Sie sich die Ergebnisse angucken, wird Ihnen auffallen, dass drei zusätzliche Variablen generiert wurden:
+
+* TYPE: Die Variablenkombination, die für das Ergebnis genutzt wurde.
+* TYPE_NR: Eine laufende Nummer für jede Form der Variable TYPE.
+* DEPTH: Die Anzahl der Gruppierungsvariablen in TYPE.
+
+Diese Variablen erscheinen zu diesem Zeitpunkt vermutlich nicht sonderlich einleuchtend, daher können wir diese hier auch erstmal ignorieren und zu einem späteren Zeitpunkt darauf zurückkommen. Wenn Sie die Variablen nicht benötigen, können Sie diese [ganz einfach entfernen](https://s3rdia.github.io/qol/reference/drop_type_vars.html).
+
+Alle Wertmerkmale erhalten außerdem die Berechnungsmethode an das Ende ihres Variablennamens gestellt, damit man sie unterscheiden kann. Sollte diese Endung einmal nicht benötigt werden, können diese ebenfalls über einen [zusätzlichen Befehl](https://s3rdia.github.io/qol/reference/remove_stat_extension.html) entfernt werden.
+
+::: {.callout-note}
+# Codeaufbau
+
+```{r, eval = FALSE}
+# TYPE, TYPE_NR und DEPTH entfernen
+<Data Frame> <- <Data Frame> |> summarise_plus(...) |> drop_type_vars()
+
+# Statistikendungen entfernen
+<Data Frame> <- <Data Frame> |>
+    summarise_plus(...) |>
+    remove_stat_extension(statistics = c("<Statistik>", "<Statistik>", ...))
+
+```
+:::
+
+::: {.callout-tip}
+# Beispiel
+
+```{r, eval = FALSE}
+dfMeinDatensatz <- dummy_data()
+
+# Um die automatisch generierten Variablen TYPE, TYPE_NR un DEPTH zu entfernen,
+# können Sie entweder die "dropp()" Funktion nutzen oder Sie nutzen einfach die
+# Hilfsfunktion "drop_type_vars()", die genau diese drei Variablen entfernt.
+dfKeinType <- dfMeinDatensatz |> summarise_plus(class = sex) |> drop_type_vars()
+
+# Falls Sie die neue Variablenendung der Wertmerkmale ebenfalls nicht benötigen,
+# können Sie diese auch wieder entfernen.
+dfKeineEndung <- dfMeinDatensatz |> summarise_plus(class = sex) |> remove_stat_extension("freq")
+```
+:::
+
+Nun haben wir unser Ergebnis in einer kompakten Form und können die Ergebnisse pro Gruppierung direkt ablesen. Aber was ist, wenn wir das Ergebnis gar nicht in dieser Form brauchen, sondern eigentlich als weitere Variable in unserem ursprünglichen Datensatz? Stellen Sie sich z.B. vor, dass Sie das durchschnittliche Einkommen von Männern und Frauen berechnen wollen, um dann das individuelle Einkommen daran zu bemessen. Unsere Ursprungsdaten benötigen also ein neues Merkmal, welches das durchschnittliche Einkommen enthält. Für diesen Fall gibt es einen Parameter, den wir uns zunutze machen können.
+
+::: {.callout-note}
+# Codeaufbau
+
+```{r, eval = FALSE}
+<Data Frame> <- <Data Frame> |> summarise_plus(...,
+                                               merge_back = <FALSE/TRUE>)
+```
+:::
+
+::: {.callout-tip}
+# Beispiel
+
+```{r, eval = FALSE}
+dfMeinDatensatz <- dummy_data()
+                                  
+# Setzen wir "merge_back" auf TRUE, so wird das Ergebnis direkt an die Ursprungsdaten
+# angespielt, ohne das wir etwas weiteres dafür tun müssen.
+dfMergeBack <- dfMeinDatensatz |> summarise_plus(class      = sex,
+                                                 values     = income,
+                                                 statistics = "mean",
+                                                 weight     = weight,
+                                                 merge_back = TRUE)
+```
+:::
+
+Gehen wir den nächsten Schritt, um ein noch größeres Potential zu entfalten, indem wir wieder [Formate](../04. Formate/Formate anlegen.qmd) zum Einsatz bringen. Was ist z.B., wenn wir zusätzlich eine "Insgesamt" Kategorie berechnen wollen? Müssen wir dann zwei mal aggregieren? Natürlich nicht, wir können alles ganz einfach in einem Rutsch erledigen.
+
+::: {.callout-note}
+# Codeaufbau
+
+```{r, eval = FALSE}
+<Data Frame> <- <Data Frame> |> sort_plus(...,
+                                          formats = list(<Variable> = <Format>,
+                                                         <Variable> = <Format>,
+                                                         ...))
+```
+:::
+
+::: {.callout-tip}
+# Beispiel
+
+```{r, eval = FALSE}
+dfMeinDatensatz <- dummy_data()
+
+# Wir erstellen uns zunächst ein Multilabel, welches alle gewünschten Kategorien
+# enthält.
+fmtGeschlecht. <- discrete_format(
+    "Insgesamt" = 1:2,
+    "Männer"    = 1,
+    "Frauen"    = 2)
+
+# Anschließend wenden wir es einfach an
+dfMitInsgesamt <- dfMeinDatensatz |> summarise_plus(class   = sex,
+                                                    formats = list(sex = fmtGeschlecht.))
+
+# Das genutzte Format kann so einfach oder komplex sein, wie man es haben möchte.
+# Auch Variablenkombinationen sind kein Problem.
+fmtLänder. <- discrete_format(
+    "Deutschland"            = 1:16,
+    "Schleswig-Holstein"     = 1,
+    "Hamburg"                = 2,
+    "Niedersachsen"          = 3,
+    "Bremen"                 = 4,
+    "Nordrhein-Westfalen"    = 5,
+    "Hessen"                 = 6,
+    "Rheinland-Pfalz"        = 7,
+    "Baden-Württemberg"      = 8,
+    "Bayern"                 = 9,
+    "Saarland"               = 10,
+    "Westdeutschland"        = 1:10,
+    "Berlin"                 = 11,
+    "Brandenburg"            = 12,
+    "Mecklenburg-Vorpommern" = 13,
+    "Sachsen"                = 14,
+    "Sachsen-Anhalt"         = 15,
+    "Thüringen"              = 16,
+    "Ostdeutschland"         = 11:16)
+
+# Wir nehmen einfach ein paar zusätzliche Variablen für die Gruppierung auf und
+# wenden unsere Formate an, den Rest erledigt die Funktion.
+dfLänder <- dfMeinDatensatz |> summarise_plus(class   = c(year, state, sex),
+                                              formats = list(state = fmtLänder.,
+                                                             sex   = fmtGeschlecht.))
+```
+:::
+
+Kombiniert man Variablen, die im Ergebnis eine sehr detaillierte Gruppierung ergeben, so kann es vorkommen, dass nicht alle Kombinationsmöglichkeiten abgebildet werden können, weil einfach Einträge im Datensatz nicht vorhanden sind. Was nicht vorhanden ist, kann auch nicht dargestellt werden. Oder vielleicht doch? Der `print_miss` Parameter macht genau das möglich.
+
+::: {.callout-note}
+# Codeaufbau
+
+```{r, eval = FALSE}
+<Data Frame> <- <Data Frame> |> sort_plus(...,
+                                          print_miss = <FALSE/TRUE>)
+```
+:::
+
+::: {.callout-tip}
+# Beispiel
+
+```{r, eval = FALSE}
+# Wir nehmen hier mal nur eine sehr kleine Stichprobe, um möglichst viele Lücken
+# zu provozieren.
+dfMeinDatensatz <- dummy_data(10)
+
+fmtLänder. <- discrete_format(
+    "Deutschland"            = 1:16,
+    "Schleswig-Holstein"     = 1,
+    "Hamburg"                = 2,
+    "Niedersachsen"          = 3,
+    "Bremen"                 = 4,
+    "Nordrhein-Westfalen"    = 5,
+    "Hessen"                 = 6,
+    "Rheinland-Pfalz"        = 7,
+    "Baden-Württemberg"      = 8,
+    "Bayern"                 = 9,
+    "Saarland"               = 10,
+    "Westdeutschland"        = 1:10,
+    "Berlin"                 = 11,
+    "Brandenburg"            = 12,
+    "Mecklenburg-Vorpommern" = 13,
+    "Sachsen"                = 14,
+    "Sachsen-Anhalt"         = 15,
+    "Thüringen"              = 16,
+    "Ostdeutschland"         = 11:16)
+
+# Probieren Sie zunächst die bereits kennengelernte Variante aus und sehen sich
+# das Ergebnis an. Sie werden feststellen, dass nur ein Teil der Bundesländer
+# im Ergebnis vorkommt.
+dfLücken <- dfMeinDatensatz |> summarise_plus(class   = state,
+                                              formats = list(state = fmtLänder.))
+
+# Aktivieren wir aber "print_miss", so werden alle im Format vorkommenden Ausprägungen
+# abgebildet, auch wenn Sie gar nicht in den Daten vorhanden sind. Dies ist hilfreich,
+# wenn man eine bestimmte, vollständige Datenstruktur sicherstellen will.
+dfAufgefüllt <- dfMeinDatensatz |> summarise_plus(class      = state,
+                                                  formats    = list(state = fmtLänder.),
+                                                  print_miss = TRUE)
+```
+:::
+
+<!-- ####################################################################### -->
+<!-- # Praxis                                                                -->
+<!-- ####################################################################### -->
+
+## Praxis
+
+::: {.callout-warning}
+# Übung
+
+:::: {.columns}
+::: {.column width="25%"}
+![](../../Logo/challenge2.png)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+<br>
+
+Machen Sie sich mit der Aggregation vertraut und testen Sie die verschiedenen Berechnungsmethoden aus. Schauen Sie sich immer wieder im Anschluss die Datenstruktur an. Kombinieren Sie verschiedene Variablen in unterschiedlichen Reihenfolgen.
+
+Herausforderungen:
+
+Gegeben ist der Datensatz `dummy_data(1000)`. Dieser soll nach dem Merkmal Geschlecht aggregiert werden, so dass der Ergebnisdatensatz nur zwei Zeilen aufweist und nur die Merkmale für das Geschlecht und die aufsummierten Gewichte enthält. Der Befehl [summarise_plus](https://s3rdia.github.io/qol/reference/summarise_plus.html) darf nicht verwendet werden. Löse die Aufgabe unter folgenden Bedinugnen:
+
+* Es darf nur die [Rechenoperation](../02. Data Frame Grundlagen/Rechenoperationen.qmd) der kumulierten Summen verwendet werden.
+* Die Werte sollen erneut über kumulierte Summen gebildet werden, diesmal ist aber kein Hilfsbefehl erlaubt, der diese automatisch berechnet.
+* Zur Berechnung dürfen nur [einfache Häufigkeiten](../07. Einfache Tabellen/Einfache Häufigkeiten1.qmd) verwendet werden.
+* Zur Berechnung dürfen nur [individuelle Tabellen](../08. Individuelle Tabellen/Individuelle Tabellen.qmd) verwendet werden.
+* Zur Berechnung darf nur der [Grafikbefehl](../11. Grafiken/Grafiken.qmd) verwendet werden.
+:::
+::::
+:::
+
+::: {.callout-warning collapse=true}
+# Lösung
+::: {.callout-warning collapse=true}
+# Lösung
+::: {.callout-warning collapse=true}
+# Lösung
+::: {.callout-warning collapse=true}
+# Lösung
+::: {.callout-warning collapse=true}
+# Lösung
+::: {.callout-warning collapse=true}
+# Lösung
+::: {.callout-warning collapse=true}
+# Lösung
+::: {.callout-warning collapse=true}
+# Lösung
+::: {.callout-warning collapse=true}
+# Lösung
+::: {.callout-warning collapse=true}
+# Lösung
+::: {.callout-warning collapse=true}
+# Lösung
+::: {.callout-warning collapse=true}
+# Lösung
+::: {.callout-warning collapse=true}
+# Lö§ung
+::: {.callout-warning collapse=true}
+# Lösung
+::: {.callout-warning collapse=true}
+# Lösung
+::: {.callout-warning collapse=true}
+# Lösung
+::: {.callout-warning collapse=true}
+# Lösung
+::: {.callout-warning collapse=true}
+# Lösung
+::: {.callout-warning collapse=true}
+# Lösung
+::: {.callout-warning collapse=true}
+# Lösung
+::: {.callout-warning collapse=true}
+# Lösung
+::: {.callout-warning collapse=true}
+# Lösung
+::: {.callout-warning collapse=true}
+# !ösuNg
+::: {.callout-warning collapse=true}
+# L0§ung
+::: {.callout-warning collapse=true}
+# !ösuN9
+::: {.callout-warning collapse=true}
+# L0sUng
+::: {.callout-warning collapse=true}
+# !0§UN9
+**The Sad Clown**
+
+Behind the painted, joyful face,\
+A shadow lingers, out of place.\
+The laughter echoes, loud and bright,\
+Yet silence falls with every night.
+
+The colors bold, the smiles wide,\
+A broken soul they try to hide.\
+Each jest, a mask, a fleeting gleam,\
+A fragile truth beneath the dream.
+
+The crowd erupts, the curtain calls,\
+The spotlight burns, the teardrop falls.\
+No one sees the weary heart,\
+A jester’s pain, a work of art.
+
+They juggle grief, they dance with doubt,\
+Trapped in a world they can’t step out.\
+The makeup cracks, the colors fade,\
+But still, the show must be portrayed.
+
+A lonely figure in the dark,\
+A hollow laugh, a fleeting spark.\
+For who would cheer, and who would stay,\
+If they saw the clown this way?
+
+– [Exquisitetrash9801](https://www.reddit.com/r/Poems/comments/1i22w4b/the_sad_clown/)
+
+![](../../Logo/special/sad clown.png)
+:::
+:::
+:::
+:::
+:::
+:::
+:::
+:::
+:::
+:::
+:::
+:::
+:::
+:::
+:::
+:::
+:::
+:::
+:::
+:::
+:::
+:::
+:::
+:::
+:::
+:::
+:::
+
+<!-- ####################################################################### -->
+<!-- # Zusätzlich                                                            -->
+<!-- ####################################################################### -->
+
+::: {.callout-note}
+# Ist Ihnen eigentlich aufgefallen, ...
+
+:::: {.columns}
+::: {.column width="73%"}
+<br>
+
+... dass wir hier zwar immer von der Zusammenfassung von Daten reden, aber über die [Multilabels](../04. Formate/Multilabel.qmd) sogar neue Ausprägungen entstanden sind? Dank [Multilabels](../04. Formate/Multilabel.qmd) kann Aggregation ein wenig neu gedacht werden. Nehmen Sie einmal folgende Situation an:
+
+```{r, eval = FALSE}
+dfMeinDatensatz <- dummy_data() |>
+    summarise_plus(class      = state,
+                   values     = weight,
+                   statistics = c("sum", "pct_group")) |>
+    drop_type_vars()
+```
+
+Sie haben Aggregatdaten vorliegen, die lediglich die Werte für alle Bundesländer enthalten. Jetzt hätten Sie aber auch gerne wieder die Ausprägungen für Deutschland sowie West- und Ostdeutschland. Was tun Sie? Normalerweise – ohne Formate – bleibt nichts anderes übrig, als einzeln zu aggregieren und die Ergebnisse wieder zusammenzufügen. Mit [Multilabels](../04. Formate/Multilabel.qmd) können wir uns das Leben einfach machen.
+
+```{r, eval = FALSE}
+fmtLänder. <- discrete_format(
+    "Deutschland"            = 1:16,
+    "Schleswig-Holstein"     = 1,
+    "Hamburg"                = 2,
+    "Niedersachsen"          = 3,
+    "Bremen"                 = 4,
+    "Nordrhein-Westfalen"    = 5,
+    "Hessen"                 = 6,
+    "Rheinland-Pfalz"        = 7,
+    "Baden-Württemberg"      = 8,
+    "Bayern"                 = 9,
+    "Saarland"               = 10,
+    "Westdeutschland"        = 1:10,
+    "Berlin"                 = 11,
+    "Brandenburg"            = 12,
+    "Mecklenburg-Vorpommern" = 13,
+    "Sachsen"                = 14,
+    "Sachsen-Anhalt"         = 15,
+    "Thüringen"              = 16,
+    "Ostdeutschland"         = 11:16)
+
+dfLänder <- dfMeinDatensatz |> summarise_plus(class      = state,
+                                              values     = c(weight_sum, weight_pct_group),
+                                              statistics = "sum",
+                                              formats    = list(state = fmtLänder.)) |>
+    drop_type_vars() |> 
+    remove_stat_extension("sum")
+```
+
+Wir haben hier also die bereits vorhandenen Daten erhalten und drei zusätzliche Ausprägungen generiert und wir mussten uns nicht mal Gedanken um die Sortierung machen. Zusammengefasst und ergänzt sozusagen.
+
+Sie müssen natürlich immer selbstständig darauf achten, ob eine Ergänzung in der Form wirklich möglich ist. Dies geht immer dann, wenn die Werte additiv sind. Liegen Ihnen beispielsweise Mittelwerte vor, so ist der Mittelwert der Mittelwerte natürlich nicht das Gesamtergebnis.
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="25%"}
+![](../../Logo/surprised.png)
+:::
+::::
+:::
+
+<!-- ####################################################################### -->
+<!-- # Herausforderung 1                                                     -->
+<!-- ####################################################################### -->
+
+### Herausforderung 1
+
+::: {.callout-tip collapse=true}
+# Tipps
+
+:::: {.columns}
+::: {.column width="25%"}
+![](../../Logo/confused2.png)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+<br>
+Nur kumulierte Summen sind erlaubt? Aber das ergibt doch am Ende noch kein Aggregat, oder doch? Im Grunde ist das Ende das benötigte Aggregat.
+:::
+::::
+:::
+
+::: {.callout-note collapse=true}
+# Blaupause
+
+:::: {.columns}
+::: {.column width="25%"}
+![](../../Logo/clever2.png)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+<br>
+Kumulierte Summen kann man über [retain_stat](../03. Data Frame Fortgeschrittene/Werte merken.qmd) bilden. Anschließend muss man nur die [letzten Fälle innerhalb des Geschlechts markieren](../03. Data Frame Fortgeschrittene/Erste und letzte Fälle markieren.qmd) und die Daten entsprechend [filtern](../02. Data Frame Grundlagen/Daten filtern.qmd).
+:::
+::::
+:::
+
+
+::: {.callout-important collapse=true}
+# Lösung
+
+:::: {.columns}
+::: {.column width="25%"}
+![](../../Logo/selfconfident2.png)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+```{r, eval = FALSE}
+dfMeinDatensatz <- dummy_data(1000)
+
+# Wir behalten nur die nötigsten Variablen im Datensatz
+dfAggregat <- dfMeinDatensatz |>
+    keep(sex, weight) |> 
+    # Als erstes berechnen wir die kumulierten Summen
+    compute.(Summe   = retain_stat(by         = sex,
+                                   values     = weight,
+                                   statistics = "cum_sum"),
+             # Und markieren den letzten Fall in der Gruppe, da dieser die Summe
+             # enthält, die wir für unser Ergebnis benötigen.
+             Letzter = mark_case(by = sex, first = FALSE, sort = TRUE)) |> 
+    # Anschließend noch den letzten Fall selektieren udn aufräumen
+    if.(Letzter == 1) |> 
+    keep(sex, Summe)
+```
+:::
+::::
+:::
+
+<!-- ####################################################################### -->
+<!-- # Herausforderung 2                                                    -->
+<!-- ####################################################################### -->
+
+### Herausforderung 2
+
+::: {.callout-tip collapse=true}
+# Tipps
+
+:::: {.columns}
+::: {.column width="25%"}
+![](../../Logo/shocked.png)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+<br>
+Ja klar, jetzt wird mir auch noch die Hilfsfunktion weggenommen. Soll ich denn jetzt die Werte selbstständig nacheinander aufaddieren oder was ist hier los?
+:::
+::::
+:::
+
+::: {.callout-note collapse=true}
+# Blaupause
+
+:::: {.columns}
+::: {.column width="25%"}
+![](../../Logo/point2.png)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+<br>
+Und genau das sollen Sie tun, z.B. mit einer [Schleife](../12. Automatisierung/Schleifen Vol. 1.qmd).
+:::
+::::
+:::
+
+
+::: {.callout-important collapse=true}
+# Lösung
+
+:::: {.columns}
+::: {.column width="25%"}
+![](../../Logo/hurray.png)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+```{r, eval = FALSE}
+dfMeinDatensatz <- dummy_data(1000)
+
+# Wir sortieren unsere Daten in Vorbereitung auf die Schleife unten und markieren
+# schon mal vorsorglich die ersten und letzten Fälle.
+dfAggregat <- dfMeinDatensatz |>
+    keep(sex, weight) |> 
+    sort_plus(by = sex) |> 
+    compute.(Erster  = mark_case(by = sex),
+             Letzter = mark_case(by = sex, first = FALSE))
+
+# Dann durchlaufen wir alle Zeilen des Datensatzes
+for (i in seq_len(nrow(dfAggregat))){
+    # Treffen wir auf den ersten Fall innerhalb eines Geschlechts, so setzen wir
+    # pauschal das jeweilige Startgewicht.
+    if (dfAggregat[["Erster"]][i] == 1){
+        dfAggregat[["Summe"]][i] <- dfAggregat[["weight"]][i]
+    }
+    # Für jeden anderen Fall addieren wir das aktuelle Gewicht zur letzten Summe
+    # der Gewichte hinzu.
+    else{
+        dfAggregat[["Summe"]][i] <- dfAggregat[["Summe"]][i - 1] + dfAggregat[["weight"]][i]
+    }
+}
+
+# Abschließend selektieren wir wieder die letzte Summe und räumen auf
+dfAggregat <- dfAggregat |> 
+    if.(Letzter == 1) |> 
+    keep(sex, Summe)
+```
+:::
+::::
+:::
+
+<!-- ####################################################################### -->
+<!-- # Herausforderung 3                                                    -->
+<!-- ####################################################################### -->
+
+### Herausforderung 3
+
+::: {.callout-tip collapse=true}
+# Tipps
+
+:::: {.columns}
+::: {.column width="25%"}
+![](../../Logo/thinking.png)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+<br>
+Man muss sich nur irgendwie das Ergebnis der Häufigkeit in Datensatzform organisieren.
+:::
+::::
+:::
+
+::: {.callout-note collapse=true}
+# Blaupause
+
+:::: {.columns}
+::: {.column width="25%"}
+![](../../Logo/open arms.png)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+<br>
+Das Ergebnis von [frequencies](https://s3rdia.github.io/qol/reference/frequencies.html) kann man in ein Objekt speichern und anschließend den Listeneintrag "freq" extrahieren und ein wenig aufräumen
+:::
+::::
+:::
+
+
+::: {.callout-important collapse=true}
+# Lösung
+
+:::: {.columns}
+::: {.column width="25%"}
+![](../../Logo/coffee.png)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+```{r, eval = FALSE}
+dfMeinDatensatz <- dummy_data(1000)
+
+# Wir beschaffen uns das Ergebnis der einfachen Häufigkeit
+lstErgebnis <- dfMeinDatensatz |> frequencies(sex, weight = weight, print = FALSE)
+
+# Und räumen anschließend noch den zugehörigen Datensatz auf
+dfAggregat <- lstErgebnis[["freq"]] |> 
+    if.(TYPE != "total") |> 
+    keep(fused_vars, var_sum)
+```
+:::
+::::
+:::
+
+<!-- ####################################################################### -->
+<!-- # Herausforderung 4                                                     -->
+<!-- ####################################################################### -->
+
+### Herausforderung 4
+
+::: {.callout-tip collapse=true}
+# Tipps
+
+:::: {.columns}
+::: {.column width="25%"}
+![](../../Logo/thinking2.png)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+<br>
+Wie Herausforderung 3, nur eben mit individueller Tabelle.
+:::
+::::
+:::
+
+::: {.callout-note collapse=true}
+# Blaupause
+
+:::: {.columns}
+::: {.column width="25%"}
+![](../../Logo/omg.png)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+<br>
+Anderer Befehl andere Aufräumarbeiten, sonst aber wirklich wie Herausforderung 3.
+:::
+::::
+:::
+
+
+::: {.callout-important collapse=true}
+# Lösung
+
+:::: {.columns}
+::: {.column width="25%"}
+![](../../Logo/relieved.png)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+```{r, eval = FALSE}
+dfMeinDatensatz <- dummy_data(1000)
+
+# Wir beschaffen uns das Ergebnis der individuellen Tabelle
+lstErgebnis <- dfMeinDatensatz |> any_table(rows = "sex", weight = weight, print = FALSE)
+
+# Und räumen anschließend noch den zugehörigen Datensatz auf
+dfAggregat <- lstErgebnis[["table"]] |> dropp(row.label)
+```
+:::
+::::
+:::
+
+<!-- ####################################################################### -->
+<!-- # Herausforderung 5                                                     -->
+<!-- ####################################################################### -->
+
+### Herausforderung 5
+
+::: {.callout-tip collapse=true}
+# Tipps
+
+:::: {.columns}
+::: {.column width="25%"}
+![](../../Logo/silence.png)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+<br>
+Psst, Sie wissen, wie es geht, nur wieder ein anderer Befehl, aber selbes Prinzip.
+:::
+::::
+:::
+
+::: {.callout-note collapse=true}
+# Blaupause
+
+:::: {.columns}
+::: {.column width="25%"}
+![](../../Logo/thumbs up.png)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+<br>
+Holen Sie sich das Ergebnsis des [Grafikbefehls](../11. Grafiken/Grafiken.qmd) und räumen Sie auf.
+:::
+::::
+:::
+
+
+::: {.callout-important collapse=true}
+# Lösung
+
+:::: {.columns}
+::: {.column width="25%"}
+![](../../Logo/strong.png)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+```{r, eval = FALSE}
+dfMeinDatensatz <- dummy_data(1000)
+
+# Wir beschaffen uns das Ergebnis der Grafikausgabe
+lstErgebnis <- dfMeinDatensatz |> design_graphic(segments   = "sex",
+                                                 statistics = "sum",
+                                                 weight     = weight,
+                                                 print      = FALSE)
+
+# Und räumen anschließend noch den zugehörigen Datensatz auf
+dfAggregat <- lstErgebnis[["table"]] |> dropp(axes)
+```
+:::
+::::
+:::
+
+<!-- ####################################################################### -->
+<!-- # Abschluss                                                             -->
+<!-- ####################################################################### -->
+
+## Abschließen
++-------------------+----------+
+| Lektion           | R4pX4jRv |
++-------------------+----------+
+| Übung             | dJrQq5P2 |
++-------------------+----------+
+| Herausforderung 1 | uo1tYMZE |
++-------------------+----------+
+| Herausforderung 2 | Y9bxWEGO |
++-------------------+----------+
+| Herausforderung 3 | bX5vN4mF |
++-------------------+----------+
+| Herausforderung 4 | T2jvUxdr |
++-------------------+----------+
+| Herausforderung 5 | zR3pL9jC |
++-------------------+----------+

@@ -1,0 +1,709 @@
+# Daten transponieren {.unnumbered}
+
+[Transponieren](https://s3rdia.github.io/qol/reference/transpose_plus.html) ist eigentlich schnell erklärt: Was vorher in den Zeilen stand wird nun in die Spalten geschrieben und umgekehrt. Was sich hier so leicht anhört ist aber gedanklich eine der schwierigsten Operationen, die man durchführen kann, weil mehrere Dinge gleichzeitig passieren:
+
+* Daten werden [aggergiert](Daten aggregieren Vol. 1.qmd).
+* [Neue Variablen werden angelegt](../02. Data Frame Grundlagen/Neue Variablen anlegen.qmd) und [alte entfernt](../02. Data Frame Grundlagen/Variablen selektieren.qmd).
+* [Zeilen werden entfernt](../02. Data Frame Grundlagen/Daten filtern.qmd) oder [hinzugefügt](../02. Data Frame Grundlagen/Mehrere Beobachtungen anlegen.qmd).
+
+Im Grunde haben wir all diese Operationen – verteilt über mehrere Lektionen – bereits schonmal durchgeführt. Bisher separat, jetzt alles auf einmal. Warum sollte man aber überhaupt transponieren? Der Schritt lohnt sich immer dann, wenn man mit einer anderen Datenstruktur bestimmte Operationen leichter durchführen kann. Meine Faustformel ist: Rechnen – z.B. Prozente – lässt sich immer einfacher, wenn Variablenausprägungen nebeneinander, statt untereinander im Datensatz stehen. Für alles andere ist es leichter, wenn die Variablenausprägungen untereinander stehen.
+
+Heißt: Wenn möglich, präferieren Sie eine `lange` Datensatzform, anstatt eine `weite`. Das ist übrigens auch ein Grund, warum [summarise_plus](https://s3rdia.github.io/qol/reference/summarise_plus.html) in der Lage ist Prozente innerhalb einer Variablengruppe direkt zu berechnen, eben um den Schritt der Transponierung zu sparen.
+
+Schauen wir uns das Ganze jetzt einmal in Codeform an. Wir beginnen mit der Variante `lang nach weit`. Unsere bisher genutzten [Dummy Daten](../02. Data Frame Grundlagen/Spieldaten erstellen.qmd) sind in `langer` Form, Merkmalsaurpägungen stehen also untereinander. Nun versuchen wir das zu ändern.
+
+<!-- ####################################################################### -->
+<!-- # Theorie                                                               -->
+<!-- ####################################################################### -->
+
+## Theorie
+
+::: {.callout-note}
+# Codeaufbau
+
+```{r, eval = FALSE}
+# Merkmalsausprägungen von "lang" nach "weit" transponieren
+<Data Frame> <- <Data Frame> |> transpose_plus(preserve = c(<Variable>, <Variable>, ...),
+                                               pivot    = c("<Variable>", "<Variable>", ...),
+                                               values   = c(<Variable>, <Variable>, ...),
+                                               weight   = <Variable>,
+                                               formats  = list(<Variable> = <Format>,
+                                                               <Variable> = <Format>,
+                                                               ...))
+```
+:::
+
+::: {.callout-tip}
+# Beispiel
+
+```{r, eval = FALSE}
+dfMeinDatensatz <- dummy_data()
+
+# Nehmen wir an, wir bräuchten einen Datensatz, der nur die Anzahl der Personen
+# pro Bundesland enthält, wobei Männer und Frauen in zwei Variablen nebeneinander
+# stehen sollen. Dazu behalten (preserve) wir die variable "state" in den Zeilen,
+# während wir die Variable "sex" in die Spalten transponieren (pivot).
+dfTransponiert <- dfMeinDatensatz |> transpose_plus(preserve = state,
+                                                    pivot    = "sex")
+
+# Wir haben nun von der Struktur her fast schon eine Art Tabelle erzeugt. In
+# Datensatzform sehen wir hier allerdings schon ein Problem: Transponieren wir
+# numerische Merkmale, so bestehen die neuen Variablennamen nur aus Zahlen, was
+# nicht ideal ist. Um dies zu verhindern, nehmen wir gleich wieder unsere Formate
+# hinzu.
+fmtGeschlecht. <- discrete_format(
+    "Insgesamt" = 1:2,
+    "Männer"    = 1,
+    "Frauen"    = 2)
+
+dfMitFormat <- dfMeinDatensatz |> transpose_plus(preserve = state,
+                                                 pivot    = "sex",
+                                                 formats  = list(sex = fmtGeschlecht.))
+
+# In dieser einfachen Form werden immer die ungewichteten Häufigkeiten angegeben.
+# Man kann aber auch eine Gewichtungsvariable oder direkt bestimmte Wertmerkmale
+# angeben, die in den neu generierten Zellen dargestellt werden sollen.
+dfMitGewicht <- dfMeinDatensatz |> transpose_plus(preserve = state,
+                                                  pivot    = "sex",
+                                                  weight   = weight,
+                                                  formats  = list(sex = fmtGeschlecht.))
+
+dfMitWerten <- dfMeinDatensatz |> transpose_plus(preserve = state,
+                                                 pivot    = "sex",
+                                                 values   = c(weight, income),
+                                                 formats  = list(sex = fmtGeschlecht.))
+
+# Bisher haben wir stets eine Variable transponiert, wir können aber auch gleich
+# mehrere auf einmal verschieben. Genauso können wir auch mehrere Variablen in
+# ihrer Form konservieren. Hierzu geben wir einfach Vektoren statt einzelne
+# Variablennamen an.
+fmtAlter. <- discrete_format(
+    "Insgesamt"       = 0:100,
+    "unter 18"        = 00:17,
+    "18 bis unter 55" = 18:54,
+    "55 bis unter 65" = 55:64,
+    "65 und mehr"     = 65:100)
+
+dfMehrere <- dfMeinDatensatz |> transpose_plus(preserve = c(state, age),
+                                               pivot    = c("sex", "education"),
+                                               formats  = list(sex = fmtGeschlecht.,
+                                                               age = fmtAlter.))
+```
+:::
+
+Merkmale können beim [Transponieren](https://s3rdia.github.io/qol/reference/transpose_plus.html) auch gleichzeitig noch ineinander verschachtelt werden. Soll heißen, man braucht z.B. nicht Altersgruppen und Geschlecht einzeln nebeneinander, sondern die Kombination aus beiden. Hierzu brauchen wir nichts weiter zu tun, als zwischen zwei Variablennamen im `pivot` Parameter ein `+` Zeichen zu setzen.
+
+::: {.callout-note}
+# Codeaufbau
+
+```{r, eval = FALSE}
+<Data Frame> <- <Data Frame> |> transpose_plus(pivot = "<Variable> + <Variable>"),
+                                               ...)
+```
+:::
+
+::: {.callout-tip}
+# Beispiel
+
+```{r, eval = FALSE}
+dfMeinDatensatz <- dummy_data()
+
+# Wir bilden erst wieder unsere Formate
+fmtGeschlecht. <- discrete_format(
+    "Insgesamt" = 1:2,
+    "Männer"    = 1,
+    "Frauen"    = 2)
+
+fmtAlter. <- discrete_format(
+    "Insgesamt"       = 0:100,
+    "unter 18"        = 00:17,
+    "18 bis unter 55" = 18:54,
+    "55 bis unter 65" = 55:64,
+    "65 und mehr"     = 65:100)
+
+# Probieren wir es hier direkt mal aus. Bei "pivot" einfach ein "+" zwischen beide
+# Variablen setzen, der Rest bleibt wie gehabt.
+dfVerschachtelt <- dfMeinDatensatz |> transpose_plus(preserve = state,
+                                                     pivot    = "sex + age",
+                                                     formats  = list(sex = fmtGeschlecht.,
+                                                                     age = fmtAlter.))
+
+# Eine Frage liegt nun auf der Hand: Was ist, wenn man sowohl die verschachtelte,
+# als auch die nicht verschachtelten Varianten braucht? Antwort: Dann schreibt man
+# es einfach genauso hin.
+dfAllesZusammen <- dfMeinDatensatz |> transpose_plus(preserve = state,
+                                                     pivot    = c("sex", "sex + age", "age"),
+                                                     formats  = list(sex = fmtGeschlecht.,
+                                                                     age = fmtAlter.))
+```
+:::
+
+In den bisherigen Beispielen haben wir im Ergebnis immer Summen erhalten. Das ist die voreingestellte Standardberechnung. Wir können aber auch, wie zuvor bei der [Aggregation](Daten aggregieren Vol. 1.qmd) von Daten, einstellen, welche [Rechenoperation](../02. Data Frame Grundlagen/Rechenoperationen.qmd) durchgeführt werden soll. Hierbei sind auch wieder eine oder direkt mehrere auf einmal möglich.
+
+::: {.callout-note}
+# Codeaufbau
+
+```{r, eval = FALSE}
+<Data Frame> <- <Data Frame> |> transpose_plus(statistics = c("<Statistik>", "<Statistik>", ...),
+                                               ...)
+```
+:::
+
+::: {.callout-tip}
+# Beispiel
+
+```{r, eval = FALSE}
+dfMeinDatensatz <- dummy_data()
+
+# Geben wir uns doch mal die gewichteten und ungewichteten Summen aus
+dfMitOhneGewicht <- dfMeinDatensatz |> transpose_plus(preserve   = state,
+                                                      pivot      = "sex",
+                                                      statistics = c("sum", "freq"),
+                                                      weight     = weight)
+
+# Oder wir berechnen uns direkt prozentuale Anteile
+dfProzent <- dfMeinDatensatz |> transpose_plus(preserve   = state,
+                                               pivot      = c("sex", "education"),
+                                               statistics = "pct_group",
+                                               na.rm      = TRUE)
+```
+:::
+
+Widmen wir uns nun der Variante `weit nach lang`, die in jedem Fall erstmal ungewohnt erscheinen wird, da wir bisher nicht mit `weiten` Daten geübt haben. In unserem Fall nehmen wir Daten, bei denen jede Zeile einen kompletten Haushalt darstellt und es für jede Person in diesem Haushalt ein separates Merkmal für z.B. das Alter oder die Qualifikation gibt. Immer, wenn ein Merkmalsname häufiger als einmal vorkommt, kann man davon ausgehen, dass dies ein Personenmerkmal ist, kommt ein Merkmalsname nur einmal vor, gilt für alle Personen im Haushalt dasselbe. So viel zur Ausgangslage.
+
+Nun wollen wir aus diesem Haushaltsdatensatz wieder einen `langen` Personendatensatz formen. Dafür müssen wir die mehrfach vorkommenden Spalten in neue Zeilen [transponieren](https://s3rdia.github.io/qol/reference/transpose_plus.html). Hierfür nehmen wir einfach dieselbe Funktion, wie zuvor, nur dass wir den `pivot` Parameter etwas anders schreiben.
+
+::: {.callout-note}
+# Codeaufbau
+
+```{r, eval = FALSE}
+# Merkmale von "weit" nach "lang" transponieren
+<Data Frame> <- <Data Frame> |>
+    transpose_plus(values = list(<Neue Variable> = c("<Ausprägung>", "<Ausprägung>", ...))
+                   pivot  = list(<Neue Variable> = c("<Variable>", "<Variable>", ...),
+                                 <Neue Variable> = c("<Variable>", "<Variable>", ...)),
+                   ...)
+```
+:::
+
+::: {.callout-tip}
+# Beispiel
+
+```{r, eval = FALSE}
+dfMeinDatensatz <- dummy_data(wide = TRUE)
+
+# Um die Einzeldatensätze von weit nach lang umzuformen, behalten wir die Haushaltsmerkmale
+# in ihrer Form bei (preserve) und geben die Personenmerkmale als zu transponieren (pivot)
+# an. Man könnte hier die Merkmalsnamen als Vektor angeben, wir können uns in diesem
+# Beispiel auch das Leben einfacher machen, indem wir die bestehende Nummerierung
+# automatisch über "paste0" generieren.
+# In "pivot" geben wir zunächst die neuen Variablennamen an und danach, welche bestehenden
+# variablen darin aufgehen sollen. Nutzen wir den Parameter "values" zusätzlich, indem
+# wir eine Liste angeben, die einen neuen Variablennamen sowie eine Nummerierung oder
+# auch beliebige Texte enthält, erhalten wir eine weitere Variable, die uns erkennen
+# lässt, welche Variable letztlich den Wert einer Zeile geliefert hat.
+dfLang <- dfMeinDatensatz |>
+    transpose_plus(preserve = c(year, state, household_id, weight),
+                   values   = list(PersonNr   = 1:7),
+                   pivot    = list(Geschlecht = paste0("sex_", 1:7),
+                                   Alter      = paste0("age_", 1:7)),
+                   na.rm    = TRUE)
+
+# Nehmen wir noch ein weiteres Beispiel dazu und bilden zunächst einen weiten Datensatz
+dfMeinDatensatz <- dummy_data()
+
+fmtGeschlecht. <- discrete_format(
+    "Insgesamt" = 1:2,
+    "Männer"    = 1,
+    "Frauen"    = 2)
+
+# Dieser Datensatz enthält nun verschiedene Wertmerkmale nach Geschlecht
+dfWerteGeschlecht <- dfMeinDatensatz |>
+    transpose_plus(preserve = state,
+                   pivot    = "sex",
+                   values   = c(weight, income, expenses),
+                   formats  = list(sex = fmtGeschlecht.),
+                   na.rm    = TRUE)
+
+# Im Gegensatz zum ersten Beispiel haben wir nun keine Nummerierung zur Verfügung,
+# aber mit Texten funktioniert es genauso. Bei "values" geben wir die neuen Kategorialen
+# Ausprägungen an, bei "pivot" sortieren wir die vorhandenen Merkmalen den neuen
+# Merkmalsnamen zu.
+dfLangGeschlecht <- dfWerteGeschlecht |>
+    transpose_plus(preserve = state,
+                   values   = list(Geschlecht = c("Insgesamt", "Männer", "Frauen")),
+                   pivot    = list(Gewicht    = c("weight_Insgesamt",   "weight_Männer",   "weight_Frauen"),
+                                   Einkommen  = c("income_Insgesamt",   "income_Männer",   "income_Frauen"),
+                                   Ausgaben   = c("expenses_Insgesamt", "expenses_Männer", "expenses_Frauen")))
+```
+:::
+
+Es gibt noch eine weitere Variante der `weit nach lang` [Transponierung](https://s3rdia.github.io/qol/reference/transpose_plus.html). Es ist nämlich auch möglich, die Merkmale untereinander zu setzen und so eine Art `Supermerkmal` zu erschaffen, welches alle Kategorien enthält. Um dies zu erreichen, lassen wir den `values` Parameter weg und geben explizit an, dass die Kategorien gestapelt werden sollen.
+
+::: {.callout-note}
+# Codeaufbau
+
+```{r, eval = FALSE}
+# Merkmale von "weit" nach "lang" transponieren
+<Data Frame> <- <Data Frame> |>
+    transpose_plus(pivot = list(<Neue Variable> = c("<Variable>", "<Variable>", ...),
+                                <Neue Variable> = c("<Variable>", "<Variable>", ...)),
+                   stack = TRUE,
+                   ...)
+```
+:::
+
+::: {.callout-tip}
+# Beispiel
+
+```{r, eval = FALSE}
+# Nehmen wir uns wieder unseren selbst geformten Datensatz zur Hand
+dfMeinDatensatz <- dummy_data()
+
+fmtGeschlecht. <- discrete_format(
+    "Insgesamt" = 1:2,
+    "Männer"    = 1,
+    "Frauen"    = 2)
+
+dfWerteGeschlecht <- dfMeinDatensatz |> transpose_plus(preserve = state,
+                                                 pivot    = "sex",
+                                                 values   = c(weight, income, expenses),
+                                                 formats  = list(sex = fmtGeschlecht.),
+                                                 na.rm    = TRUE)
+
+# Wir schreiben den Befehl so hin, wie zuvor, nur dass wir den "values" Parameter
+# weglassen und stattdessen den "stack" Parameter auf TRUE setzen. Es werden dann
+# drei Variablen gebildet, welche die Kategorien "Gewicht", "Einkommen" und "Ausgaben"
+# den Variablen zuordnen, die ehemaligen Variablennamen werden zu Ausprägungen in
+# einem weiteren Merkmal und das letzte Merkmal enthält die Werte zu den einzelnen
+# Ausprägungen.
+dfSuperLang <- dfWerteGeschlecht |>
+    transpose_plus(preserve = state,
+                   pivot    = list(Gewicht    = c("weight_Insgesamt",   "weight_Männer",   "weight_Frauen"),
+                                   Einkommen  = c("income_Insgesamt",   "income_Männer",   "income_Frauen"),
+                                   Ausgaben   = c("expenses_Insgesamt", "expenses_Männer", "expenses_Frauen")),
+                   stack    = TRUE)
+```
+:::
+
+<!-- ####################################################################### -->
+<!-- # Praxis                                                                -->
+<!-- ####################################################################### -->
+
+## Praxis
+
+::: {.callout-warning}
+# Übung
+
+:::: {.columns}
+::: {.column width="25%"}
+![](../../Logo/sleepy2.png)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+<br>
+
+Oh mein Gott, jetzt auch noch üben? Da dreht sich ja der Kopf! Ich [transponiere](https://s3rdia.github.io/qol/reference/transpose_plus.html) mich heute höchstens noch von der Vertikalen in die Horizontale und hole mir eine ordentliche Portion Schlaf ab. Wer ansonsten noch Lust hat, kann sich gerne mit ein paar Schreibübungen vergnügen.
+
+Transponieren Sie mit dem langen [Dummy Datensatz](https://s3rdia.github.io/qol/reference/dummy_data.html) von lang nach weit ...
+
+* ... die Angaben zum Geschlecht mit Insgesamt Wert. Es sollen gewichtete Summen, ungewichtete Häufigkeiten und Prozente ausgegeben werden.
+* ... die Angaben zum Geschlecht gekreuzt mit den Angaben zur Bildung. Jahr, Bundesland (dichotom nach West/Ost) und beliebige Altersgruppen sollen in ihrer Form erhalten bleiben.
+* ... die Angaben zum Jahr und beliebigen Altersgruppen einzeln und gekreuzt. Geschlecht (mit Insgesamt) und drei beliebige Einkommensklassen (zusätzlich Insgesamt) sollen in ihrer Form erhalten bleiben. Für das Merkmal "weight" sollen Prozente gebildet werden, für die Körpergröße soll das Maximum ermittelt werden und für die Ausgaben das Minimum.
+
+Transponieren Sie mit dem weiten [Dummy Datensatz](https://s3rdia.github.io/qol/reference/dummy_data.html) von weit nach lang ...
+
+* ... die Angaben zu Körpergröße und -gewicht. Berechnen Sie anschließend den BMI.
+* ... die Angaben so, dass Sie anschließend in einem Rutsch die Zahl der Haushalte und Personen ermitteln können.
+* ... die Angaben zur Bildung und beliebigen Altersgruppen. Die Angaben zum Jahr und Bundesland sollen in ihrer Form erhalten bleiben. Ermitteln Sie anschließend das gewichtete durchschnittliche Einkommen (Median und arithmetisches Mittel) für alle möglichen Kombinationen der vorhandenen Merkmale.
+
+Und wem das noch nicht reicht, kriegt hier noch zwei Herausforderungen, für die nur eine Regel gilt: Jeglicher existierender Transponierungsbefehl ist verboten.
+
+1. Nehmen Sie `dummy_data(1000,              insert_na = FALSE)` und transponieren Sie die Angabe zum Geschlecht pro Haushalt von lang nach weit.
+2. Nehmen Sie `dummy_data(1000, wide = TRUE, insert_na = FALSE)` und transponieren Sie die Angabe zum Geschlecht pro Haushalt von weit nach lang.
+:::
+::::
+:::
+
+::: {.callout-warning collapse=true}
+# Lösung
+
+:::: {.columns}
+::: {.column width="25%"}
+<br>
+
+![](../../Logo/teddy.png)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+```{r, eval = FALSE}
+dfLang <- dummy_data()
+dfWeit <- dummy_data(wide = TRUE)
+
+################################################################################
+# Geschlecht, insgesamt und verschiedene Statistiken
+################################################################################
+
+# Zunächst legen wir wieder ein Multilabel Format für das Geschlecht an
+fmtGeschlecht. <- discrete_format(
+    "Insgesamt" = 1:2,
+    "Männer"    = 1,
+    "Frauen"    = 2)
+
+# Der Transponierungsbefehl funktioniert auch ohne den "preserve" Parameter, wobei
+# diese Form wahrscheinlich eher selten genutzt wird. Um gewichtete Summen zu erhalten,
+# setzen wir die Gewichtungsvariable ein und definieren noch die gewünschten Statistiken.
+dfGeschlechtWeit <- dfLang |>
+    transpose_plus(pivot      = "sex",
+                   weight     = weight,
+                   formats    = list(sex = fmtGeschlecht.),
+                   statistics = c("sum", "freq", "pct_group"))
+
+################################################################################
+# Geschlecht gekreuzt mit Bildung
+################################################################################
+
+# Formate anlegen
+fmtLand. <- discrete_format(
+    "West" = 01:10,
+    "Ost"  = 11:16)
+
+fmtAlter. <- discrete_format(
+    "Insgesamt"       = 0:100,
+    "unter 18"        = 00:17,
+    "18 bis unter 55" = 18:54,
+    "55 bis unter 65" = 55:64,
+    "65 und mehr"     = 65:100)
+
+# Merkmale im "pivot" Parameter werden über ein "+" gekreuzt. Über "preserve"
+# geben wir die Merkmale an, die in ihrer Form beibehalten werden sollen.
+dfGeschlBildung <- dfLang |>
+    transpose_plus(preserve = c(year, state, age),
+                   pivot    = "sex + education",
+                   formats  = list(state = fmtLand., age = fmtAlter.))
+
+################################################################################
+# Jahr gekreuzt mit Altersgruppen und einzeln
+################################################################################
+
+# Formate anlegen. Für das Einkommensformat nutzen wir wieder ein Intervallformat,
+# weil wir es mit Fließkommazahlen zu tun haben.
+fmtAlter. <- discrete_format(
+    "Insgesamt"       = 0:100,
+    "unter 18"        = 00:17,
+    "18 bis unter 55" = 18:54,
+    "55 bis unter 65" = 55:64,
+    "65 und mehr"     = 65:100)
+
+fmtGeschlecht. <- discrete_format(
+    "Insgesamt" = 1:2,
+    "Männer"    = 1,
+    "Frauen"    = 2)
+  
+fmtEinkommen. <- interval_format(
+    "Insgesamt"           = c(0, "high"),
+    "unter 500"           =    0: 500,
+    "500 bis unter 1000"  =  500:1000,
+    "1000 bis unter 2000" = 1000:2000,
+    "2000 und mehr"       = c(2000, "high"))
+
+# Hier kombinieren wir im Grunde, was wir bereits in den vorherigen Aufgaben gemacht
+# haben. Was sich ändert ist, wie wir die einzelnen Variablen den gewünschten
+# Statistiken zuordnen, damit wir auch nur diese erhalten und nicht nachträglich
+# noch selektieren müssen.
+dfJahrAlter <- dfLang |>
+    transpose_plus(preserve   = c(sex, income),
+                   pivot      = c("year", "age", "year + age"),
+                   values     = c(weight, body_height, expenses),
+                   statistics = list("pct_group" = weight,
+                                     "max"       = body_height,
+                                     "min"       = expenses), 
+                   formats    = list(sex    = fmtGeschlecht.,
+                                     income = fmtEinkommen.,
+                                     age    = fmtAlter.))
+
+################################################################################
+# Körpergröße, -gewicht und BMI
+################################################################################
+
+# Auch im Falle einer weit nach lang Transponierung können wir den "preserve"
+# Parameter weglassen, auch diese Form wird vermutlich eher selten benötigt.
+# Im Falle der Aufgabe reicht es aber vollkommen aus darüber die Angaben zu
+# Körpergröße und -gewicht in eine lange Form zu bringen und entspannt nebeneinander
+# den BMI für alle Personen zu berechnen.
+dfBMI <- dfWeit |>  
+    transpose_plus(pivot = list(Größe   = paste0("body_height_", 1:7),
+                                Gewicht = paste0("body_weight_", 1:7)),
+                   na.rm = TRUE) |>
+    compute.(BMI = Gewicht / (Größe / 100)^2)
+
+################################################################################
+# Haushalte und Personen in einem Rutsch
+################################################################################
+
+# Diese Aufgabe zeigt, mit welchen minimalistischen Mitteln man an das Ergebnis
+# kommen kann. Wir transponieren die Angaben zur ersten Person im Haushalt in
+# eine lange Form und können anschließend per aggregation die automatisch generierte
+# VALUE variable ausummieren. Da summarise_plus standardmäßig Summen und ungewichtete
+# Häufigkeiten ausgibt, brauchen wir hier auch nichts weiter einzustellen. Die
+# Summe stellt am Ende die Zahl der Haushalte dar und die ungewichtete Häufigkeit
+# die Zahl der Personen.
+dfHHPersonen <- dfWeit |>
+    transpose_plus(pivot  = list(Haushalt = paste0("first_person_", 1:7))) |> 
+    summarise_plus(values = VALUE)
+
+################################################################################
+# year über TYPE_NR selektieren
+################################################################################
+
+# Ein Format benötigen wir für die Altersgruppen
+fmtAlter. <- discrete_format(
+    "Insgesamt"       = 0:100,
+    "unter 18"        = 00:17,
+    "18 bis unter 55" = 18:54,
+    "55 bis unter 65" = 55:64,
+    "65 und mehr"     = 65:100)
+
+# Das Gewicht gilt für jede Person in einem Haushalt gleichermaßen, daher muss
+# dieses Merkmal beibehalten werden (preserve), während das Einkommen pro Person
+# angegeben wird und somit transponiert werden muss (pivot). Die Angaben können
+# dann im Anschluss über den Aggregationsbefehl zusammengefasst werden.
+dfEinkommen <- dfWeit |>
+    transpose_plus(preserve = c(year, state, weight),
+                   pivot    = list(Bildung   = paste0("education_", 1:7),
+                                   Alter     = paste0("age_",       1:7),
+                                   Einkommen = paste0("income_",    1:7))) |> 
+    summarise_plus(class      = c(year, state, Bildung, Alter),
+                   values     = Einkommen,
+                   weight     = weight,
+                   statistics = c("median", "mean"),
+                   formats    = list(Alter = fmtAlter.),
+                   nesting    = "all")
+```
+:::
+::::
+:::
+
+<!-- ####################################################################### -->
+<!-- # Herausforderung 1                                                     -->
+<!-- ####################################################################### -->
+
+### Herausforderung 1
+
+::: {.callout-tip collapse=true}
+# Tipps
+
+:::: {.columns}
+::: {.column width="25%"}
+![](../../Logo/sleepy.png)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+<br>
+Ach, ich werde plötzlich so müde, wenn ich nur "Herausforderung" höre. Auf dem Papier ist das ja gar nicht so schwer, da schreibe ich einfach nur das, was in den Zeilen steht nach und nach in die Spalten. Eins nach dem anderen eben. Erster Haushalt: Person 1 in Spalte 1, Person 2 in Spalte 2. Nächster Haushalt: Person 1 in Spalte 1, Person 2 in Spalte 2, Person 3 in Spalte 3. Und so weiter und so weiter.
+:::
+::::
+:::
+
+::: {.callout-note collapse=true}
+# Blaupause
+
+:::: {.columns}
+::: {.column width="25%"}
+![](../../Logo/counting.png)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+<br>
+Wir schreiben eine [Schleife](../12. Automatisierung/Schleifen Vol. 1.qmd) und prüfen in jedem Durchlauf, ob wir uns noch in demselben Haushalt befinden. Wenn dem so ist schreiben wir die Angaben zum Geschlecht in einen neuen Datensatz in eine neue Spalte. Um zu behalten, in welche Spalte wir die Angaben schreiben müssen, benötigen wir einen weiteren Zähler, der hochzählt, solange wir uns im selben Haushalt befinden und zurückgesetzt wird, sobald wir einen neuen Haushalt betreten.
+:::
+::::
+:::
+
+
+::: {.callout-important collapse=true}
+# Lösung
+
+:::: {.columns}
+::: {.column width="25%"}
+<div>
+<img src="../../Logo/jesters/arrogance.png" alt="arrogance" title="Kj4sF6vA
+
+Arroganz
+Immer dieses ermüdende Gelaber von den anderen Narren. Man muss Sachen auch einfach
+mal so sagen, wie sie sind und auf den Tisch hauen. All das Rumgezweifle und falsche
+Bescheidenheit bringen einen auch nicht weiter. Wenn man was gut gemacht hat, dann
+sollte man auch stolz auf sich selbst sein. Und wenn jemand Mist labert, dann soll
+er das auch zu hören bekommen. Ich bin eine Freundin der klaren Worte."style="width:100%;">
+</div>
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+```{r, eval = FALSE}
+# Wir erstellen zunächst den in der Aufgabe gegebenen Datensatz. Was wir direkt
+# ergänzen ist eine Haushaltsnummer, die über alle Haushalte hinweg eindeutig ist.
+# Die im Haushalt vorhandene Nummer ist nur pro Jahr und Bundesland eindeutig.
+# Wir können so den Schleifendurchlauf etwas einfacher gestalten.
+dfLang            <- dummy_data(1000, insert_na = FALSE)
+dfLang[["HH_ID"]] <- dfLang |> running_number(by = c(year, state, household_id),
+                                              group_nr = TRUE)
+
+# Vorab legen wir schon mal einen Datensatz an, der nur die erste Haushaltsnummer
+# enthält. Hier schreiben wir gleich die Daten in weiter Form hinein.
+dfWeit <- data.frame("HH_ID" = 1)
+
+# Nun legen wir noch unsere Startzähler für Haushalte und Personen an. Die Personen
+# starten bei 0, da sie direkt im ersten Schleifendurchlauf auf 1 gesetzt werden.
+AktuellerHH  <- 1
+PersonZähler <- 0
+
+# Die Schleife läuft nun an allen Zeilen im Datensatz vorbei
+for (Person in seq_len(nrow(dfLang))){
+    # Wenn sich die Haushaltsnummer ändert, wir in den Daten also einen neuen
+    # Haushalt vorfinden, wird die Haushaltsnummer um 1 erhöht und der Zähler
+    # für die Personen wieder auf 1 zurückgesetzt. Zuvor schreiben wir noch die
+    # aktuelle laufende Haushaltsnummer in den weiten Datensatz, um hinterer
+    # die Personen immer noch zu den Haushalten zuordnen zu können.
+    if (AktuellerHH != dfLang[Person, "HH_ID"]){
+        dfWeit[AktuellerHH, "HH_ID"] <- AktuellerHH
+    
+        AktuellerHH  <- AktuellerHH + 1
+        PersonZähler <- 1
+    }
+    # Ansonsten betrachten wir die nächste Person im selben Haushalt
+    else{
+        PersonZähler <- PersonZähler + 1
+    }
+    
+    # Nun schreiben wir die Angabe zum Geschlecht, aus der aktuellen Zeile des
+    # langen Datensatzes, in eine Variable des weiten Datensatzes. Welche Variable
+    # im weiten Datensatz angesprochen oder angelegt wird, hängt von der aktuellen
+    # Person im Haushalt ab.
+    dfWeit[AktuellerHH, paste0("Geschlecht", PersonZähler)] <- dfLang[[Person, "sex"]]
+}
+
+# Da der letzte Schleifendurchlauf keine Haushaltsnummer mehr in den Datensatz
+# schreibt, holen wir dies hier einmalig nach.
+dfWeit[AktuellerHH, "HH_ID"] <- AktuellerHH
+```
+:::
+::::
+:::
+
+<!-- ####################################################################### -->
+<!-- # Herausforderung 2                                                     -->
+<!-- ####################################################################### -->
+
+### Herausforderung 2
+
+::: {.callout-tip collapse=true}
+# Tipps
+
+:::: {.columns}
+::: {.column width="25%"}
+![](../../Logo/coffee.png)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+<br>
+Erstmal Kaffee, da werden die müden Geister wieder wach. Ich glaube ich mache auch hier eins nach dem anderen, Zeile für Zeile. Aber aufgepasst beim Zählen! Erster Haushalt: Person 1 in Zeile 1, Person 2 in Zeile 2. Nächster Haushalt: Person 1 in Zeile 3, Person 2 in Zeile 4, Person 3 in Zeile 5. Und so weiter und so weiter.
+:::
+::::
+:::
+
+::: {.callout-note collapse=true}
+# Blaupause
+
+:::: {.columns}
+::: {.column width="25%"}
+![](../../Logo/peace.png)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+<br>
+Diesmal nehmen wir zwei ineinander verschachtelte [Schleifen](../12. Automatisierung/Schleifen Vol. 1.qmd). Die äußere durchläuft die Zeilen, die innere die Spalten. Jede Spalte, die einen Wert enthält, wird in eine neue Zeile geschrieben, stoßen wir auf einen fehlenden Wert, wechseln wir zum nächsten Haushalt und fangen wieder bei der ersten Spalte an.
+:::
+::::
+:::
+
+
+::: {.callout-important collapse=true}
+# Lösung
+
+:::: {.columns}
+::: {.column width="25%"}
+![](../../Logo/dance.png)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+```{r, eval = FALSE}
+# Wir erstellen zunächst den in der Aufgabe gegebenen Datensatz. Was wir direkt
+# ergänzen ist eine Haushaltsnummer, die über alle Haushalte hinweg eindeutig ist.
+# Die im Haushalt vorhandene Nummer ist nur pro Jahr und Bundesland eindeutig.
+# Wir können so den Schleifendurchlauf etwas einfacher gestalten.
+dfWeit            <- dummy_data(1000, wide = TRUE, insert_na = FALSE)
+dfWeit[["HH_ID"]] <- dfWeit |> running_number(by = c(year, state, household_id))
+
+# Vorab legen wir schon mal einen leeren Datensatz an. Hier schreiben wir gleich
+# die Daten in langer Form hinein.
+dfLang <- data.frame()
+
+# Nun legen wir noch unseren Personenzähler, der über alle Personen unabhängig
+# vom Haushalt gilt, an. Außerdem merken wir uns einmal die Zahl der Merkmale, die
+# wir transponieren müssen, um dies nicht wiederholt abfragen zu müssen.
+PersonZähler   <- 1
+AnzahlMerkmale <- ncol(dfWeit |> keep("sex_:"))
+
+# Die äußere Schleife läuft nun an allen Zeilen im Datensatz vorbei
+for (Haushalt in seq_len(nrow(dfWeit))){
+    # Während die innere pro Haushalt alle benötigten Spaltenmerkmale abklappert
+    for (Person in seq_len(AnzahlMerkmale)){
+        # Wenn wir bei der Geschlechtsangabe der aktuellen Person eine gültige
+        # Angabe vorfinden, übertragen wir sie in eine neue Zeile.
+        if (!is.na(dfWeit[[Haushalt, paste0("sex_", Person)]])){
+            # Wir schreiben die aktuelle Haushalts- und Personennummer zur späteren
+            # Identifikation auf.
+            dfLang[PersonZähler, "HH_ID"]       <- Haushalt
+            dfLang[PersonZähler, "Personen_ID"] <- Person
+            
+            # Nun schreiben wir die Angabe zum Geschlecht, aus der aktuellen Spalte
+            # des weiten Datensatzes, in eine neue Zeile des langen Datensatzes.
+            # Hier nutzen wir nun nicht die aktuelle Personennummer, da wir sonst
+            # immer nur dieselben paar Zeilen überschreiben würden. Stattdessen
+            # zählen wir immer weiter und nutzen einen unabhängigen Zähler, um
+            # den Überblick zu behalten, in welche Zeile wir unsere Angaben
+            # schreiben müssen.
+            dfLang[PersonZähler, "Geschlecht"] <- dfWeit[[Haushalt, paste0("sex_", Person)]]
+        
+            # Nun noch den globalen Personenzähler um 1 erhöhen
+            PersonZähler <- PersonZähler + 1
+        }
+    }
+}
+```
+:::
+::::
+:::
+
+<!-- ####################################################################### -->
+<!-- # Abschluss                                                             -->
+<!-- ####################################################################### -->
+
+## Abschließen
++-------------------+----------+
+| Lektion           | bO2aV8yQ |
++-------------------+----------+
+| Übung             | gyldMQGO |
++-------------------+----------+
+| Herausforderung 1 | tG9sF1vN |
++-------------------+----------+
+| Herausforderung 2 | mC6wN3xK |
++-------------------+----------+

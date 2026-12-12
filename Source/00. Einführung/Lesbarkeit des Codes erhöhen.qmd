@@ -1,0 +1,416 @@
+# Lesbarkeit des Codes erhöhen {.unnumbered}
+
+Stellen Sie sich folgende Situation vor: Sie betreten einen Obst- und Gemüseladen und ...
+
+1. ... sehen, dass Obst einheitlich in grünen Kisten und Gemüse einheitlich in blauen Kisten eingeordnet ist. Alles ist sauber und getrennt einsortiert.
+2. ... sehen, dass es Kisten in allen Farben und Formen gibt und Obst und Gemüse unterschiedlich in diesen einsortiert sind. Äpfel liegen teilweise bei den Tomaten und die Kartoffeln gesellen sich zu den Gurken. Manche Teile rollen auch auf dem Boden herum.
+
+Frage: In welchem der beiden Läden würden Sie einkaufen gehen? Selbst wenn die Warenqualität im zweiten Laden um ein vielfaches besser wäre, würde der erste Eindruck eher abschrecken.
+
+Wir verkaufen mit unseren Programmen kein Obst und Gemüse, aber wir vermitteln dennoch äußeren Eindruck. Und dieser trägt eben auch zum Gesamtbild bei. Im Folgenden werden ein paar einfache Möglichkeiten demonstriert, die dazu beitragen können, das äußere Erscheinungsbild zu verbessern.
+
+Man muss nicht alles 100% gleich umsetzen, wie eine andere Person, aber man sollte für sich einen einheitlichen Stil entwickeln und diszipliniert durchziehen. Dies ermöglicht es auch anderen Personen den Code besser zu verstehen. In diesem Sinne: Ordnung ist das halbe Leben.
+
+
+### Einrückungen
+::: {.callout-tip}
+# Gut
+
+:::: {.columns}
+::: {.column width="73%"}
+```{r, eval = FALSE}
+dfMeinDatensatz <- dummy_data(1000)
+
+fmtGeschlecht. <- discrete_format(
+    "Insgesamt" = 1:2,
+    "Männer"    = 1,
+    "Frauen"    = 2)
+
+dfMeinDatensatz |>
+    if.(state == 5 & age >= 15 & age < 65) |>
+    any_table(rows       = "sex",
+              columns    = "year",
+              values     = weight,
+              statistics = c("pct_group", "sum", "freq"),
+              pct_group  = "sex",
+              order_by   = "stats",
+              formats    = list(sex = fmtGeschlecht.))
+```
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="25%"}
+![](../../Logo/hurray.png)
+:::
+::::
+:::
+
+::: {.callout-caution}
+# Schlecht
+
+:::: {.columns}
+::: {.column width="73%"}
+```{r, eval = FALSE}
+TestDaten <- dummy_data(1000)
+
+fmtGeschlecht. <- discrete_format(
+"Insgesamt" = 1:2,
+"Männer" = 1,
+"Frauen" = 2)
+
+TestDaten |>
+if.(state == 5 & age >= 15 & age < 65) |>
+any_table(rows = "sex",
+columns = "year",
+values = weight,
+statistics = c("pct_group", "sum", "freq"),
+pct_group = "sex",
+order_by = "stats",
+formats = list(sex = fmtGeschlecht.))
+```
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="25%"}
+![](../../Logo/sad2.png)
+:::
+::::
+:::
+
+### Leerzeilen einfügen
+::: {.callout-tip}
+# Gut
+
+:::: {.columns}
+::: {.column width="73%"}
+```{r, eval = FALSE}
+dfMeinDatensatz <- dummy_data(1000)
+
+fmtGeschlecht. <- discrete_format(
+    "Insgesamt" = 1:2,
+    "Männer"    = 1,
+    "Frauen"    = 2)
+
+dfMeinDatensatz |>
+    if.(state == 5 & age >= 15 & age < 65) |>
+    any_table(rows       = "sex",
+              columns    = "year",
+              values     = weight,
+              statistics = c("pct_group", "sum", "freq"),
+              pct_group  = "sex",
+              order_by   = "stats",
+              formats    = list(sex = fmtGeschlecht.))
+```
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="25%"}
+![](../../Logo/dance.png)
+:::
+::::
+:::
+
+::: {.callout-caution}
+# Schlecht
+
+:::: {.columns}
+::: {.column width="73%"}
+```{r, eval = FALSE}
+TestDaten <- dummy_data(1000)
+fmtGeschlecht. <- discrete_format(
+    "Insgesamt" = 1:2,
+    "Männer"    = 1,
+    "Frauen"    = 2)
+TestDaten |>
+    if.(state == 5 & age >= 15 & age < 65) |>
+    any_table(rows       = "sex",
+              columns    = "year",
+              values     = weight,
+              statistics = c("pct_group", "sum", "freq"),
+              pct_group  = "sex",
+              order_by   = "stats",
+              formats    = list(sex = fmtGeschlecht.))
+```
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="25%"}
+![](../../Logo/annoyed.png)
+:::
+::::
+:::
+
+### Ordentlich untereinander schreiben
+::: {.callout-tip}
+# Gut
+
+:::: {.columns}
+::: {.column width="73%"}
+```{r, eval = FALSE}
+dfMeinDatensatz <- dummy_data(1000)
+
+fmtGeschlecht. <- discrete_format(
+    "Insgesamt" = 1:2,
+    "Männer"    = 1,
+    "Frauen"    = 2)
+
+dfMeinDatensatz |>
+    if.(state == 5 & age >= 15 & age < 65) |>
+    any_table(rows       = "sex",
+              columns    = "year",
+              values     = weight,
+              statistics = c("pct_group", "sum", "freq"),
+              pct_group  = "sex",
+              order_by   = "stats",
+              formats    = list(sex = fmtGeschlecht.))
+```
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="25%"}
+![](../../Logo/dance2.png)
+:::
+::::
+:::
+
+::: {.callout-caution}
+# Schlecht
+
+:::: {.columns}
+::: {.column width="73%"}
+```{r, eval = FALSE}
+TestDaten <- dummy_data(1000)
+
+fmtGeschlecht. <- discrete_format(
+    "Insgesamt" = 1:2,
+        "Männer"    = 1,
+  "Frauen"    = 2)
+
+TestDaten |>
+    	if.(state == 5 & age >= 15 & age < 65) |>
+  any_table(rows        = "sex",
+       columns     = "year",
+              	values      = weight,
+            statistics  = c("pct_group", "sum", "freq"),
+                pct_group   = "sex",
+             order_by    = "stats",
+              formats     = list(sex = fmtGeschlecht.))
+```
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="25%"}
+![](../../Logo/annoyed2.png)
+:::
+::::
+:::
+
+### Sinnabschnitte kommentieren
+
+Dieser Punkt kann sehr individuell sein. Man sollte aber in jedem Fall ausreichend [Kommentare](../01. Grundlagen/Kommentare.qmd) im Programm einfügen, damit man hinterher besser nachvollziehen kann, was passiert. Dies ist auch für andere Personen hilfreich, die das Programm nicht geschrieben haben.
+
+Bei den [Kommentaren](../01. Grundlagen/Kommentare.qmd) sollte man vermeiden, einfach nur zu beschreiben, was der Code macht, sondern lieber ergänzende Informationen einfügen oder erklären, warum etwas passiert.
+
+::: {.callout-tip}
+# Gut
+
+:::: {.columns}
+::: {.column width="73%"}
+```{r, eval = FALSE}
+dfMeinDatensatz <- dummy_data(1000)
+
+# Ausschließen der Fälle mit Hochrechnungsfaktor gleich 0.
+# Diese Fälle müssen ausgeschlossen werden, bevor die Zahl der 
+# Personen im Haushalt ermittelt wird.
+dfMeinDatensatz <- dfMeinDatensatz |> if.(weight > 0)
+
+# Hochrechnung
+# Hinweis: Hochrechnungsfaktor muss so eingestellt sein, dass sich
+# die Bevölkerungszahl ergibt. Ansonsten kommt es zu leichten
+# Abweichungen in den Ergebnissen.
+dfMeinDatensatz[["weight"]] <- dfMeinDatensatz[["weight"]] * 1000
+```
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="25%"}
+![](../../Logo/peace.png)
+:::
+::::
+:::
+
+::: {.callout-caution}
+# Schlecht
+
+:::: {.columns}
+::: {.column width="73%"}
+```{r, eval = FALSE}
+dfMeinDatensatz <- dummy_data(1000)
+
+# Fälle mit weight = 0 herausfiltern
+dfMeinDatensatz <- dfMeinDatensatz |> if.(weight > 0)
+
+# Hochrechnungsfaktor mit 1000 multiplizieren
+dfMeinDatensatz[["weight"]] <- dfMeinDatensatz[["weight"]] * 1000
+```
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="25%"}
+![](../../Logo/grumpy2.png "bX4vN6mY")
+:::
+::::
+:::
+
+### Hochkommata einheitlich verwenden
+::: {.callout-tip}
+# Gut
+
+:::: {.columns}
+::: {.column width="73%"}
+```{r, eval = FALSE}
+dfMeinDatensatz <- dummy_data(1000)
+
+dfMeinDatensatz <- dfMeinDatensatz |> if.(weight > 0)
+
+dfMeinDatensatz[["weight"]] <- dfMeinDatensatz[["weight"]] * 1000
+```
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="25%"}
+![](../../Logo/shoulder tap.png)
+:::
+::::
+:::
+
+::: {.callout-caution}
+# Schlecht
+
+:::: {.columns}
+::: {.column width="73%"}
+```{r, eval = FALSE}
+dfMeinDatensatz <- dummy_data(1000)
+
+dfMeinDatensatz <- dfMeinDatensatz |> if.(weight > 0)
+
+dfMeinDatensatz[["weight"]] <- dfMeinDatensatz[['weight']] * 1000
+```
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="25%"}
+![](../../Logo/angry2.png)
+:::
+::::
+:::
+
+### Dort klammern, wo es nötig ist
+::: {.callout-tip}
+# Gut
+
+:::: {.columns}
+::: {.column width="73%"}
+```{r, eval = FALSE}
+dfMeinDatensatz <- dummy_data(1000)
+
+# Werden Bedingungen ausschließlich mit „and“ = & oder „or“ = | verknüpft,
+# so sind keine Klammern notwendig.
+dfMeinDatensatz <- dfMeinDatensatz |> if.(age < 18 & sex == 1 & state == 5)
+
+dfMeinDatensatz <- dfMeinDatensatz |> if.(age < 18 | sex == 1 | state == 5)
+
+# Werden allerdings beide Operatoren in einer Bedingung verwendet,
+# so sollte in jedem Fall die Logik mit Klammern deutlich gemacht werden.
+dfMeinDatensatz <- dfMeinDatensatz |> if.(age < 18 & (sex == 1 | state == 5))
+
+# Ohne Klammern würde die Bedingung sonst wie folgt interpretiert werden:
+dfMeinDatensatz <- dfMeinDatensatz |>  if.((age < 18 & sex == 1) | state == 5)
+```
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="25%"}
+![](../../Logo/selfconfident.png)
+:::
+::::
+:::
+
+::: {.callout-caution}
+# Schlecht
+
+:::: {.columns}
+::: {.column width="73%"}
+```{r, eval = FALSE}
+dfMeinDatensatz <- dummy_data(1000)
+
+dfMeinDatensatz <- dfMeinDatensatz |> if.((age < 18 & sex == 1) & state == 5)
+
+dfMeinDatensatz <- dfMeinDatensatz |> if.(age < 18 | (sex == 1 | state == 5))
+
+dfMeinDatensatz <- dfMeinDatensatz |> if.(age < 18 & (sex == 1) | state == 5)
+```
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="25%"}
+![](../../Logo/angry3.png)
+:::
+::::
+:::
+
+### Leerzeichen einfügen
+::: {.callout-tip}
+# Gut
+
+:::: {.columns}
+::: {.column width="73%"}
+```{r, eval = FALSE}
+dfMeinDatensatz <- dummy_data(1000)
+
+dfMeinDatensatz <- dfMeinDatensatz |> if.(age < 18 & sex == 1 & state == 5)
+
+dfMeinDatensatz <- dfMeinDatensatz |> if.(age < 18 | sex == 1 | state == 5)
+
+dfMeinDatensatz <- dfMeinDatensatz |> if.(age < 18 & (sex == 1 | state == 5))
+```
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="25%"}
+![](../../Logo/boss.png)
+:::
+::::
+:::
+
+::: {.callout-caution}
+# Schlecht
+
+:::: {.columns}
+::: {.column width="73%"}
+```{r, eval = FALSE}
+dfMeinDatensatz<-dummy_data(1000)
+
+dfMeinDatensatz<-dfMeinDatensatz|>if.(age<18&sex==1&state==5)
+
+dfMeinDatensatz<-dfMeinDatensatz|>if.(age<18|sex==1|state==5)
+
+dfMeinDatensatz<-dfMeinDatensatz|>if.(age<18&(sex==1|state==5))
+```
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="25%"}
+[![](../../Logo/shocked3.png)](https://raw.githubusercontent.com/s3rdia/Der-TausendsassR/refs/heads/main/rewards/58Nocwh98mle.png)
+:::
+::::
+:::
+
+<!-- ####################################################################### -->
+<!-- # Abschluss                                                             -->
+<!-- ####################################################################### -->
+
+## Abschließen
++-------------------+----------+
+| Lektion           | xfC3wz4l |
++-------------------+----------+

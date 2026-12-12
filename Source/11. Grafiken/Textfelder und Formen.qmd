@@ -1,0 +1,172 @@
+# Textfelder und Formen {.unnumbered}
+
+Wenn die automatisch gesetzten Beschriftungen nicht ausreichen, können wir selber auch noch [freie Textfelder](https://github.com/s3rdia/qol/blob/graphics/docs/reference/textboxes.md) setzen. Hierzu nutzen wir den `add_texts` Parameter. An diesen können wir eine Liste von [Textfeldern](https://github.com/s3rdia/qol/blob/graphics/docs/reference/textboxes.md) übergeben. Ein [Textfeld](https://github.com/s3rdia/qol/blob/graphics/docs/reference/textboxes.md) kann frei positioniert werden, kann eine beliebige Breite annehmen und die Schrift sowie der Hintergrund können ebenfalls angepasst werden.
+
+<!-- ####################################################################### -->
+<!-- # Theorie                                                               -->
+<!-- ####################################################################### -->
+
+## Theorie
+
+::: {.callout-note}
+# Codeaufbau
+
+```{r, eval = FALSE}
+# Textfeld anlegen
+add_textbox(text  = "<Text>",
+            x_pos = <Wert>,
+            y_pos = <Wert>,
+            ...)
+
+# Schauen Sie sich in Ruhe die ganzen verfügbaren Parameter an
+?add_textbox
+
+# Textfelder einbinden
+<Data Frame> |> design_graphic(...,
+                               add_texts = list(add_textbox(...),
+                                                add_textbox(...),
+                                                ...))
+```
+:::
+
+::: {.callout-tip}
+# Beispiel
+
+```{r, eval = FALSE}
+dfMeinDatensatz <- dummy_data(insert_na = FALSE)
+
+fmtAlter. <- discrete_format(
+    "unter 18"        = 0:17,
+    "18 bis unter 65" = 18:64,
+    "65 und mehr"     = 65:100)
+
+fmtGeschlecht. <- discrete_format(
+    "Männer" = 1,
+    "Frauen" = 2)
+
+set_titles("Dies ist Überschrift Nummer 1",
+           "Dies ist Überschrift Nummer 2",
+           "Dies ist Überschrift Nummer 3")
+set_footnotes("Dies ist Fußnote Nummer 1",
+              "Dies ist Fußnote Nummer 2",
+              "Dies ist Fußnote Nummer 3")
+
+# Wir erstellen wieder ein Diagramm und nutzen den "add_texts" Parameter, um beliebig
+# viele Textfelder einzubinden. Diese können auch über den Grafikrand hinaus gehen,
+# von daher muss man selbstständig darauf achten, dass sie innerhalb der Grafik bleiben.
+dfMeinDatensatz |>
+    design_graphic(axes_variables = age,
+                   segments       = sex,
+                   formats        = list(sex = fmtGeschlecht.,
+                                         age = fmtAlter.),
+                   add_texts      = list(add_textbox(text      = "Altersgruppen",
+                                                     x_pos     = 7.3,
+                                                     y_pos     = 1,
+                                                     font_face = "bold"),
+                                         add_textbox(text           = "Geschlecht",
+                                                     x_pos          = 7.4,
+                                                     y_pos          = 8,
+                                                     font_color     = "#00FFFF",
+                                                     add_box        = TRUE,
+                                                     box_back_color = "#0000FF"),
+                                         add_textbox(text       = "Längere Texte brechen automatisch um, wenn die maximale breite erreicht ist",
+                                                     x_pos      = 13.5,
+                                                     y_pos      = 9,
+                                                     width      = 5,
+                                                     font_color = "#FF0000",
+                                                     font_size  = 16,
+                                                     font_face  = "italic",
+                                                     rotation   = -45)))
+```
+:::
+
+Neben Texten können wir auch noch allerhand [Formen](https://github.com/s3rdia/qol/blob/graphics/docs/reference/forms.md) einbinden, um z.B. bestimmte Teile der Grafik hervorzuheben. Hierfür ist der `add_forms` Parameter zuständig.
+
+::: {.callout-note}
+# Codeaufbau
+
+```{r, eval = FALSE}
+# Formen anlegen
+add_line(x_vector, y_vector, ...)
+
+# Schauen Sie sich in Ruhe die ganzen verfügbaren Parameter an
+?add_line
+
+# Formen einbinden
+<Data Frame> |> design_graphic(...,
+                               add_forms = list(add_line(...),
+                                                add_line(...),
+                                                ...))
+```
+:::
+
+::: {.callout-tip}
+# Beispiel
+
+```{r, eval = FALSE}
+dfMeinDatensatz <- dummy_data(insert_na = FALSE)
+
+fmtAlter. <- discrete_format(
+    "unter 18"        = 0:17,
+    "18 bis unter 65" = 18:64,
+    "65 und mehr"     = 65:100)
+
+fmtGeschlecht. <- discrete_format(
+    "Männer" = 1,
+    "Frauen" = 2)
+
+set_titles("Dies ist Überschrift Nummer 1",
+           "Dies ist Überschrift Nummer 2",
+           "Dies ist Überschrift Nummer 3")
+set_footnotes("Dies ist Fußnote Nummer 1",
+              "Dies ist Fußnote Nummer 2",
+              "Dies ist Fußnote Nummer 3")
+
+# Formen lassen sich genauso einbinden, wie die Textfelder zuvor. Wir stecken
+# einfach beliebige Formen in den dafür vorgesehenen Parameter "add_forms".
+dfMeinDatensatz |>
+    design_graphic(axes_variables = age,
+                   segments       = sex,
+                   formats        = list(sex = fmtGeschlecht.,
+                                         age = fmtAlter.),
+                   add_forms = list(add_line(x_vector  = c(0.85, 15.5),
+                                             y_vector  = c(6, 6),
+                                             color     = "#00FF00",
+                                             type      = "dotted",
+                                             thickness = 3)))
+```
+:::
+
+<!-- ####################################################################### -->
+<!-- # Praxis                                                                -->
+<!-- ####################################################################### -->
+
+## Praxis
+
+::: {.callout-warning}
+# Übung
+
+:::: {.columns}
+::: {.column width="25%"}
+![](../../Logo/rcocky2.png)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+<br>
+
+[Textfelder](https://github.com/s3rdia/qol/blob/graphics/docs/reference/textboxes.md) und [Formen](https://github.com/s3rdia/qol/blob/graphics/docs/reference/forms.md) anlegen, kein Problem. Testen Sie es wieder selber aus.
+:::
+::::
+:::
+
+<!-- ####################################################################### -->
+<!-- # Abschluss                                                             -->
+<!-- ####################################################################### -->
+
+## Abschließen
++-------------------+----------+
+| Lektion           | Pr8wL6yT |
++-------------------+----------+
+| Übung             | Dc3xV9nK |
++-------------------+----------+

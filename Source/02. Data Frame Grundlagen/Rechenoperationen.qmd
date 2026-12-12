@@ -1,0 +1,692 @@
+# Rechenoperationen {.unnumbered}
+
+Bei Rechenoperationen kommen die [arithmetischen Operatoren](../01. Grundlagen/Operatoren.qmd) zum Einsatz. Diese können nicht nur bei der Erstellung von Vektoren genutzt werden, sondern auch direkt, um mit Variablen in einem Data Frame zu rechnen.
+
+<!-- ####################################################################### -->
+<!-- # Theorie                                                               -->
+<!-- ####################################################################### -->
+
+## Theorie
+
+::: {.callout-note}
+# Codeaufbau
+```{r, eval = FALSE}
+<Data Frame>[["<Variable>"]] <- <Rechnung> + - * / ` ^ %% %/% () <Rechnung>
+```
+:::
+
+::: {.callout-tip}
+# Beispiel
+```{r, eval = FALSE}
+dfMeinDatensatz <- data.frame(Variable1 = c(1:9, NA),
+                              Variable2 = 5:14,
+                              Variable3 = 100:109)
+
+dfMeinDatensatz[["Variable4"]]  <- dfMeinDatensatz[["Variable1"]]  +  dfMeinDatensatz[["Variable2"]]
+dfMeinDatensatz[["Variable5"]]  <- dfMeinDatensatz[["Variable1"]]  -  dfMeinDatensatz[["Variable2"]]
+dfMeinDatensatz[["Variable6"]]  <- dfMeinDatensatz[["Variable1"]]  *  dfMeinDatensatz[["Variable2"]]
+dfMeinDatensatz[["Variable7"]]  <- dfMeinDatensatz[["Variable1"]]  /  dfMeinDatensatz[["Variable2"]]
+dfMeinDatensatz[["Variable8"]]  <- dfMeinDatensatz[["Variable1"]] `  dfMeinDatensatz[["Variable2"]]
+dfMeinDatensatz[["Variable9"]]  <- dfMeinDatensatz[["Variable1"]]  ^  dfMeinDatensatz[["Variable2"]]
+dfMeinDatensatz[["Variable10"]] <- dfMeinDatensatz[["Variable1"]] %%  dfMeinDatensatz[["Variable2"]]
+dfMeinDatensatz[["Variable11"]] <- dfMeinDatensatz[["Variable2"]] %/% dfMeinDatensatz[["Variable1"]]
+
+# Mehrzeilige Rechenoperationen müssen mit einer Klammer umgeben werden, wenn
+# das Rechenzeichen vorne stehen soll.
+dfMeinDatensatz[["Variable12"]] <- (dfMeinDatensatz[["Variable1"]]
+                                  + dfMeinDatensatz[["Variable2"]]
+                                  * dfMeinDatensatz[["Variable3"]])
+
+# Will man sich die Klammern sparen, stellt man das Rechenzeichen hinten an
+dfMeinDatensatz[["Variable13"]] <- dfMeinDatensatz[["Variable1"]] +
+                                   dfMeinDatensatz[["Variable2"]] *
+                                   dfMeinDatensatz[["Variable3"]]
+
+# Klammern können auch dazu verwendet werden, um sicherzustellen, dass die gewünscht
+# Logik der Rechenoperation auch korrekt ausgeführt wird. Wie in der Mathematik gilt
+# Punkt vor Strichrechnung, aber Klammern werden zuerst ausgewertet.
+dfMeinDatensatz[["Variable14"]] <- (dfMeinDatensatz[["Variable1"]] + dfMeinDatensatz[["Variable2"]]) * dfMeinDatensatz[["Variable3"]]
+
+# Neben Variablen können auch numerische Werte in die Rechnung miteinbezogen werden
+dfMeinDatensatz[["Variable15"]] <- dfMeinDatensatz[["Variable13"]] * 100 / dfMeinDatensatz[["Variable14"]]
+```
+:::
+
+Achtung, hierbei gilt: Irgendwas + NA = NA. Es reicht ein fehlender Wert in der Rechnung aus, um im Ergebnis auch einen fehlenden Wert zu erhalten.
+
+Die sperrige base R Variante kann auch hier mit der [compute.](https://s3rdia.github.io/qol/reference/compute.html) Funktion vereinfacht werden, so dass man leichter erkennen kann, was eigentlich passiert.
+
+::: {.callout-note}
+# Codeaufbau
+```{r, eval = FALSE}
+<Data Frame> <- <Data Frame> |>
+    compute.(<Variable> = <Rechnung> + - * / ` ^ %% %/% () <Rechnung>,
+             <Variable> = <Rechnung> + - * / ` ^ %% %/% () <Rechnung>,
+             ...)
+```
+:::
+
+::: {.callout-tip}
+# Beispiel
+```{r, eval = FALSE}
+# In dieser Variante sind keine umschließenden Klammern bei mehrzeiligen Rechnungen
+# nötig.
+dfMeinDatensatz <- dfMeinDatensatz |> 
+    compute.(Variable15 = Variable11 * 100,
+             Variable16 = Variable1 + Variable2 + Variable3,
+             Variable17 = Variable2
+                        / Variable1
+                        + Variable3,
+             Variable18 = Variable2 / (Variable1 + Variable3))
+```
+:::
+
+Mit [compute.](https://s3rdia.github.io/qol/reference/compute.html) können Rechenoperationen auch in einer [do over Schleife](../12. Automatisierung/Schleifen Vol. 3.qmd) durchgeführt werden. Mehr dazu in dem späteren Kapitel.
+
+Zusätzlich zu diesen einfachen Rechenoperationen bietet die Funktion [row_calculation](https://s3rdia.github.io/qol/reference/row_calculation.html) die Möglichkeit zeilenweise Berechnungen durchzuführen. Im Unterschied zu den einfachen Rechnungen oben, erkennt diese Funktion fehlende Werte und schließt diese einfach aus, so dass sie nicht Teil der Rechnung sind.
+
+::: {.callout-note}
+# Codeaufbau
+```{r, eval = FALSE}
+<Data Frame>[["<Variable>"]] <- <Data Frame> |>
+    row_calculation("<Rechenoperation>", <Variable>, <Variable>, <Variable>:<Variable>, ...)
+```
+:::
+
+::: {.callout-tip}
+# Beispiel
+```{r, eval = FALSE}
+# Beispieldatensatz
+dfBauernhof <- data.frame(Stall    = 1:3,
+                          Hühner   = c(150,  80,  20),
+                          Schweine = c( 50,  80 , 80),
+                          Kühe     = c( 70, 120,  10),
+                          Zebras   = c( NA,   5,   3),
+                          Hunde    = c( 50,  NA,  70),
+                          Katzen   = c( 10,  20,  NA))
+
+# Zeileweise Berechnung
+dfBauernhof[["Tiere"]]        <- dfBauernhof |> row_calculation("sum", Hühner:Katzen)
+dfBauernhof[["HundUndKatze"]] <- dfBauernhof |> row_calculation("sum", Hunde, Katzen)
+
+dfBauernhof[["MinTiere"]]    <- dfBauernhof |> row_calculation("min",    Hühner:Katzen)
+dfBauernhof[["MaxTiere"]]    <- dfBauernhof |> row_calculation("max",    Hühner:Katzen)
+dfBauernhof[["MittelTiere"]] <- dfBauernhof |> row_calculation("mean",   Hühner:Katzen)
+dfBauernhof[["MedianTiere"]] <- dfBauernhof |> row_calculation("median", Hühner:Katzen)
+dfBauernhof[["ModusTiere"]]  <- dfBauernhof |> row_calculation("mode",   Hühner:Katzen)
+dfBauernhof[["NTiere"]]      <- dfBauernhof |> row_calculation("freq",   Hühner:Katzen)
+```
+:::
+
+<!-- ####################################################################### -->
+<!-- # Praxis                                                                -->
+<!-- ####################################################################### -->
+
+## Praxis
+
+::: {.callout-warning}
+# Übung
+
+:::: {.columns}
+::: {.column width="25%"}
+![](../../Logo/challenge2.png)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+<br>
+
+Nehmen Sie den Beispieldatensatz von oben und...
+
+1. ...berechnen Sie den Hackfleisch-Quotienten (mit Schweinen und Kühen).
+2. ...berechnen Sie die Summe aller Tiere in der Basis-Variante. Was fällt Ihnen auf?
+
+Erstellen Sie sich auch gerne einen eigenen Beispieldatensatz und rechnen darin herum.
+
+Herausforderungen:
+
+Gegeben ist folgender Datensatz:
+
+```{r, eval = FALSE}
+dfBauernhof <- data.frame(Stall    = 1:10,
+                          Hühner   = sample(1:10, 10),
+                          Schweine = sample(1:10, 10),
+                          Kühe     = sample(1:10, 10),
+                          Zebras   = sample(1:10, 10),
+                          Hunde    = sample(1:10, 10),
+                          Katzen   = sample(1:10, 10))
+```
+
+Es darf ausschließlich base R verwendet werden. Berechnen Sie für jede Zeile...
+
+1. ...die Anzahl der Tierarten.
+2. ...den Mittelwert, wobei die Hilfsfunktion `mean` nicht erlaubt ist.
+3. ...das Minimum und Maximum, wobei die Hilfsfunktionen `min` und `max` nicht erlaubt sind.
+4. ...den Median, wobei die Hilfsfunktion `median` nicht erlaubt ist.
+5. ...den Modus, wobei die Hilfsfunktion `mode` nicht erlaubt ist.
+:::
+::::
+:::
+
+::: {.callout-warning collapse=true}
+# Lösung
+
+:::: {.columns}
+::: {.column width="25%"}
+![](../../Logo/bow.png)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+```{r, eval = FALSE}
+dfBauernhof <- data.frame(Stall    = 1:3,
+                          Hühner   = c(150,  80,  20),
+                          Schweine = c( 50,  80 , 80),
+                          Kühe     = c( 70, 120,  10),
+                          Zebras   = c( NA,   5,   3),
+                          Hunde    = c( 50,  NA,  70),
+                          Katzen   = c( 10,  20,  NA))
+
+################################################################################
+# Hackfleisch-Quotient
+################################################################################
+
+dfBauernhof[["HackfleischQuotient"]] <- dfBauernhof[["Schweine"]] * 100 / dfBauernhof[["Kühe"]]
+
+################################################################################
+# Berechnung der Summen in der Basis Variante
+################################################################################
+
+dfBauernhof <- dfBauernhof |> compute.(Summe = Hühner
+                                             + Schweine
+                                             + Kühe
+                                             + Zebras
+                                             + Hunde
+                                             + Katzen)
+
+# Im Gegensatz zur Berechnung per Hilfsfunktion row_calculation erhält man in
+# der Basis Variante nur fehlende Werte als Ergebnis. Man muss also bei allen
+# Berechnungen immer im Auge behalten, welche Herangehensweise für die jeweilige
+# Situation die zielführende ist.
+```
+:::
+::::
+:::
+
+<!-- ####################################################################### -->
+<!-- # Zusätzlich                                                            -->
+<!-- ####################################################################### -->
+
+::: {.callout-note}
+# TRUE + TRUE = 2
+
+:::: {.columns}
+::: {.column width="73%"}
+<br>
+
+Probieren Sie mal mit logischen Werten zu rechnen. Was ergibt TRUE + TRUE? Oder TRUE + FALSE? Oder FALSE + FALSE?
+
+Testen Sie mal folgendes aus und fragen sich, was Ihnen das Ergebnis sagt:
+
+```{r, eval = FALSE}
+dfBauernhof <- data.frame(Stall    = 1:3,
+                          Hühner   = c(150,  80,  20),
+                          Schweine = c( 50,  80 , 80),
+                          Kühe     = c( 70, 120,  10),
+                          Zebras   = c( NA,   5,   3),
+                          Hunde    = c( 50,  NA,  70),
+                          Katzen   = c( 10,  20,  NA))
+
+vekLogisch <- names(dfBauernhof) != "Stall"
+Summe      <- sum(vekLogisch)
+```
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="25%"}
+![](../../Logo/thinking2.png)
+:::
+::::
+:::
+
+
+### Herausforderung 1
+
+::: {.callout-tip collapse=true}
+# Tipps
+
+:::: {.columns}
+::: {.column width="25%"}
+![](../../Logo/confused.png)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+<br>
+Durch den Beispieldatensatz ist die Lösung immer klar: 6. Aber wie kommt man darauf? Was genau hat man im Datensatz gezählt, um auf diesen Wert zu kommen?
+:::
+::::
+:::
+
+::: {.callout-note collapse=true}
+# Blaupause
+
+:::: {.columns}
+::: {.column width="25%"}
+![](../../Logo/clever2.png)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+<br>
+Versuchen Sie mal die Anzahl der Variablen bzw. der [Variablennamen](Variablennamen anzeigen.qmd) zu zählen.
+:::
+::::
+:::
+
+::: {.callout-important collapse=true}
+# Lösung
+
+:::: {.columns}
+::: {.column width="25%"}
+![](../../Logo/selfconfident.png)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+```{r, eval = FALSE}
+dfBauernhof <- data.frame(Stall    = 1:10,
+                          Hühner   = sample(1:10, 10),
+                          Schweine = sample(1:10, 10),
+                          Kühe     = sample(1:10, 10),
+                          Zebras   = sample(1:10, 10),
+                          Hunde    = sample(1:10, 10),
+                          Katzen   = sample(1:10, 10))
+
+# Die Anzahl der Tierarten können wir relativ einfach ermitteln, indem wir
+# die Anzahl der Variablennamen zählen. Wir ziehen am Ende 1 ab, da wir die
+# Ställe nicht mitzählen wollen.
+dfBauernhof[["N"]] <- length(names(dfBauernhof)) - 1
+```
+:::
+::::
+:::
+
+
+### Herausforderung 2
+
+::: {.callout-tip collapse=true}
+# Tipps
+
+:::: {.columns}
+::: {.column width="25%"}
+![](../../Logo/thinking.png)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+<br>
+Im Grunde muss man sich hier nur klar machen, welche Bestandteile man zur Mittelwertberechnung braucht. Einen davon hat man bereits in der vorherigen Herausforderung ermittelt.
+:::
+::::
+:::
+
+::: {.callout-note collapse=true}
+# Blaupause
+
+:::: {.columns}
+::: {.column width="25%"}
+![](../../Logo/distant look.png)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+<br>
+Der Nenner ist die Lösung aus Herausforderung 1, der Zähler ist die Summe der Werte pro Zeile.
+:::
+::::
+:::
+
+
+::: {.callout-important collapse=true}
+# Lösung
+
+:::: {.columns}
+::: {.column width="25%"}
+![](../../Logo/dance2.png)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+```{r, eval = FALSE}
+dfBauernhof <- data.frame(Stall    = 1:10,
+                          Hühner   = sample(1:10, 10),
+                          Schweine = sample(1:10, 10),
+                          Kühe     = sample(1:10, 10),
+                          Zebras   = sample(1:10, 10),
+                          Hunde    = sample(1:10, 10),
+                          Katzen   = sample(1:10, 10))
+
+# Um den Mittelwert zu berechnen, brauchen wir die Summe und die Anzahl der Tierarten
+dfTiere <- dfBauernhof[, -1]
+
+SummeTiere <- rowSums(dfTiere)
+NTiere     <- length(names(dfTiere))
+
+# Nun kann ganz einfach der Mittelwert manuell berechnet werden
+dfBauernhof[["Mittelwert"]] <- SummeTiere / NTiere
+```
+:::
+::::
+:::
+
+
+### Herausforderung 3
+
+::: {.callout-tip collapse=true}
+# Tipps
+
+:::: {.columns}
+::: {.column width="25%"}
+![](../../Logo/thinking2.png)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+<br>
+Schauen Sie sich den Datensatz an und überlegen, wie Sie manuell vorgehen würden, um das Minimum und Maximum zu bestimmen. Kann man pauschal sagen, an welcher Stelle in jeder Zeile beide Werte liegen oder ist das für jede Zeile unterschiedlich? Wie müsste jede Zeile angeordnet sein, damit sich Minimum und Maximum immer an denselben Stellen befinden? Und wie könnte man gegebenenfalls Zeilenweise vorgehen?
+:::
+::::
+:::
+
+::: {.callout-note collapse=true}
+# Blaupause
+
+:::: {.columns}
+::: {.column width="25%"}
+![](../../Logo/reading.png)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+<br>
+Um die Aufgabe zu lösen muss man sich z.B. eine [for-Schleife](../12. Automatisierung/Schleifen Vol. 1.qmd) ansehen, mit der man Zeile für Zeile den Datensatz durchlaufen kann. Die Werte in jeder Zeile müssen dann individuell aufsteigend sortiert werden, dann ist das Minimum immer an erster und das Maximum immer an letzter Stelle.
+:::
+::::
+:::
+
+
+::: {.callout-important collapse=true}
+# Lösung
+
+:::: {.columns}
+::: {.column width="25%"}
+![](../../Logo/relax.png)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+```{r, eval = FALSE}
+dfBauernhof <- data.frame(Stall    = 1:10,
+                          Hühner   = sample(1:10, 10),
+                          Schweine = sample(1:10, 10),
+                          Kühe     = sample(1:10, 10),
+                          Zebras   = sample(1:10, 10),
+                          Hunde    = sample(1:10, 10),
+                          Katzen   = sample(1:10, 10))
+
+# Da wir nicht wissen, an welcher Stelle pro Zeile das Minimum und Maximum stehen,
+# müssen wir jede Zeile einzeln sortieren und dann den ersten bzw. letzten Wert der
+# sortierten Zeile ermitteln. Zunächst holen wir uns die Anzahl der Zeilen, die
+# wir sortieren müssen.
+AnzahlZeilen <- nrow(dfBauernhof)
+
+# Jetzt verkleinern wir den Datensatz, so dass wir am Ende nur die Tiere behalten
+dfTiere <- dfBauernhof[, -1]
+
+# In einer Schleife durchlaufen wir nun jede einzelne Zeile, sortieren die Werte
+# in der Zeile und ermitteln den ersten bzw. letzten Wert pro Zeile.
+vekMinTiere <- numeric(AnzahlZeilen)
+vekMaxTiere <- numeric(AnzahlZeilen)
+
+for (Zeile in 1:AnzahlZeilen){
+    # Zunächst wird der Vektor für die jeweilige Zeile extrahiert und sortiert
+    vekZeile         <- as.numeric(dfTiere[Zeile, ])
+    vekZeileSortiert <- sort(vekZeile)
+    
+    # Minimum: Erster Wert des Zeilenvektors
+    vekMinTiere[Zeile] <- vekZeileSortiert[1]
+    
+    # Maximum: Letzter Wert des Zeilenvektors
+    vekMaxTiere[Zeile] <- vekZeileSortiert[length(vekZeileSortiert)]
+}
+
+# Zuletzt ergänzen wir die berechneten Werte im Datensatz
+dfBauernhof[["Min"]] <- vekMinTiere
+dfBauernhof[["Max"]] <- vekMaxTiere
+```
+:::
+::::
+:::
+
+
+### Herausforderung 4
+
+::: {.callout-tip collapse=true}
+# Tipps
+
+:::: {.columns}
+::: {.column width="25%"}
+![](../../Logo/counting.png)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+<br>
+Hier muss man sich klar machen, wie viele Möglichkeiten es gibt, den Median zu bestimmen. Den Rest kann man so machen, wie in Herausforderung 3.
+:::
+::::
+:::
+
+::: {.callout-note collapse=true}
+# Blaupause
+
+:::: {.columns}
+::: {.column width="25%"}
+![](../../Logo/working.png)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+<br>
+Auch hier muss wieder eine [Schleife](../12. Automatisierung/Schleifen Vol. 1.qmd) geschrieben werden, in der jede einzelne Zeile den Werten nach aufsteigend sortiert wird. Der Median ist dann bei einer ungeraden Anzahl an Werten der Wert genau in der Mitte, bei einer geraden Anzahl ist es der Mittelwert zwischen den beiden mittlersten Werten.
+:::
+::::
+:::
+
+
+::: {.callout-important collapse=true}
+# Lösung
+
+:::: {.columns}
+::: {.column width="25%"}
+![](../../Logo/peace.png)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+```{r, eval = FALSE}
+dfBauernhof <- data.frame(Stall    = 1:10,
+                          Hühner   = sample(1:10, 10),
+                          Schweine = sample(1:10, 10),
+                          Kühe     = sample(1:10, 10),
+                          Zebras   = sample(1:10, 10),
+                          Hunde    = sample(1:10, 10),
+                          Katzen   = sample(1:10, 10))
+
+# Zur Bestimmung des Medians muss die Verteilung der Werte zunächst sortiert werden.
+# Da jede Zeile individuelle Werte enthält, muss auch hier wieder jede Zeile manuell
+# sortiert werden. Zunächst holen wir uns die Anzahl der Zeilen, die wir sortieren müssen.
+AnzahlZeilen <- nrow(dfBauernhof)
+
+# Jetzt verkleinern wir den Datensatz, so dass wir am Ende nur die Tiere behalten
+dfTiere <- dfBauernhof[, -1]
+
+# In einer Schleife durchlaufen wir nun jede einzelne Zeile, sortieren die Werte
+# in der Zeile und ermitteln den Wert, der die Verteilung exakt in zwei Hälften teilt.
+vekMedianTiere <- numeric(AnzahlZeilen)
+
+for (Zeile in 1:AnzahlZeilen){
+    # Zunächst wird der Vektor für die jeweilige Zeile extrahiert und sortiert
+    vekZeile         <- as.numeric(dfTiere[Zeile, ])
+    vekZeileSortiert <- sort(vekZeile)
+    
+    # Bestimmung der Anzahl der Spalten, um anschließend zu entscheiden, wie der
+    # Median bestimmt wird. In dem Beispiel hier ist die Anzahl immer gleich, aber
+    # es muss dennoch bedacht werden, dass es Situationen gibt, in denen die Zahl
+    # der Elemente nicht gleich sein kann, z.B. wenn ein fehlender Wert auftritt.
+    # Entfernen Sie ruhig auch mal ein Tier aus dem Datensatz und lassen das
+    # Programm erneut laufen.
+    AnzahlSpalten <- length(vekZeileSortiert)
+    
+    # Es gibt nun zwei Möglichkeiten, wo der Median liegen kann:
+    # 1. Ist die Anzahl der Elemente ungerade, so ist der Median genau der Wert
+    #    in der Mitte.
+    if (AnzahlSpalten %% 2 == 1){
+        vekMedianTiere[Zeile] <- vekZeileSortiert[(AnzahlSpalten + 1) / 2]
+    }
+    # 2. Ist die Anzahl der Elemente gerade, so ist der Median der Mittelwert
+    #    zwischen den beiden mittlersten Werten.
+    else{
+        vekMedianTiere[Zeile] <- ((vekZeileSortiert[AnzahlSpalten / 2]
+                                 + vekZeileSortiert[AnzahlSpalten / 2 + 1]) / 2)
+    }
+}
+
+# Zuletzt ergänzen wir die berechneten Werte im Datensatz
+dfBauernhof[["Median"]] <- vekMedianTiere
+```
+:::
+::::
+:::
+
+
+### Herausforderung 5
+
+::: {.callout-tip collapse=true}
+# Tipps
+
+:::: {.columns}
+::: {.column width="25%"}
+![](../../Logo/crossed arms.png)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+<br>
+Auch hier müssen wir wohl wieder alles nacheinander machen. Gut wäre eine Art Strichliste, anhand der man schon mal pro Wert ablesen könnte, wie oft diese vorkommen. Gibt es vielleicht einen Befehl der sowas erstellt? Wenn Sie so eine Strichliste haben, gehen Sie diese mal von links nach rechts durch, Stelle für Stelle, und überlegen bei jeder Stelle, wie Sie ermitteln, welches denn nun der größte oder der größere Wert ist.
+:::
+::::
+:::
+
+::: {.callout-note collapse=true}
+# Blaupause
+
+:::: {.columns}
+::: {.column width="25%"}
+![](../../Logo/distant look.png)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+<br>
+Die Schleife bleibt uns auch hier erhalten. Mit dem Befehl `table` kann man sich eine Strichliste pro Zeile erstellen. Anschließend kann man eine zweite [Schleife](../12. Automatisierung/Schleifen Vol. 1.qmd) innerhalb der ersten aufmachen, um dann jede Spalte – hier also jeden Wert – durchzugehen, wobei man sich immer den aktuell größten Wert merkt und immer wieder aufs neue prüft, ob der aktuelle Wert des Schleifendurchlaufs größer als der ist, den man sich gemerkt hat.
+:::
+::::
+:::
+
+
+::: {.callout-important collapse=true}
+# Lösung
+
+:::: {.columns}
+::: {.column width="25%"}
+![](../../Logo/relieved.png)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+```{r, eval = FALSE}
+dfBauernhof <- data.frame(Stall    = 1:10,
+                          Hühner   = sample(1:10, 10),
+                          Schweine = sample(1:10, 10),
+                          Kühe     = sample(1:10, 10),
+                          Zebras   = sample(1:10, 10),
+                          Hunde    = sample(1:10, 10),
+                          Katzen   = sample(1:10, 10))
+
+# Um den Modus zu bestimmen, müssen wir den am häufigsten vorkommenden Wert pro
+# Zeile bestimmen. Zunächst holen wir uns die Anzahl der Zeilen, die wir sortieren
+# müssen.
+AnzahlZeilen <- nrow(dfBauernhof)
+
+# Jetzt verkleinern wir den Datensatz, so dass wir am Ende nur die Tiere behalten
+dfTiere <- dfBauernhof[, -1]
+
+# In einer Schleife durchlaufen wir nun jede einzelne Zeile, und bestimmen jeweils
+# den häufigsten Wert.
+vekModusTiere <- numeric(AnzahlZeilen)
+
+for (Zeile in 1:AnzahlZeilen){
+    # Zunächst wird der Vektor für die jeweilige Zeile extrahiert
+    vekZeile <- as.numeric(dfTiere[Zeile, ])
+    
+    # Wir erstellen erstmal eine Häufigkeitsverteilung
+    vekHäufigkeiten <- table(vekZeile)
+    
+    # Anschließend durchlaufen wir die einzelnen Häufigkeiten in einer weiteren
+    # Schleife und merken uns jeweils, welches der häufigste Wert war.
+    MaxWert      <- 0
+    ModusAktuell <- NA
+    
+    for (Wert in 1:length(vekHäufigkeiten)){
+        # Hier wird nun immer wieder der bisher am häufigsten vorgekommene Wert
+        # mit dem aktuellen Wert verglichen und gegebenenfalls ein neuer häufigster
+        # Wert festegesetzt.
+        if (vekHäufigkeiten[Wert] > MaxWert){
+          MaxWert      <- vekHäufigkeiten[Wert]
+          ModusAktuell <- as.numeric(names(vekHäufigkeiten[Wert]))
+        }
+    }
+    
+    # Schließlich wird der häufigste Wert an den Ergebnisvektor übergeben
+    vekModusTiere[Zeile] <- ModusAktuell
+}
+
+# Zuletzt ergänzen wir die berechneten Werte im Datensatz
+dfBauernhof[["Modus"]] <- vekModusTiere
+```
+:::
+::::
+:::
+
+<!-- ####################################################################### -->
+<!-- # Abschluss                                                             -->
+<!-- ####################################################################### -->
+
+## Abschließen
++-------------------+----------+
+| Lektion           | z0sX95Nv |
++-------------------+----------+
+| Übung             | ivfDJp3M |
++-------------------+----------+
+| Herausforderung 1 | uC6z8QsA |
++-------------------+----------+
+| Herausforderung 2 | w0Xa4nbO |
++-------------------+----------+
+| Herausforderung 3 | vQGCrLLA |
++-------------------+----------+
+| Herausforderung 4 | JGkrsU84 |
++-------------------+----------+
+| Herausforderung 5 | DilldRAH |
++-------------------+----------+

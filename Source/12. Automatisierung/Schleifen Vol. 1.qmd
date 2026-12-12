@@ -1,0 +1,346 @@
+# Schleifen Vol. 1 {.unnumbered}
+
+## Praxis
+
+::: {.callout-warning}
+# Übung
+
+:::: {.columns}
+::: {.column width="25%"}
+![](../../Logo/shocked2.png)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+<br>
+
+Überraschung! Wir steigen dieses Mal direkt mit der Praxis ein, um uns warm zu machen. Aber keine Angst, es handelt sich lediglich um ein paar kurze Lockerungsübungen von Dingen, die wir ganz am Anfang gelernt haben:
+
+* Erstellen Sie 1000 leere Datensätze und speichern diese in eine Liste.
+* Addieren Sie solange Zahlen auf (+1, +2, +3, +4, ...), bis der Schwellwert von 9.000 überschritten ist und geben die Zahl, die den Schwellwert überschritten hat, in der Konsole aus.
+* Erzeugen Sie die [Fibonacci Folge](https://de.wikipedia.org/wiki/Fibonacci-Folge) bis zur 100sten Zahl.
+
+...
+
+Was ist los? Irritiert? Das ist kein Scherz! Die Aufgaben hier haben mit die kürzesten Lösungen der gesamten Unterlage. Wo ist also das Problem? Tun Sie es, lösen Sie die Aufgaben!
+:::
+::::
+:::
+
+
+
+::: {.callout-warning collapse=true}
+# Lösung
+
+:::: {.columns}
+::: {.column width="25%"}
+[![](../../Logo/special/dragonball.png "cepdVupR")](https://www.youtube.com/watch?v=SiMHTK15Pik)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+```{r, eval = FALSE}
+################################################################################
+# 1.000 leere Datensätze
+################################################################################
+
+# Wir legen uns eine Liste an
+lstDaten <- list()
+
+# Und befüllen Sie
+for (i in 1:1000){
+    lstDaten[[i]] <- data.frame()
+}
+
+################################################################################
+# Über 9.000
+################################################################################
+
+# Wir legen unsere Zählvariablen an
+i          <- 0
+Kampfkraft <- 0
+
+# Und addieren fröhlich unsere Zahlen auf
+while(Kampfkraft < 9000){
+    i          <- i + 1
+    Kampfkraft <- Kampfkraft + i
+}
+
+# Bis wir fertig sind
+print(paste0("IT'S OVER 9.000: Nr. ", i))
+
+################################################################################
+# Fibonacci Folge
+################################################################################
+
+# Wir erstellen einen Vektor mit den ersten beiden Startnummern
+vekFibonacci    <- numeric(100)
+vekFibonacci[1] <- 0
+vekFibonacci[2] <- 1
+
+# Und addieren dann munter die Zahlen zusammen
+for (i in 3:100){
+  vekFibonacci[i] <- vekFibonacci[i - 1] + vekFibonacci[i - 2]
+}
+
+# Und geben die Folge aus
+print(vekFibonacci)
+```
+:::
+::::
+:::
+
+<!-- ####################################################################### -->
+<!-- # Theorie                                                               -->
+<!-- ####################################################################### -->
+
+## Theorie
+
+Wie Sie sehen, alles kein großes Problem, auch wenn die Zahlen anfänglich überwältigend wirken. Aber eine große Anzahl von Wiederholungen sagt nichts darüber aus, wie schwierig oder umfangreich eine Aufgabe ist. In der Regel fängt man erst relativ spät an sich darüber Gedanken zu machen, dass man sich wiederholende Aufgaben irgendwie automatisieren sollte. Meist erst dann, wenn man stundenlang Code kopieren und anpassen müsste. Dabei lohnt es sich bereits bei wenigen Wiederholung über [Automatisierung](Automatisierung.qmd) nachzudenken. Ein weiser Mann gab mir mal die Faustformel an die Hand: Wenn Du dreimal dasselbe machen musst, musst Du Dir überlegen, wie Du es automatisieren kannst.
+
+Immer wenn es um Wiederholungen geht, kommen Schleifen ins Spiel. Davon gibt es nicht nur eine, sondern gleich eine Hand voll. Wie diese sich unterscheiden schauen wir uns im Folgenden an. Fangen wir mit der `for-Schleife` an. Dies ist vermutlich die benutzerfreundlichste Schleife, die zudem am meisten kann, und kommt sicherlich am Häufigsten zum Einsatz. Eine `for-Schleife` hat stets eine feste Anzahl an Durchläufen und bricht ab, sobald die vorgegebene Anzahl durch ist. Wir können entweder über eine Zahlenfolge iterieren oder über die Elemente eines Vektors oder einer Liste. Diese Schleife ist sehr flexibel einsetzbar und der Allrounder schlechthin.
+
+::: {.callout-note}
+# Codeaufbau
+
+```{r, eval = FALSE}
+# Über eine Zahlenfolge iterieren
+for (<Schleifenzähler> in <Zahl von>:<Zahl bis>){
+    <Code>
+}
+
+for (<Schleifenzähler> in seq(<Zahl von>, <Zahl bis>, by = <Schrittgröße>)){
+    <Code>
+}
+
+# Über die Anzahl der Elemente eines Vektors/einer Liste iterieren
+for (<Schleifenzähler> in seq_along(<Vektor/Liste>)){
+    <Code>
+}
+
+# Über die Elemente eines Vektors/einer Liste selber iterieren
+for (<Schleifenzähler> in <Vektor/Liste>){
+    <Code>
+}
+```
+:::
+
+::: {.callout-tip}
+# Beispiel
+
+```{r, eval = FALSE}
+# Iterieren wir zunächst über eine Zahlenfolge und geben bei jedem Schleifendurchlauf
+# den aktuellen Wert des Schleifenzählers in der Konsole aus. Den Zähler können
+# wir frei benennen. Oft sieht man einfach nur ein "i" für "Iterator" oder "Iteration",
+# was auch oft ausreichend ist, es lohnt sich aber auch hier Über sprechende Namen
+# nachzudenken.
+for (Zähler in 1:10){
+    print(Zähler)
+}
+
+# Sie werden feststellen, dass das Objekt "Zähler" nun auch nach dem Schleifendurchlauf
+# im Arbeitsspeicher verbleibt. R hat die Angewohnheit alles global anzulegen,
+# Sie sollten diese Art Objekte aber geistig als lokal betrachten. Die Lebensdauer
+# eines Schleifenzählers ist nur so lange, wie die Schleife läuft. Darüber hinaus
+# gibt es in der Regel keine weitere Verwendung für den Zähler. Es lohnt sich aber
+# sicherlich meist auch nicht direkt im Anschluss den Arbeitsspeicher zu bereinigen.
+# Das aber nur als Information für den Hinterkopf.
+
+# Wollen wir über eine Zahlenfolge iterieren, aber nicht jeden Wert ansteuern,
+# sondern z.B. in 2er oder 3er Schritten vorgehen, dann können wir das mit Hilfe
+# einer zusätzlichen Funktion erreichen.
+for (Zähler in seq(1, 10, by = 2)){
+    print(Zähler)
+}
+
+# Schauen wir uns nun an, was passiert, wenn wir die Schleife über einen bestehenden
+# Vektor laufen lassen. Wir legen uns zunächst einen Vektor zum Testen an. Dies
+# kann ein numerischer oder alphanumerischer Vektor sein. Wir entscheiden uns hier
+# für die alphanumerische Variante, damit wir einen entscheidenden Unterschied
+# deutlicher sehen können. Der Schleifenzähler kann nämlich sowohl eine Zahl
+# annehmen, z.B. die Position eines Elements im Vektor, oder aber auch das Element
+# mit seiner Bezeichnung selber. Wenn wir über die Länge des Vektors iterieren,
+# wird der Zähler zur Zahl.
+vekObst <- c("Apfel", "Birne", "Banane", "Pfirsich", "Orange", "Ananas", "Kiwi")
+
+for (Zähler in seq_along(vekObst)){
+    # Den Wert des Zählers können wir wieder genauso ausgeben, wie zuvor
+    print(paste0("Zähler: ", Zähler))
+    
+    # Den Text des zugehörigen Elements können wir ebenfalls ansteuern, indem
+    # wir den aktuellen Wert des Zählers im Vektor aufrufen. 
+    print(paste0("Element: ", vekObst[Zähler]))
+}
+
+# Diese Variante ist sehr nützlich, wenn man sowohl die Zahl des jeweiligen Elements,
+# als auch das Element selber benötigt. Benötigt man hingegen ausschließlich das
+# Element selber, kann man eine direktere Schreibweise nutzen, hat dann aber keinen
+# Zähler im eigentlichen Sinne zur Verfügung.
+for (Element in vekObst){
+    # Der "Zähler" enthält nun die Elementtexte
+    print(Element)
+}
+```
+:::
+
+Die folgenden beiden Schleifen sind immer dann geeignet, wenn man nicht genau weiß, wie viele Iterationen man braucht, um ans Ziel zu gelangen. In der Regel sollte dies klar sein, weshalb die `for-Schleife` zu präferieren ist. Bei `while` und `repeat-Schleifen` kommt durch die Natur der Schleife ein nicht unbedeutender Fallstrick hinzu: Man muss selbstständig seine Durchläufe zählen und die Schleife abbrechen. Wenn man nicht weiß, wie viele Durchläufe man benötigt, um am Ziel anzukommen, kann es sein, dass die Schleife unendlich lange läuft und das Programm somit hängen bleibt.
+
+Eine `while-Schleife` läuft immer unter einer bestimmten Bedingung und solange die nicht erfüllt wird, läuft die Schleife eben munter weiter. Bei der `repeat-Schleife` ist es noch extremer, da diese einfach prinzipiell unendlich lange läuft, außer man bricht sie explizit ab.
+
+Nehmen wir an die Schleife soll laufen, bis der zuvor angelegte Zähler den Wert 10 erreicht. Sie vergessen aber nun den Zähler selbstständig hochzusetzen, was im Gegensatz zur `for-Schleife` nicht automatisch passiert. In dem Fall bleibt der Zähler bei 1 hängen und erreicht niemals die 10, die Schleife läuft also ohne Aussicht auf Erfolg weiter. Schauen wir uns die beiden an.
+
+::: {.callout-note}
+# Codeaufbau
+
+```{r, eval = FALSE}
+# Eine while-Schleife läuft nur dann und solange die Bedingung nicht erfüllt ist.
+# Ist die Bedingung vorab bereits erfüllt, läuft sie gar nicht.
+while(<Bedingung){
+    <Code>
+}
+
+# Eine repeat-Schleife läuft immer mindestens einmal. Sie läuft anschließend solange,
+# bis man sie explizit abbricht.
+# Hinweis: In anderen Programmiersprachen kennt man diese Schleife eher unter der
+#          Bezeichnung "until".
+repeat{
+    <Code>
+    break
+}
+```
+:::
+
+::: {.callout-tip}
+# Beispiel
+
+```{r, eval = FALSE}
+# Fangen wir mit der while-Schleife an. Wir müssen uns hier selbstständig im Vorhinein
+# eine Zählvariable anlegen.
+Zähler <- 1
+
+while(Zähler <= 10){
+    print(Zähler)
+    
+    # Der Zähler muss selbstständig hochgesetzt werden
+    Zähler <- Zähler + 1
+}
+
+# Im Unterschied zur for-Schleife wird der Zähler auch nicht zurückgesetzt, wenn
+# Sie nur die Schleife selber noch mal ausführen. Lassen Sie die Schleife ein
+# weiteres mal laufen, ohne den Zähler wieder auf 1 zu setzen. Probieren Sie dasselbe
+# oben mit der for-Schleife.
+
+# Nun versuchen wir uns an der repeat-Schleife. Zunächst den Zähler wieder auf Anfang
+# setzen. Anschließend die Schleife anwerfen.
+Zähler <- 1
+
+repeat{
+    print(Zähler)
+    
+    # Der Zähler muss selbstständig hochgesetzt werden
+    Zähler <- Zähler + 1
+    
+    # Hier müssen wir nun selber eine Abbruchbedingung einfügen. Mit dem Schlüsselwort
+    # "break" können wir die Schleife explizit abbrechen. Achten Sie darauf, dass die
+    # Bedingung im Gegensatz zu oben umgekehrt lautet. Oben läuft die Schleife, solange
+    # die Bedingung nicht erfüllt ist. Hier bricht die Schleife ab, sobald die Bedingung
+    # erfüllt ist.
+    if (Zähler > 10){
+        break
+    }
+}
+
+# Lassen Sie auch die repeat-Schleife erneut laufen, ohne den Zähler zurückzusetzen.
+# Was fällt Ihnen auf?
+```
+:::
+
+Zuletzt schauen wir uns noch zwei Funktionen aus der `apply` Familie an. `apply` Schleifen sind etwas gewöhnungsbedürftig, weil man technisch mehr verstehen muss, um faktisch weniger Kontrolle zu haben. Dafür wird aber alles, was in der Schleife passiert, wirklich lokal gehandhabt. Soll heißen, was in der Schleife passiert, bleibt auch in der Schleife, bis auf eine Sache: Der Rückgabewert. Jede `apply` Schleife hat im Gegensatz zu den anderen Schleifen immer einen festen Rückgabewert. Bei `lapply` wird beispielsweise ein Listenelement zurückgegeben, bei `sapply` ein Vektorelement. Gedanklich kann man diese Schleifen am ehesten so lesen, dass eine beliebige Funktion auf alle Elemente des gegebenen Objekts angewendet wird, ohne dass man zwischendurch aussteigen kann.
+
+::: {.callout-note}
+# Codeaufbau
+
+```{r, eval = FALSE}
+# Wenn man Vektoren erstellen will
+<Vektor> <- sapply(<Objekt>, function(<Element>){
+    <Code>
+    <Rückgabewert>
+})
+
+# Wenn man Listen mit komplexeren Objekten erstellen will
+<Liste> <- lapply(<Objekt>, function(<Element>){
+    <Code>
+    <Rückgabewert>
+})
+```
+:::
+
+::: {.callout-tip}
+# Beispiel
+
+```{r, eval = FALSE}
+# Wir schauen uns mit diesen Schleifen einmal an, wie wir über die Spalten eines
+# Datensatzes iterieren können.
+dfMeinDatensatz <- dummy_data()
+
+# Wir zählen nun die fehlenden Werte pro Variable im Datensatz aus. Hierzu übergeben
+# wir einfach den Datensatz an "sapply". Die Schleife weiß dann automatisch, dass
+# über alle Merkmale iteriert werden soll. Wir geben dann eine eigene Funktion an,
+# die nur temporär für diese Schleife existiert. Jedes Merkmal des Datensatzes
+# durchläuft nun diese Funktion. Das Ergebnis wird dann als benanntest Vektorelement
+# zurückgegeben.
+# Wie Sie sehen, brauchen wir bei einer solch einfachen Operation auch keinerlei
+# Zuweisungsoperator innerhalb der Schleife, was so viel bedeutet, wie: "Gib das
+# Ergebnis aus der Funktion als ein Element an das äußere Objekt zurück".
+vekMissings <- sapply(dfMeinDatensatz, function(Merkmal){
+    sum(is.na(Merkmal))
+})
+
+
+# Mit "lapply" können wir ganze Listenelemente zurückgeben, heißt also auch komplexere
+# Datentypen. Hier probieren wir nun mal etwas anderes aus. Und zwar durchlaufen wir
+# nur die Werte von 1 bis 16 und teilen unseren Datensatz anhand der "state" Variable
+# in mehrere auf.
+lstLandesDaten <- lapply(1:16, function(Land){
+    # Wir filtern hier die Daten und geben den gefilterten Datensatz als ein
+    # Listenelement zurück.
+    dfMeinDatensatz |> if.(state == Land)
+})
+```
+:::
+
+Schleifen können beliebig simpel oder komplex sein. In dieser Lektion geht es ertmal darum ein Gefühl zu bekommen, wie diese Dinger überhaupt mechanisch funktionieren. In der [nächsten Lektion](Schleifen Vol. 2.qmd) schauen wir uns an, wie wir unsere Schleifen in komplexeren Szenarien nutzen können.
+
+<!-- ####################################################################### -->
+<!-- # Praxis                                                                -->
+<!-- ####################################################################### -->
+
+## Praxis
+
+::: {.callout-warning}
+# Übung
+
+:::: {.columns}
+::: {.column width="25%"}
+![](../../Logo/loops.png)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+<br>
+
+[Automatisierung](Automatisierung.qmd) ist voll einfach, ja klar! Ich habe alle Schleifen unter Kontrolle, wie man sieht. Da denkt man an nichts böses und wird einfach [vom Güterzug überrollt](https://www.youtube.com/watch?v=QZfcIhn-ORE). Machen Sie sich erstmal locker mit dem Prinzip vertraut und üben Sie frei. In der [nächsten Lektion](Schleifen Vol. 2.qmd) wird es konkreter.
+:::
+::::
+:::
+
+<!-- ####################################################################### -->
+<!-- # Abschluss                                                             -->
+<!-- ####################################################################### -->
+
+## Abschließen
++-------------------+----------+
+| Lektion           | 1YdtD2Uk |
++-------------------+----------+
+| Übung             | Kj6sF3vM |
++-------------------+----------+

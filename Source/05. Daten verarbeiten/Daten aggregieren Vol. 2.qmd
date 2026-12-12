@@ -1,0 +1,298 @@
+# Daten aggregieren Vol. 2 {.unnumbered}
+
+Die Grundlagen der Aggregation sind im Kasten, jetzt gehen wir in die Tiefe. Denn [summarise_plus](https://s3rdia.github.io/qol/reference/summarise_plus.html) kann noch ein wenig mehr – dafür das "plus". Es kommt häufiger vor, als man denkt, dass man mehr als nur eine Gruppierung benötigt. Was ist z.B., wenn man nicht nur nach dem Geschlecht, sondern auch nach Altersgruppen gruppieren will oder auch noch nach der Kombination aus beiden? Normalerweise müssten wir alles nacheinander machen und anschließend wieder zusammenfügen, was mühselig ist. Dafür bietet [summarise_plus](https://s3rdia.github.io/qol/reference/summarise_plus.html) eine einfache Lösung. 
+
+<!-- ####################################################################### -->
+<!-- # Theorie                                                               -->
+<!-- ####################################################################### -->
+
+## Theorie
+
+::: {.callout-note}
+# Codeaufbau
+
+```{r, eval = FALSE}
+<Data Frame> <- <Data Frame> |> summarise_plus(...,
+                                               nesting = <"deepest"/"all"/"single">)
+```
+:::
+
+::: {.callout-tip}
+# Beispiel
+
+```{r, eval = FALSE}
+dfMeinDatensatz <- dummy_data()
+
+# Wir legen uns zunächst ein paar Fromate an
+fmtLänder. <- discrete_format(
+    "Deutschland"            = 1:16,
+    "Schleswig-Holstein"     = 1,
+    "Hamburg"                = 2,
+    "Niedersachsen"          = 3,
+    "Bremen"                 = 4,
+    "Nordrhein-Westfalen"    = 5,
+    "Hessen"                 = 6,
+    "Rheinland-Pfalz"        = 7,
+    "Baden-Württemberg"      = 8,
+    "Bayern"                 = 9,
+    "Saarland"               = 10,
+    "Westdeutschland"        = 1:10,
+    "Berlin"                 = 11,
+    "Brandenburg"            = 12,
+    "Mecklenburg-Vorpommern" = 13,
+    "Sachsen"                = 14,
+    "Sachsen-Anhalt"         = 15,
+    "Thüringen"              = 16,
+    "Ostdeutschland"         = 11:16)
+
+fmtGeschlecht. <- discrete_format(
+    "Insgesamt" = 1:2,
+    "Männer"    = 1,
+    "Frauen"    = 2)
+
+fmtAlter. <- discrete_format(
+    "Insgesamt"       = 00:100,
+    "unter 18"        = 00:17,
+    "18 bis unter 25" = 18:24,
+    "25 bis unter 35" = 25:34,
+    "35 bis unter 55" = 35:54,
+    "55 bis unter 65" = 55:64,
+    "65 und mehr"     = 65:100)
+
+# Probieren wir zunächst noch mal die Variante aus der letzten Lektion aus. Wir
+# entfernen hier automatisch die fehlenden Werte, darum sollten Sie sich besser
+# immer selber im Vorhinein kümmern. Schauen Sie sich das Ergebnis anschließend
+# genau an.
+dfDeepest <- dfMeinDatensatz |> summarise_plus(class   = c(year, state, sex, age),
+                                               formats = list(state = fmtLänder.,
+                                                              sex   = fmtGeschlecht.,
+                                                              age   = fmtAlter.),
+                                               na.rm   = TRUE)
+
+# Nun schauen wir mal, was passiert, wenn wir die Option zur Verschachtelung der
+# Daten verändern. Geben wir nichts anderes an, erhalten wir immer die komplett
+# verschachtelte Variante aller "class" Variablen. Geben wir aber bei "nesting"
+# "all" an, so erhalten wir die Ergebnisse für alle möglichen Kombinationen aus
+# den angegebenen Gruppierungsvariablen.
+dfAll <- dfMeinDatensatz |> summarise_plus(class   = c(year, state, sex, age),
+                                           formats = list(state = fmtLänder.,
+                                                          sex   = fmtGeschlecht.,
+                                                          age   = fmtAlter.),
+                                           nesting = "all",
+                                           na.rm   = TRUE)
+```
+:::
+
+Wenn Sie sich die zuletzt erstellten Ergebnisse ansehen, zeigt sich ein ganz anderes Bild. Die Gruppierungsvariablen sind anfänglich eher wie Treppchen angeordnet und scrollt man in den Daten weiter nach unten, sieht man immer weniger NA Felder. Wenn Sie auf die automatisch generierten Variablen TYPE, TYPE_NR und DEPTH achten, ergeben diese auch viel mehr Sinn, als noch zuvor.
+
+Sicherlich benötigt man nicht immer alle Kombinationen. Daher gibt es z.B. die Möglichkeit auch die nicht verschachtelten Aggregate der einzelnen Variablen auszugeben.
+
+::: {.callout-tip}
+# Beispiel
+
+```{r, eval = FALSE}
+dfMeinDatensatz <- dummy_data()
+
+# Hierzu brauchen wir nichts anderes zu tun, als nesting = "single" zu setzen
+dfSingle <- dfMeinDatensatz |> summarise_plus(class   = c(year, state, sex, age),
+                                              formats = list(state = fmtLänder.,
+                                                             sex   = fmtGeschlecht.,
+                                                             age   = fmtAlter.),
+                                              nesting = "single",
+                                              na.rm   = TRUE)
+```
+:::
+
+In dieser Variante werden die einzelnen Merkmale direkt in einer "Super"-Variable vereint. Das Ergebnis hat damit direkt eine kompaktere Form.
+
+Um eine detailliertere Auswahl zu treffen, können bestimmte Kombinationen über den `types` Parameter selektiert werden. Hierzu gibt man die gewünschten Kombinationen in der Form an, wie wir sie bereits in der `TYPE` Variable gesehen haben. Merkmalskombinationen werden mit einem "+" verbunden.
+
+::: {.callout-note}
+# Codeaufbau
+
+```{r, eval = FALSE}
+<Data Frame> <- <Data Frame> |> summarise_plus(...,
+                                               types = c("<Kombination>",
+                                                         "<Kombination>",
+                                                         ...))
+```
+:::
+
+::: {.callout-tip}
+# Beispiel
+
+```{r, eval = FALSE}
+dfMeinDatensatz <- dummy_data()
+
+# Wir stellen die Verschachtelung wieder auf "all" und geben gleichzeitig die
+# benötigten Kombinationen an. Weniger Kombinationen zu berechnen bedeutet auch
+# eine geringere Programmlaufzeit zu haben.
+dfTypes <- dfMeinDatensatz |> summarise_plus(class   = c(year, state, sex, age),
+                                             formats = list(state = fmtLänder.,
+                                                            sex   = fmtGeschlecht.,
+                                                            age   = fmtAlter.),
+                                             nesting = "all",
+                                             types   = c("year", "age + sex",
+                                                         "year + state + sex",
+                                                         "year + state + age"),
+                                             na.rm   = TRUE)
+
+# Wenn sich bei den gewünschten Kombinationen bestimmte Teile wiederholen und man
+# nicht mehrfach dasselbe aufschreiben will, kann man sich eine vereinfachte
+# Schreibweise zunutze machen. Folgende Auswahl...
+dfWiederholt <- dfMeinDatensatz |> summarise_plus(class   = c(year, state, sex, age, education),
+                                                  formats = list(state = fmtLänder.,
+                                                                 sex   = fmtGeschlecht.,
+                                                                 age   = fmtAlter.),
+                                                  nesting = "all",
+                                                  types   = c("year + state + sex",
+                                                              "year + state + age",
+                                                              "year + state + education"),
+                                                  na.rm   = TRUE)
+
+# ... ist identisch zu dieser hier
+dfGebündelt <- dfMeinDatensatz |> summarise_plus(class   = c(year, state, sex, age, education),
+                                                 formats = list(state = fmtLänder.,
+                                                                sex   = fmtGeschlecht.,
+                                                                age   = fmtAlter.),
+                                                 nesting = "all",
+                                                 types   = "year + state + (sex, age, education)",
+                                                 na.rm   = TRUE)
+```
+:::
+
+<!-- ####################################################################### -->
+<!-- # Praxis                                                                -->
+<!-- ####################################################################### -->
+
+## Praxis
+
+::: {.callout-warning}
+# Übung
+
+:::: {.columns}
+::: {.column width="25%"}
+![](../../Logo/challenge.png)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+<br>
+
+Für die folgenden Aufgaben soll immer `nesting = "all"` eingestellt werden und es werden immer die Merkmale `year, state, sex und education` kombiniert.
+
+* Es soll nur die Kombination aus allen Merkmalen ausgewählt werden.
+* Es soll nur die Kombination aus allen Merkmalen über den `DEPTH` parameter ausgewählt werden.
+* Es sollen nur die Aggregate der einzelnen Variablen ausgewählt und die Merkmalsausprägungen in einer Variable vereint werden.
+* Es sollen nur die Aggregate des Merkmals `year` über die Variable `TYPE_NR` ausgewählt werden. Drehen Sie anschließend die Reihenfolge der Merkmale im `class` Parameter herum und lösen die Aufgabe noch mal.
+* Es soll nur die Kombination aus `year` mit allen anderen Merkmalen ausgewählt werden.
+:::
+::::
+:::
+
+::: {.callout-warning collapse=true}
+# Lösung
+
+:::: {.columns}
+::: {.column width="25%"}
+<br>
+
+![](../../Logo/open arms.png)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+```{r, eval = FALSE}
+dfMeinDatensatz <- dummy_data()
+
+################################################################################
+# Kombination aus allen Merkmalen
+################################################################################
+
+# Hierbei geben wir ganz einfach die Kombination der Variablen bei "types" an
+dfAlleKombis <- dfMeinDatensatz |>  
+    summarise_plus(class   = c(year, state, sex, education),
+                   types   = "year + state + sex + education",  
+                   nesting = "all")
+
+# Dies ist dasselbe Ergebnis, als wenn Sie einfach "nesting" und "types" weglassen
+dfAlleKombis2 <- dfMeinDatensatz |>  
+    summarise_plus(class = c(year, state, sex, education))
+
+################################################################################
+# Kombination aus allen Merkmalen über DEPTH
+################################################################################
+
+# Die Variable DEPTH erhalten wir erst, wenn alle Kombinationen erstellt wurden.
+# Wir können also erst nachträglich selektieren. Vergleichen Sie mal die Laufzeiten
+# von dieser mit der obigen Variante. Wenn man vorab selektieren kann ist dies immer
+# schneller, als wenn man es nachträglich tut.
+dfAlleDepth <- dfMeinDatensatz |>  
+    summarise_plus(class   = c(year, state, sex, education),
+                   nesting = "all") |> 
+    if.(DEPTH == 4)
+
+################################################################################
+# Aggregat der einzelnen Merkmale mit fusionierter Variable
+################################################################################
+
+# Auch hier können wir nur nachträglich selektieren. Die einzelnen Variablen mit
+# ihren Ausprägungen sind dann allerdings zunächst wie ein Treppchen angeordnet.
+# Um die Ausprägungen dann in einer Variable zu vereinen, können wir die Funktion
+# "fuse_variables" nutzen.
+dfFusion <- dfMeinDatensatz |>  
+    summarise_plus(class   = c(year, state, sex, education),
+                   nesting = "all") |> 
+    if.(DEPTH == 1) |> 
+    fuse_variables("SuperVariable", c(year, state, sex, education))
+
+################################################################################
+# Jahr über TYPE_NR selektieren
+################################################################################
+
+# Eine weitere Selektion, die wir erst nachträglich vornehmen können. Hier müssen
+# wir uns zwangsweise erst die Daten ansehen, um die richtige TYPE_NR abzulesen.
+dfTypeNr <- dfMeinDatensatz |>  
+    summarise_plus(class   = c(year, state, sex, education),
+                   nesting = "all") |> 
+    if.(TYPE_NR == 2)
+
+# Allerdings ist diese Nummer kein fester Partner, denn ändert sich die Reihenfolge
+# der Merkmale in "class", so ändert sich auch die TYPE_NR.
+dfTypeNr2 <- dfMeinDatensatz |>  
+    summarise_plus(class   = c(education, sex, state, year),
+                   nesting = "all") |> 
+    if.(TYPE_NR == 5)
+
+################################################################################
+# Kombination von year mit allen anderen Merkmalen auswählen
+################################################################################
+
+# Sie können hier entweder die einzelnen Kombinationen aufführen
+dfYearUndAlle <- dfMeinDatensatz |>  
+    summarise_plus(class   = c(year, state, sex, education),
+                   types   = c("year + state",
+                               "year + sex",
+                               "year + education"),  
+                   nesting = "all")
+
+# Oder diese in einer Anweisung zusammenfassen
+dfYearUndAlle2 <- dfMeinDatensatz |>  
+    summarise_plus(class   = c(year, state, sex, education),
+                   types   = "year + (state, sex, education)",  
+                   nesting = "all")
+```
+:::
+::::
+:::
+
+<!-- ####################################################################### -->
+<!-- # Abschluss                                                             -->
+<!-- ####################################################################### -->
+
+## Abschließen
++-------------------+----------+
+| Lektion           | mB5wN4xK |
++-------------------+----------+
+| Übung             | Kj8sF2vM |
++-------------------+----------+

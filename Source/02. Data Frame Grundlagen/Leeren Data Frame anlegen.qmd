@@ -1,0 +1,89 @@
+# Leeren Data Frame anlegen {.unnumbered}
+
+Um einen leeren Data Frame anzulegen, wird der Befehl `data.frame` verwendet. Das Datenobjekt kann beliebig benannt werden und existiert nur temporär, solange R geöffnet ist. Es wird also keine physikalische Speicherung vorgenommen.
+
+Ohne weitere Befehle ist dieses Datenobjekt zunächst nur eine leere Hülle, die noch gefüllt werden muss.
+
+<!-- ####################################################################### -->
+<!-- # Theorie                                                               -->
+<!-- ####################################################################### -->
+
+## Theorie
+
+::: {.callout-note}
+# Codeaufbau
+
+```{r, eval = FALSE}
+<Data Frame> <- data.frame()
+```
+:::
+
+::: {.callout-tip}
+# Beispiel
+
+```{r, eval = FALSE}
+dfMeinDatensatz <- data.frame()
+
+# Dasselbe funktioniert auch für andere Objekttypen
+vekMeinVektor  <- c()
+lstMeineListe  <- list()
+matMeineMatrix <- matrix()
+```
+:::
+
+<!-- ####################################################################### -->
+<!-- # Praxis                                                                -->
+<!-- ####################################################################### -->
+
+## Praxis
+
+::: {.callout-warning}
+# Übung
+
+:::: {.columns}
+::: {.column width="25%"}
+![](../../Logo/challenge.png)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+<br>
+
+Probieren Sie es selber einmal aus und legen verschiedene Objekttypen an.
+
+Die Übungen in dieser Unterlage zielen darauf ab, dass Lösungen innerhalb dieses Pakets oder base R gefunden werden. Entsprechend sind auch die zugehörigen Lösungen gestrickt. Sie können aber natürlich auch mal versuchen die Aufgaben mit einem anderen Paket zu lösen, um dann zu vergleichen, wie die unterschiedlichen Lösungen aussehen.
+:::
+::::
+:::
+
+<!-- ####################################################################### -->
+<!-- # Zusätzlich                                                            -->
+<!-- ####################################################################### -->
+
+::: {.callout-note}
+# Seien Sie neugierig
+
+:::: {.columns}
+::: {.column width="73%"}
+<br>
+
+Fragen Sie sich: Was passiert eigentlich, wenn man zwischen die Klammern Zahlen oder Texte in Anführungszeichen schreibt? Probieren Sie es ruhig jetzt schon mal aus, auch wenn es erst in den weiteren Abschnitten behandelt wird.
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="25%"}
+![](../../Logo/shocked.png)
+:::
+::::
+:::
+
+<!-- ####################################################################### -->
+<!-- # Abschluss                                                             -->
+<!-- ####################################################################### -->
+
+## Abschließen
++-------------------+----------+
+| Lektion           | KQtGOY10 |
++-------------------+----------+
+| Übung             | xVF9kXDE |
++-------------------+----------+

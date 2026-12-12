@@ -1,0 +1,215 @@
+# Datendateien speichern und öffnen {.unnumbered}
+
+R selber bringt ein natives Datenformat mit (rds), zusätzlich gibt es auch einige Pakete, die weitere Datenformate bereitstellen. Hier wird bevorzugt das [fst Format](https://www.fstpackage.org/) genutzt. Neben schnellen Lese- und Schreibgeschwindigkeiten bietet es einen entscheidenden Vorteil gegenüber anderen Möglichkeiten: Man kann direkt beim Einlesen der Daten nur bestimmte [Variablen selektieren](Variablen selektieren.qmd) und muss nicht immer den kompletten Datensatz einlesen.
+
+Wichtig zu wissen ist, dass eingelesene Daten, als temporäre Version im Arbeitsspeicher landen und auch nur dort bearbeitet werden. Man braucht also keine Angst zu haben, dass man sich physikalisch abgespeicherte Daten kaputt macht, solange man nicht selbst explizit den Befehl zum Abspeichern ausführt.\
+Der Befehl zum [Speichern](https://s3rdia.github.io/qol/reference/save_load.html) aus dem Paket [qol](https://s3rdia.github.io/qol/index.html) bietet zudem standardmäßig einen Schreibschutz. Also nur, wenn man diesen explizit deaktiviert, können Daten überschrieben werden, was einfach eine zusätzliche Sicherheit bietet.
+
+Der Befehl, um Dateien zu [laden](https://s3rdia.github.io/qol/reference/save_load.html), bietet ebenfalls eine Besonderheit, denn er ist in der Lage, nur bestimmte Variablen einzulesen, unabhängig davon, wie die Variablennamen im Datensatz hinterlegt sind. R ist hier normalerweise pingelig, was Groß- und Kleinschreibung angeht, mit diesem Befehl kann man aber die Variablennamen schreiben, wie man möchte, und sie werden trotzdem gefunden.
+
+<!-- ####################################################################### -->
+<!-- # Theorie                                                               -->
+<!-- ####################################################################### -->
+
+## Theorie
+
+::: {.callout-note}
+# Codeaufbau
+```{r, eval = FALSE}
+# Daten physikalisch speichern
+<Data Frame> |> save_file(path     = "<Ordnerpfad>",
+                          file     = <Dateiname.fst/Dateiname.rds>
+                          keep     = c(<Variable>, <Variable>, ...),
+                          where    = <Bedingung>,
+                          compress = 100,
+                          protect  = <TRUE/FALSE>)
+
+# Daten von der Festplatte einlesen
+<Data Frame> <- load_file(path           = "<Ordnerpfad>",
+                          file           = <Dateiname.fst/Dateiname.rds>
+                          keep           = c(<Variable>, <Variable>, ...),
+                          where          = <Bedingung>,
+                          keep_var_order = <FALSE/TRUE>)
+```
+:::
+
+::: {.callout-tip}
+# Beispiel
+```{r, eval = FALSE}
+dfMeinDatensatz <- dummy_data(100)
+
+# Datei abspeichern. Wir nehmen hier den temporären Pfad zur Hilfe, damit die
+# Beispiele stets lauffähig sind. Setzen Sie hier aber gerne in Anführungszeichen
+# einen beliebigen, Ihnen zur Verfügung stehenden Pfad ein.
+dfMeinDatensatz |> save_file(path  = tempdir(),
+                             file  = "DummyDaten.fst",
+                             where = age < 18)
+
+# Und wieder einlesen, aber nur drei bestimmte Variablen. Wird keep genutzt, so
+# werden die Variablen standardmäßig in der angegebenen Reihenfolge ausgegeben.
+# Will man die Merkmale in der vorgegebenen Reihenfolge des Datensatzes behalten,
+# so muss man den Parameter keep_var_order = TRUE setzen.
+dfDummyDaten <- load_file(path = tempdir(),
+                          file = "DummyDaten.fst",
+                          keep = c(State, EDUCATION, aGe))
+```
+:::
+
+Es besteht die Möglichkeit direkt beim Speichern oder Laden von Daten Merkmale umzubenennen. Hierzu müssen wir nicht nur einen Vektor von Variablennamen an den `keep` Parameter übergeben, sondern eine Liste, die neben den alten Variablennamen auch die neuen enthält.
+
+::: {.callout-note}
+# Codeaufbau
+```{r, eval = FALSE}
+# An "keep" wird eine Liste mit alten und neuen Variablennamen übergeben
+<Data Frame> |> save_file(path = "<Ordnerpfad>",
+                          file = <Dateiname.fst/Dateiname.rds>
+                          keep = list(<Variable alt> = <Variable neu>,
+                                      <Variable alt> = <Variable neu>,
+                                      ...))
+
+# Beim Laden funktioniert es genauso
+<Data Frame> <- load_file(path  = "<Ordnerpfad>",
+                          file  = <Dateiname.fst/Dateiname.rds>
+                          keep  = list(<Variable alt> = <Variable neu>,
+                                       <Variable alt> = <Variable neu>,
+                                       ...))
+```
+:::
+
+::: {.callout-tip}
+# Beispiel
+```{r, eval = FALSE}
+dfMeinDatensatz <- dummy_data(100)
+
+# Datei abspeichern
+dfMeinDatensatz |> save_file(path = tempdir(),
+                             file = "DummyDaten2.fst",
+                             keep = list(age   = Alter,
+                                         sex   = Geschlecht,
+                                         NUTS3 = Kreis))
+
+# Und wieder einlesen, aber nur drei bestimmte Variablen
+dfDummyDaten <- load_file(path = tempdir(),
+                          file = "DummyDaten.fst",
+                          keep = list(state       = Land,
+                                      income      = Einkommen,
+                                      body_height = Körpergröße))
+```
+:::
+
+Wenn es mal nötig ist, dass man mehrere Dateien auf einmal abspeichern oder einlesen muss, ist das ebenfalls möglich. Hierfür gibt es extra Varianten der Befehle. In einer späteren Lektion lernen wir, wie wir [alle Dateien in einem Ordner erfassen](../09. Daten einlesen und exportieren/Pfade und Dateien erfassen.qmd) können. Schauen Sie gerne auch dort schon mal rein, um sich diese Möglichkeit in Kombination mit dem gleichzeitigen Einlesen mehrerer Datein zunutze zu machen.
+
+::: {.callout-note}
+# Codeaufbau
+```{r, eval = FALSE}
+# Mehrere Daten physikalisch speichern
+save_file_multi(data_frame_list = list(<Data Frame>, <Data Frame>, ...),
+                file_list       = list("<Ordnerpfad>", "<Ordnerpfad>", ...),
+                keep_list       = c(<Variable>, <Variable>, ...),,
+                compress        = 100,
+                protect         = <TRUE/FALSE>)
+
+# Mehrere Daten von der Festplatte einlesen
+<Data Frame> <- load_file_multi(file_list      = "<Dateipfad>",
+                                keep_list      = c(<Variable>, <Variable>, ...),
+                                stack_files    = <TRUE/FALSE>,
+                                keep_var_order = <FALSE/TRUE>))
+```
+:::
+
+::: {.callout-tip}
+# Beispiel
+```{r, eval = FALSE}
+# Spieldatensätze erstellen und in einer Liste speichern
+lstDaten <- list(dummy_data(10),
+                 dummy_data(10),
+                 dummy_data(10))
+
+# Liste mit kompletten Pfaden zu den Zieldateien anlegen
+lstPfade <- list(file.path(tempdir(), "Datei1.fst"),
+                 file.path(tempdir(), "Datei2.fst"),
+                 file.path(tempdir(), "Datei3.fst"))
+
+# Alle Dateien auf einmal abspeichern
+save_file_multi(data_frame_list = lstDaten,
+                file_list       = lstPfade)
+
+# Nun alle Dateien wieder auf einmal einlesen und direkt in einem Datensatz
+# untereinander setzen.
+dfDummyDaten <- load_file_multi(file_list = lstPfade)
+
+# Oder alternativ die Daten einzeln in einer Liste zurückgeben
+lstDummyDaten <- load_file_multi(file_list   = lstPfade,
+                                 stack_files = FALSE)
+```
+:::
+
+<!-- ####################################################################### -->
+<!-- # Praxis                                                                -->
+<!-- ####################################################################### -->
+
+## Praxis
+
+::: {.callout-warning}
+# Übung
+
+:::: {.columns}
+::: {.column width="25%"}
+![](../../Logo/challenge.png)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+<br>
+
+Probieren Sie mal aus größere Daten im fst- und rds-Format zu speichern und wieder zu laden. Lesen Sie einmal alle Variablen ein und mal nur eine. Fällt Ihnen der Vorzug des fst-Formats auf?
+:::
+::::
+:::
+
+<!-- ####################################################################### -->
+<!-- # Zusätzlich                                                            -->
+<!-- ####################################################################### -->
+
+::: {.callout-note}
+# Halt, Stop! Nicht so schnell!
+
+:::: {.columns}
+::: {.column width="73%"}
+<br>
+
+Daten speichern und laden schön und gut, aber was, wenn die Daten z.B. im SPSS, SAS oder Stata Format vorliegen? Schauen Sie sich hierzu einmal das Paket [haven](https://haven.tidyverse.org/) an, mit dem lassen sich einige gängige Dateiformate einlesen. 
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="25%"}
+<div>
+<img src="../../Logo/jesters/skeptic.png" alt="skeptic" title="Jh2gF6dS
+
+Zweiflerin
+Sei immer skeptisch bei dem, was Dir die anderen Narren sagen. Disziplin kannst
+Du vertrauen, sie ist meine engste Vertraute. Ich wüsste gar nicht, was ich ohne
+sie tun sollte. Aber die Anderen können einen manchmal zur Weißglut treiben.
+Gut nur, dass sie in der Regel auf mich hören und mir die letzte Entscheidung
+überlassen. Ohne einen gesunden Zweifel würde alles drunter und drüber gehen.
+Nur auf die Träumerin muss man höllisch aufpassen, die sollte auf keinen Fall
+Alleingänge machen. Da fällt mir ein: Wo steckt sie eigentlich?
+Auf das Teufelchen sollte man auch nicht hören. Da ich nicht immer auf alle
+gleichzeitig aufpassen kann, habe ich dem Engelchen gesagt, es soll ihr immer
+auf Schritt und Tritt folgen, um schlimmeres zu verhindern. Die beiden sind
+schon ein ungleiches Paar. "style="width:100%;">
+</div>
+:::
+::::
+:::
+
+<!-- ####################################################################### -->
+<!-- # Abschluss                                                             -->
+<!-- ####################################################################### -->
+
+## Abschließen
++-------------------+----------+
+| Lektion           | 9iy5JeLE |
++-------------------+----------+
+| Übung             | Co2qfAJK |
++-------------------+----------+

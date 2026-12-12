@@ -1,0 +1,5 @@
+# DATA FRAME FORTGESCHRITTENE {.unnumbered}
+
+Dieses Kapitel knüpft direkt an das vorherige an und es geht weiter mit der Datenbearbeitung. Hier werden aber nun ein paar speziellere Funktionen vorgestellt, die man vielleicht nicht grundlegend braucht, um seine Arbeit zu bewältigen, die aber in manchen Situationen durchaus nützlich sein können. Hier ist es umso wichtiger immer wieder einen Blick in die Daten zu werfen, um nachvollziehen zu können, was genau die Funktionen bewirken. [Einfache Tabellen](../07. Einfache Tabellen/Einfache Tabellen.qmd) helfen hier oft nicht für das tiefergehende Verständnis.
+
+![](../../Logo/frame.png){fig-align="center" width=60%}

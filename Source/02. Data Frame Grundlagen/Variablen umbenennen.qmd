@@ -1,0 +1,131 @@
+# Variablen umbenennen {.unnumbered}
+
+Nicht immer heißen Variablen so, wie man sich das vorstellt. Daher kann es nützlich sein Variablen einfach umzubenennen, statt eine Kopie mit neuem Namen zu erzeugen. Das schont den Arbeitsspeicher und funktioniert im Zweifel auch schneller. Meist bietet sich dies eher am Anfang an, nach dem [Öffnen der Daten](Datendateien speichern und öffnen.qmd). Umbenennen geschieht über die Funktion [rename_multi](https://s3rdia.github.io/qol/reference/rename_multi.html).
+
+<!-- ####################################################################### -->
+<!-- # Theorie                                                               -->
+<!-- ####################################################################### -->
+
+## Theorie
+
+::: {.callout-note}
+# Codeaufbau
+```{r, eval = FALSE}
+<Data Frame> <- <Data Frame> |> rename_multi(<Variable alt> = <Variable neu>,
+                                             <Variable alt> = <Variable neu>,
+                                             ...)
+```
+:::
+
+::: {.callout-tip}
+# Beispiel
+```{r, eval = FALSE}
+dfMeinDatensatz <- dummy_data()
+
+# Variablen umbenennen, links immer der alte Name, rechts der neue
+dfUmbenannt <- dfMeinDatensatz |> rename_multi(state = OLand,
+                                               sex   = OGeschlecht,
+                                               age   = OAlter)
+```
+:::
+
+Es gibt zusätzlich noch die Möglichkeit Vektoren zu übergeben. Hat man z.B. die alten Variablennamen in einem Vektor gespeichert und die neuen auch, so kann man diese einfach an die Funktion übergeben.
+
+::: {.callout-note}
+# Codeaufbau
+```{r, eval = FALSE}
+<Data Frame> <- <Data Frame> |> rename_multi(<Vektor alt> = <Vektor neu>)
+```
+:::
+
+::: {.callout-tip}
+# Beispiel
+```{r, eval = FALSE}
+dfMeinDatensatz <- dummy_data()
+
+# Beispielvektoren mit Variablennamen
+vekAlteNamen <- c("education",     "NUTS3",  "income")
+vekNeueNamen <- c("Qualifikation", "Kreise", "Einkommen")
+
+# Variablen umbenennen, links immer die alten Namen, rechts die neuen
+dfUmbenannt <- dfMeinDatensatz |> rename_multi(vekAlteNamen = vekNeueNamen)
+```
+:::
+
+<!-- ####################################################################### -->
+<!-- # Praxis                                                                -->
+<!-- ####################################################################### -->
+
+## Praxis
+
+::: {.callout-warning}
+# Übung
+
+:::: {.columns}
+::: {.column width="25%"}
+![](../../Logo/challenge.png)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+<br>
+
+Sie sind dran. Benennen Sie fleißig Variablen um.
+:::
+::::
+:::
+
+<!-- ####################################################################### -->
+<!-- # Zusätzlich                                                            -->
+<!-- ####################################################################### -->
+
+::: {.callout-note}
+# Lassen Sie den Code sprechen
+
+:::: {.columns}
+::: {.column width="73%"}
+<br>
+
+Benennt man Variablen direkt zu Beginn um, so dass sie [sprechende Namen](../00. Einführung/Namenskonventionen.qmd) erhalten, kann es sich lohnen per [Kommentar](../01. Grundlagen/Kommentare.qmd) weitere Informationen zu ergänzen, um den Code noch sprechender zu gestalten:
+
+```{r, eval = FALSE}
+dfUmbenannt <- dfMeinDatensatz |>
+    rename_multi(year              = OJahr,               # Jahresangabe
+                 state             = OLand,               # Deutsche Bundesländer
+                 NUTS2             = ORB,                 # Regierungsbezirke
+                 NUTS3             = OKreis,              # 5-stelliger Amtlicher Gemeindeschlüssel
+                 household_id      = OHHNr,               # Laufende Haushaltsnummer im Land
+                 person_id         = OPersNr,             # Laufende Personennummer im Haushalt
+                 number_of_persons = OAnzahlPers,         # Anzahl der Personen im Haushalt
+                 first_person      = OBezugsperson,       # Erste Person im Haushalt,
+                 age               = OAlter,              # Einzelaltersjahre
+                 sex               = OGeschlecht,         # Dichotome Geschlechtsangabe
+                 education         = OQualifikation,      # Dreigliedrige Qualifikationsgruppe
+                 body_weight       = OGewichtKG,          # Körpergewicht in kg
+                 body_height       = OGrößeCM,            # Körpergröße in cm
+                 income_class      = OEinkKlasse,         # Einkommensklasse
+                 income            = OEinkommen,          # Persönliches Einkommen
+                 expenses          = OAusgaben,           # Persönliche Ausgaben
+                 balance           = OSaldo,              # Differenz zwischen Einkommen und Ausgaben
+                 probability       = OWahrscheinlichkeit, # Wahrscheinlichkeit zwischen 0 und 1,
+                 weight            = OHRF)                # Hochrechnungsfaktor
+```
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="25%"}
+![](../../Logo/clever.png)
+:::
+::::
+:::
+
+<!-- ####################################################################### -->
+<!-- # Abschluss                                                             -->
+<!-- ####################################################################### -->
+
+## Abschließen
++-------------------+----------+
+| Lektion           | IuL0ZdiK |
++-------------------+----------+
+| Übung             | zUzFmKW5 |
++-------------------+----------+

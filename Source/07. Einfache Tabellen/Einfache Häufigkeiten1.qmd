@@ -1,0 +1,283 @@
+# Einfache Häufigkeiten {.unnumbered}
+
+Einfache Häufigkeiten können wir ganz einfach mit der Funktion [frequencies](https://s3rdia.github.io/qol/reference/frequencies.html) erstellen. Hierzu benötigt es nicht mehr, als unsere Daten und die Variablen, die wir auszählen wollen.
+
+**Ein Hinweis vorab**: Das Auszählen funktioniet nur sinnvoll mit Variablen, die endlich viele Werte haben. Heißt, versucht man Variablen mit Fließkommazahlen (z.B. das Einkommen oder den Hochrechnungsfaktor) auszuzählen, so kann es sein, dass die Ausgabe gar nicht erstellt werden kann.
+
+<!-- ####################################################################### -->
+<!-- # Theorie                                                               -->
+<!-- ####################################################################### -->
+
+## Theorie
+
+::: {.callout-note}
+# Codeaufbau
+
+```{r, eval = FALSE}
+<Data Frame> |> frequencies(<Variable>, <Variable>, ...,
+                            weight = <Variable>,
+                            means  = <FALSE/TRUE>)
+```
+:::
+
+::: {.callout-tip}
+# Beispiel
+
+```{r, eval = FALSE}
+dfMeinDatensatz <- dummy_data()
+
+# Für ungewichtete Häufigkeiten geben wir einfach die gewünschten Variablennamen
+# an, entweder einzeln oder gleich mehrere auf einmal.
+dfMeinDatensatz |> frequencies(sex)
+dfMeinDatensatz |> frequencies(education, state, age)
+
+# Gewichtete Häufigkeiten können wir erzeugen, indem wir einen Hochrechnungsfaktor
+# nach dem "weight" Parameter angeben. In diesem Fall werden sowohl die gewichteten,
+# als auch die ungewichteten Ergebnisse gleichzeitig ausgegeben.
+dfMeinDatensatz |> frequencies(sex,                   weight = weight)
+dfMeinDatensatz |> frequencies(education, state, age, weight = weight)
+
+# Wenn zusätzlich noch eine Übersichtstabelle mit z.B. Mittel- und Extremwerten
+# gewünscht ist, können wir diese gleich mit dem "means" Parameter mit erzeugen.
+dfMeinDatensatz |> frequencies(sex,                   means = TRUE)
+dfMeinDatensatz |> frequencies(education, state, age, means = TRUE)
+```
+:::
+
+Wenn wir nun nicht einfach z.B. die Altersverteilung insgesamt betrachten wollen, sondern getrennt nach dem Geschlecht, müssten wir eigentlich zunächst unsere [Daten filtern](../02. Data Frame Grundlagen/Daten filtern.qmd) und getrennte [Häufigkeiten](https://s3rdia.github.io/qol/reference/frequencies.html) ausweisen. Da das lästig ist, nutzen wir einfach den `by` Parameter. Dieser teilt eine Häufigkeit automatisch nach den Ausprägungen der angegebenen Variablen auf.
+
+::: {.callout-note}
+# Codeaufbau
+
+```{r, eval = FALSE}
+<Data Frame> |> frequencies(...,
+                            by = c(<Variable>, <Variable>, ...))
+```
+:::
+
+::: {.callout-tip}
+# Beispiel
+
+```{r, eval = FALSE}
+dfMeinDatensatz <- dummy_data()
+
+# Wir geben die Variable, von der wir die Häufigkeit ermitteln wollen, wie zuvor
+# an und nutzen zusätzlich den "by" Parameter, um die Häufigkeit getrennt nach den
+# Merkmalsausprägungen einer weiteren Variable auszugeben.
+dfMeinDatensatz |> frequencies(age, by = sex)
+
+# Das Ganze funktioniert auch problemlos mit mehreren Variablen
+dfMeinDatensatz |> frequencies(state, age, by = c(sex, education))
+
+# Diese Variante eignet sich vor allem für den schnellen Überblick gut. Man muss
+# dann immer selber situationsabhängig entscheiden, ob man diese Variante wählt,
+# oder es sich nicht doch lohnt, explizit zu filtern.
+dfMeinDatensatz |> if.(sex == 2) |> frequencies(age)
+```
+:::
+
+Außerdem dürfen natürlich auch unsere [Formate](../04. Formate/Formate.qmd) nicht fehlen. Mit diesen können wir temporär für die Ausgabe der Ergebnisse neue Kategorien bilden, ohne unsere Daten bearbeiten zu müssen.
+
+::: {.callout-note}
+# Codeaufbau
+
+```{r, eval = FALSE}
+<Data Frame> |> frequencies(...,
+                            formats = list(<Variable> = <Format>,
+                                           <Variable> = <Format>,
+                                           ...))
+```
+:::
+
+::: {.callout-tip}
+# Beispiel
+
+```{r, eval = FALSE}
+dfMeinDatensatz <- dummy_data()
+
+# Wir erstellen uns zunächst ein Multilabel, welches alle gewünschten Kategorien enthält
+fmtGeschlecht. <- discrete_format(
+    "Insgesamt" = 1:2,
+    "Männer"    = 1,
+    "Frauen"    = 2)
+
+# Und dann wenden wir es einfach mal an
+dfMeinDatensatz |> frequencies(sex, formats = list(sex = fmtGeschlecht.))
+
+# Gegenprobe, ob die Daten unverändert geblieben sind
+dfMeinDatensatz |> frequencies(sex)
+
+# Formate funktionieren nicht nur für die Variablen, die ausgezählt werden sollen,
+# sondern natürlich auch mit dem "by" Parameter.
+fmtAlter. <- discrete_format(
+    "unter 18"        = 00:17,
+    "18 bis unter 25" = 18:24,
+    "25 bis unter 35" = 25:34,
+    "35 bis unter 55" = 35:54,
+    "55 bis unter 65" = 55:64,
+    "65 und mehr"     = 65:100)
+
+dfMeinDatensatz |> frequencies(age, by = sex,
+                               formats = list(sex = fmtGeschlecht.,
+                                              age = fmtAlter.))
+```
+:::
+
+Wir können unseren Tabellen auch noch Titel und Fußnoten mitgeben. Hierbei gibt es zwei Möglichkeiten:
+
+* Wir können beides entweder lokal in der Funktion setzen, so dass Titel und Fußnoten auch explizit nur für diese Ausgabe erzeugt werden.
+* Oder wir setzen sie [global](https://s3rdia.github.io/qol/reference/qol_options.html), so dass sie für alle nachfolgenden Ausgaben wiederkehren, solange wir sie nicht wieder global entfernen.
+
+Beide Varianten haben Vor- und Nachteile. Die lokale Variante ist klobiger zu lesen, man geht aber sicher, dass Titel und Fußnoten nicht ungewünscht an anderen Stellen auftauchen. [Global](https://s3rdia.github.io/qol/reference/qol_options.html) gesetzt, lässt sich die Funktion entspannter lesen und man muss beides gegebenenfalls nicht wiederholt aufschreiben. Welche Variante Sie letztlich nutzen wollen hängt auch immer ein wenig von der Situation ab. Versuchen Sie ein Gefühl für beide Varianten zu bekommen und nutzen die, die Ihnen intuitiver erscheint.
+
+**Ein wichtiger Hinweis**: Lokal gesetzte Titel und Fußnoten überschreiben immer die global gesetzten Angaben.
+
+::: {.callout-note}
+# Codeaufbau
+
+```{r, eval = FALSE}
+# Titel und Fußnoten lokal in der Funktion setzen
+<Data Frame> |> frequencies(...,
+                            titles    = c("<Text>", "<Text>", ...),
+                            footnotes = c("<Text>", "<Text>", ...))
+
+# Oder global mit einer weiteren Funktion
+set_titles("<Text>", "<Text>", ...)
+set_footnotes("<Text>", "<Text>", ...)
+
+# Und zum Zurücksetzen
+set_titles(NULL)
+set_footnotes(NULL)
+```
+:::
+
+::: {.callout-tip}
+# Beispiel
+
+```{r, eval = FALSE}
+dfMeinDatensatz <- dummy_data()
+
+# Hier werden Titel und Fußnoten lokal gesetzt. Sie tauchen nur in dieser Tabelle auf
+dfMeinDatensatz |> frequencies(sex,
+                               titles    = c("Dies ist Überschrift Nummer 1",
+                                             "Dies ist Überschrift Nummer 2",
+                                             "Dies ist Überschrift Nummer 3"),
+                               footnotes = c("Dies ist Fußnote Nummer 1",
+                                             "Dies ist Fußnote Nummer 2",
+                                             "Dies ist Fußnote Nummer 3"))
+
+# Kurze Gegenprobe, dass die Beschriftungen wieder weg sind
+dfMeinDatensatz |> frequencies(sex)
+
+# Man kann diese Variante auch etwas anders schreiben, um den Funktionsaufruf
+# zu verschlanken.
+vekTitel    <- c("Dies ist Überschrift Nummer 1",
+                 "Dies ist Überschrift Nummer 2",
+                 "Dies ist Überschrift Nummer 3")
+vekFußnoten <- c("Dies ist Fußnote Nummer 1",
+                 "Dies ist Fußnote Nummer 2",
+                 "Dies ist Fußnote Nummer 3")
+
+dfMeinDatensatz |> frequencies(sex,
+                               titles    = vekTitel,
+                               footnotes = vekFußnoten)
+
+# Und so sieht die globale Variante aus. Die Beschriftungen werden hier separat
+# gesetzt, so dass der eigentliche Funktionsaufruf schlank und lesbar bleibt.
+set_titles("Dies ist Überschrift Nummer 1",
+           "Dies ist Überschrift Nummer 2",
+           "Dies ist Überschrift Nummer 3")
+set_footnotes("Dies ist Fußnote Nummer 1",
+              "Dies ist Fußnote Nummer 2",
+              "Dies ist Fußnote Nummer 3")
+
+# Beachten Sie jetzt, dass bei allen nachfolgenden Ausgaben die Beschriftungen
+# gesetzt werden.
+dfMeinDatensatz |> frequencies(sex)
+dfMeinDatensatz |> frequencies(state, education)
+
+# Um dies wieder rückgängig zu machen, setzen wir die globalen Beschriftungen
+# wieder zurück.
+set_titles(NULL)
+set_footnotes(NULL)
+
+dfMeinDatensatz |> frequencies(sex)
+```
+:::
+
+Wenn man möchte, kann man auch den für die Ausgabe zugrundeliegenden Datensatz abfangen, für den Fall, dass man ihn weiterverarbeiten will. Dies geschieht im Grunde genauso, als würden wir einem Objekt einen Wert zuweisen.
+
+::: {.callout-note}
+# Codeaufbau
+
+```{r, eval = FALSE}
+<Liste> <- <Data Frame> |> frequencies(...)
+```
+:::
+
+::: {.callout-tip}
+# Beispiel
+
+```{r, eval = FALSE}
+dfMeinDatensatz <- dummy_data()
+
+# Wenn wir das Ergebnis in ein Objekt speichern, erhalten wir zunächst eine Liste
+# mit mehr Informationen, als wir eigentlich haben wollten. Diese Liste enthält
+# die Datensätze für die Häufigkeiten und Mittelwerte sowie zwei weitere Elemente,
+# die Informationen für die Excel-Ausgabe enthalten, die wir uns in einer weiteren
+# Lektion ansehen.
+lstHäufigkeit <- dfMeinDatensatz |> frequencies(sex, means = TRUE)
+
+# Wenn wir wissen wollen, welche Elemente die Liste genau enthält können wir uns
+# diese wie folgt anschauen.
+print(names(lstHäufigkeit))
+
+# Einen kurzen Überblick, über die abgefangenen Daten, können wir uns z.B. so verschaffen
+print(lstHäufigkeit[["mean"]])
+print(lstHäufigkeit[["freq"]])
+```
+:::
+
+<!-- ####################################################################### -->
+<!-- # Praxis                                                                -->
+<!-- ####################################################################### -->
+
+## Praxis
+
+::: {.callout-warning}
+# Übung
+
+:::: {.columns}
+::: {.column width="25%"}
+![](../../Logo/lab.png)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+<br>
+
+Erstellen Sie fleißig [Häufigkeiten](Einfache Häufigkeiten1.qmd) und kombinieren Sie die unterschiedlichen Parameter miteinander. Dies ist auch ein sehr guter Zeitpunkt, um das geballte Wissen aus den vorherigen Lektionen anzuwenden:
+
+* Bilden Sie beispielsweise neue Variablen und zählen diese aus.
+* Wenden Sie einfache Formate oder Multilabel an.
+* Achten Sie auf die Unterschiede, wenn man numerische oder alphanumerische Merkmale auszählt.
+* Filtern Sie Daten und geben unterschiedliche [Häufigkeiten](Einfache Häufigkeiten1.qmd) aus.
+* Speichern Sie bei allen Varianten auch mal das Ergebnis in ein Objekt und schauen sich die Ergebnisdaten an.
+
+Probieren Sie an dieser Stelle einfach mal viel herum, um ein Gefühl dafür zu bekommen, wie die ganzen verschiedenen Mechaniken, die wir bereits kennengelernt haben, hier wieder zusammenfließen.
+
+Nutzen Sie auch die Gelegenheit Ihre eigenen Daten genauer unter die Lupe zu nehmen. Welche Muster erkennen Sie dort?
+:::
+::::
+:::
+
+<!-- ####################################################################### -->
+<!-- # Abschluss                                                             -->
+<!-- ####################################################################### -->
+
+## Abschließen
++-------------------+----------+
+| Lektion           | hZpbMeBf |
++-------------------+----------+
+| Übung             | vN8tQm2K |
++-------------------+----------+

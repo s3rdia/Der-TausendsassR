@@ -1,0 +1,692 @@
+# Laufende Nummer {.unnumbered}
+
+Hin und wieder kann eine laufende Nummer ganz hilfreich sein. Sei es, um wirklich nur eine fortlaufende Nummer zu haben, oder um z.B. eine Sortierreihenfolge festzulegen. Die Funktion [running_number](https://s3rdia.github.io/qol/reference/retain.html) macht diesen Vorgang ganz einfach. Sie kann nicht nur eine laufende Nummer für den gesamten Datensatz vergeben, sondern auch innerhalb einer gewünschten Variablengruppierung oder kann auch Variablengruppen nummerieren.
+
+<!-- ####################################################################### -->
+<!-- # Theorie                                                               -->
+<!-- ####################################################################### -->
+
+## Theorie
+
+::: {.callout-note}
+# Codeaufbau
+
+```{r, eval = FALSE}
+<Data Frame>[["<Variable>"]] <- <Data Frame> |> 
+                        running_number(by   = c(<Variable>, <Variable>, ...),
+                                       sort = <TRUE/FALSE>)
+
+# Oder innerhalb von "compute."
+<Data Frame> <- <Data Frame> |>
+    compute.(<Variable> = running_number(by   = c(<Variable>, <Variable>, ...),
+                                         sort = <TRUE/FALSE>))
+```
+:::
+
+::: {.callout-tip}
+# Beispiel
+
+```{r, eval = FALSE}
+dfMeinDatensatz <- dummy_data()
+
+# Eine laufende Nummer über den ganzen Datensatz bilden wir, indem wir einfach alle
+# Parameter auslassen und erhalten so eine Zeilennummer.
+dfMeinDatensatz[["LfdNr"]] <- dfMeinDatensatz |> running_number()
+
+# Standardmäßig wird der Datensatz nicht vorab sortiert und es wird angenommen,
+# dass die laufende Nummer in der derzeitigen Datenreihenfolge vergeben werden soll.
+# Wollen wir eine laufende Nummer innerhalb einer Variablengruppe vergeben, so geben
+# wir diese im "by" Parameter als Vektor an.
+dfMeinDatensatz <- dfMeinDatensatz |>
+    compute.(PersNr = running_number(by = c(year, state, household_id)))
+
+# Wollen wir die angegebene Variablengruppe zunächst richtig sortieren, so können
+# wir einfach den Sortierparameter einschalten, um dies direkt in einem Rutsch
+# zu erledigen.
+dfMeinDatensatz[["LfdNrEinkommen"]] <- dfMeinDatensatz |>
+    running_number(by   = c(NUTS3, sex, education, income_class),
+                   sort = TRUE)
+```
+:::
+
+Neben dieser Art von laufender Nummer können wir auch ganzen Gruppen eine eindeutige Nummer verpassen, statt jedem einzelnen Fall. Hierzu schalten wir nur den Gruppierungsparameter ein und der Rest erledigt sich wie von selbst.
+
+::: {.callout-note}
+# Codeaufbau
+
+```{r, eval = FALSE}
+<Data Frame>[["<Variable>"]] <- <Data Frame> |> running_number(...,
+                                                               group_nr = TRUE)
+```
+:::
+
+::: {.callout-tip}
+# Beispiel
+
+```{r, eval = FALSE}
+dfMeinDatensatz <- dummy_data()
+
+# Hierbei wird die laufende Nummer nicht innerhalb einer Gruppe vergeben, sondern
+# alle Elemente in der Gruppe erhalten die gleiche Nummer und somit erhält die
+# komplette Gruppe eine einheitliche laufende Nummer.
+dfMeinDatensatz[["LfdNrEinkommen2"]] <- dfMeinDatensatz |>
+    running_number(by       = c(NUTS3, sex, education, income_class),
+                   sort     = TRUE,
+                   group_nr = TRUE)
+```
+:::
+
+<!-- ####################################################################### -->
+<!-- # Praxis                                                                -->
+<!-- ####################################################################### -->
+
+## Praxis
+
+::: {.callout-warning}
+# Übung
+
+:::: {.columns}
+::: {.column width="25%"}
+![](../../Logo/challenge.png)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+<br>
+
+Nun lassen Sie [die Nummern laufen](https://www.youtube.com/watch?v=9L599BbDMAg "yQ6pL4wH") und testen die Funktion selber aus. Schauen Sie sich auch mal den Unterschied an, wenn man in den Beispielen oben den Sortierparameter ein- oder ausschaltet.
+
+Um das grundlegende Prinzip der Erstellung einer laufenden Nummer besser zu verstehen, gibt es hier noch ein paar Herausforderungen:
+Erstellen Sie den Datensatz `dummy_data(round_values(runif(1, 1000, 2500)))` und bilden Sie selber eine laufende Nummer mit einer [for-Schleife](../12. Automatisierung/Schleifen Vol. 1.qmd):
+
+1. Durchgängig über den gesamten Datensatz hinweg.
+2. Als laufende Personennummer innerhalb jedes Haushalts.
+
+3. Lösen Sie die ersten beiden Aufgaben mit [while-Schleifen](../12. Automatisierung/Schleifen Vol. 1.qmd).
+4. Lösen Sie die ersten beiden Aufgaben mit [repeat-Schleifen](../12. Automatisierung/Schleifen Vol. 1.qmd).
+5. Lösen Sie die erste Aufgabe mit einer [apply-Schleife](../12. Automatisierung/Schleifen Vol. 1.qmd).
+6. Erstelle eine [Funktion](../12. Automatisierung/Eigene Funktionen.qmd), mit der man die ersten beiden Aufgaben automatisiert lösen kann.
+
+***Achtung:*** [for-Schleifen](../12. Automatisierung/Schleifen Vol. 1.qmd) sind in R für so eine Aufgabe ziemlich langsam, daher wird nur ein kleiner Datensatz genutzt.\
+***Achtung:*** [while](../12. Automatisierung/Schleifen Vol. 1.qmd) und [repeat-Schleifen](../12. Automatisierung/Schleifen Vol. 1.qmd) haben die ärgerliche Eigenschaft, dass sie unendlich lange laufen können, wenn man nicht aufpasst. Daher vor dem Probieren am besten immer das eigene Programm speichern.
+:::
+::::
+:::
+
+<!-- ####################################################################### -->
+<!-- # Herausforderung 1                                                     -->
+<!-- ####################################################################### -->
+
+### Herausforderung 1
+
+::: {.callout-tip collapse=true}
+# Tipps
+
+:::: {.columns}
+::: {.column width="25%"}
+![](../../Logo/sad.png)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+<br>
+Zum Heulen. Man ist gerade mal am Anfang und schon soll man irgendwelche [Schleifen](../12. Automatisierung/Schleifen Vol. 1.qmd) schreiben. Das Kapitel kommt doch erst ziemlich zum Schluss! Aber gut, was soll's. Wer weiß, wofür es mal gut ist.\
+Also erstmal muss man herausfinden, [wie viele Zeilen](Anzahl der Variablen und Fälle.qmd) dieser verdammte Datensatz hat, damit man weiß, wie lange die [Schleife](../12. Automatisierung/Schleifen Vol. 1.qmd) laufen muss. Und in der [Schleife](../12. Automatisierung/Schleifen Vol. 1.qmd) muss dann die Zeilennummer noch irgendwie im Datensatz abgespeichert werden.
+:::
+::::
+:::
+
+::: {.callout-note collapse=true}
+# Blaupause
+
+:::: {.columns}
+::: {.column width="25%"}
+![](../../Logo/counting.png)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+<br>
+Da der Datensatz eine unbekannte Anzahl an Zeilen hat, nutzen wir `nrow`, um diese zu ermitteln. Anschließend können wir die [Schleife](../12. Automatisierung/Schleifen Vol. 1.qmd) von 1 bis zur Anzahl der Zeilen durchlaufen lassen und in jedem Durchlauf einer Variablen den Schleifenzähler zuweisen.
+:::
+::::
+:::
+
+::: {.callout-important collapse=true}
+# Lösung
+
+:::: {.columns}
+::: {.column width="25%"}
+
+![](../../Logo/selfconfident.png)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+```{r, eval = FALSE}
+dfMeinDatensatz <- dummy_data(round_values(runif(1, 1000, 2500)))
+
+################################################################################
+# Durchgängig über den gesamten Datensatz hinweg
+################################################################################
+
+# Generell würde in so einem einfachen Fall auch der folgende Code reichen
+dfMeinDatensatz[["LfdNr"]] <- 1:nrow(dfMeinDatensatz)
+dfMeinDatensatz[["LfdNr"]] <- seq_len(nrow(dfMeinDatensatz))
+
+# Um das Prinzip zu verstehen, nutzen wir hier die Variante über eine for Schleife.
+# Man gibt eine Variable als Schleifenzähler an, die von 1 bis zur Anzahl der Zeilen
+# im Datensatz durchläuft. Nach jedem abgeschlossenen Schleifendurchlauf wird der
+# Schleifenzähler um 1 erhöht. In der Schleife machen für uns den Zähler zunutze
+# und weisen diesen einfach einer Variable zu.
+for (Zeile in seq_len(nrow(dfMeinDatensatz))){
+    dfMeinDatensatz[Zeile, "LfdNr"] <- Zeile
+}
+
+for (Zeile in 1:nrow(dfMeinDatensatz)){
+    dfMeinDatensatz[Zeile, "LfdNr"] <- Zeile
+}
+```
+:::
+::::
+:::
+
+<!-- ####################################################################### -->
+<!-- # Herausforderung 2                                                     -->
+<!-- ####################################################################### -->
+
+### Herausforderung 2
+
+::: {.callout-tip collapse=true}
+# Tipps
+
+:::: {.columns}
+::: {.column width="25%"}
+![](../../Logo/annoyed.png)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+<br>
+Es wird nicht besser, jetzt muss die laufende Nummer auch noch für jeden Haushalt neu starten. Vielleicht sollte ich mir einfach eine eigene zusätzliche Variable bilden, die fortläuft, aber auch wieder zurückgesetzt wird. Sicher ist, wer als erstes im Haushalt steht, bekommt auch immer die 1.
+:::
+::::
+:::
+
+::: {.callout-note collapse=true}
+# Blaupause
+
+:::: {.columns}
+::: {.column width="25%"}
+![](../../Logo/working.png)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+<br>
+Die [Schleife](../12. Automatisierung/Schleifen Vol. 1.qmd) aus Herausforderung 1 wird erweitert. Wir erstellen eine eigene Variable, die wir auch manuell in der Schleife hochsetzen. Mit einer [if-Bedingung](../12. Automatisierung/Bedingungen Vol. 4.qmd) können wir dann entscheiden, ob die eigene Zählvariable weiter hochgesetzt wird oder bei der ersten Person im Haushalt wieder zurückgesetzt wird.
+:::
+::::
+:::
+
+::: {.callout-important collapse=true}
+# Lösung
+
+:::: {.columns}
+::: {.column width="25%"}
+
+![](../../Logo/red/heart.gif)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+```{r, eval = FALSE}
+dfMeinDatensatz <- dummy_data(round_values(runif(1, 1000, 2500)))
+
+################################################################################
+# Als laufende Personennummer innerhalb jedes Haushalts
+################################################################################
+
+# Zunächst bilden wir eine eigene Variable mit dem Wert 1
+HHZähler <- 1
+
+# Anschließend die Schleife starten, wie zuvor
+for (Zeile in seq_len(nrow(dfMeinDatensatz))){
+    # Wir fragen nun Zeile für Zeile ab, welche Nummer die jeweilige Person hat.
+    # Wenn wir auf eine Person mit der Personennummer 1 treffen, dann wird der
+    # eigene Zähler auf 1 zurückgesetzt und als laufende Nummer zugewiesen.
+    if (dfMeinDatensatz[Zeile, "person_id"] == 1){
+        HHZähler <- 1
+    }
+    # Bei allen anderen Personennummern wird der eigene Zähler um 1 hochgesetzt
+    # und als laufende Nummer zugewiesen.
+    else{
+        HHZähler <- HHZähler + 1
+    }
+    
+    # Personennummer zuweisen
+    dfMeinDatensatz[Zeile, "LfdNr"] <- HHZähler
+}
+```
+:::
+::::
+:::
+
+<!-- ####################################################################### -->
+<!-- # Herausforderung 3                                                     -->
+<!-- ####################################################################### -->
+
+### Herausforderung 3
+
+::: {.callout-tip collapse=true}
+# Tipps
+
+:::: {.columns}
+::: {.column width="25%"}
+![](../../Logo/grumpy.png)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+<br>
+Jetzt hat man gerade den Bogen mit der [for-Schleife](../12. Automatisierung/Schleifen Vol. 1.qmd) raus, da soll man schon wieder eine andere benutzen. Okay, ganz ruhig. Ich muss der [while-Schleife](../12. Automatisierung/Schleifen Vol. 1.qmd) nur irgendwie klar machen, unter welcher Bedingung sie laufen soll und den Schleifenzähler sollte ich auch besser in die eigene Hand nehmen.
+:::
+::::
+:::
+
+::: {.callout-note collapse=true}
+# Blaupause
+
+:::: {.columns}
+::: {.column width="25%"}
+![](../../Logo/thinking2.png)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+<br>
+Die [while-Schleife](../12. Automatisierung/Schleifen Vol. 1.qmd) läuft solange eine Bedingung erfüllt ist, daher geben wir hier die Bedingung vor, dass die Schleife solange läuft, bis die letzte Zeile des Datensatzes erreicht ist. Den Schleifenzähler müssen wir in der Schleife selbst hochsetzen, ansonsten läuft die Schleife unendlich lange, da sie in der ersten Zeile stehen bleibt.
+:::
+::::
+:::
+
+::: {.callout-important collapse=true}
+# Lösung
+
+:::: {.columns}
+::: {.column width="25%"}
+
+![](../../Logo/strong.png)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+```{r, eval = FALSE}
+dfMeinDatensatz <- dummy_data(round_values(runif(1, 1000, 2500)))
+
+################################################################################
+# Durchgängig über den gesamten Datensatz hinweg
+################################################################################
+
+# Erst den Schleifenzähler selber anlegen
+Zeile <- 1
+
+# Anschließend soll die Schleife so lange laufen, wie nicht das Ende des Datensatzes
+# erreicht ist. Die aktuelle Zeilennummer wird wieder dem Datensatz zugewiesen und
+# der Schleifenzähler manuell hochgesetzt.
+while (Zeile <= nrow(dfMeinDatensatz)){
+    # Laufende Nummer zuweisen
+    dfMeinDatensatz[Zeile, "LfdNr"] <- Zeile
+  
+    # Schleifenzähler manuell hochsetzen
+    Zeile <- Zeile + 1
+}
+
+################################################################################
+# Als laufende Personennummer innerhalb jedes Haushalts
+################################################################################
+
+# Zunächst bilden wir unsere Ausgangsvariablen, hier einmal für die laufende
+# Nummer, die wir letztlich zuweisen und einmal unseren Schleifenzähler.
+# Die Anzahl der Zeilen im Datensatz merken wir uns vorab, damit diese nicht
+# immer wieder bei jedem Schleifendurchlauf von neuem abgefragt werden muss.
+HHZähler  <- 1
+Zeile     <- 1
+MaxZeilen <- nrow(dfMeinDatensatz)
+
+while (Zeile <= MaxZeilen){
+    # Wir fragen nun Zeile für Zeile ab, welche Nummer die jeweilige Person hat.
+    # Wenn wir auf eine Person mit der Personennummer 1 treffen, dann wird der
+    # eigene Zähler auf 1 zurückgesetzt und als laufende Nummer zugewiesen.
+    if (dfMeinDatensatz[Zeile, "person_id"] == 1){
+        HHZähler <- 1
+    }
+    # Bei allen anderen Personennummern wird der eigene Zähler um 1 hochgesetzt
+    # und als laufende Nummer zugewiesen.
+    else{
+        HHZähler <- HHZähler + 1
+    }
+    
+    # Personennummer zuweisen
+    dfMeinDatensatz[Zeile, "LfdNr"] <- HHZähler
+  
+    # Schleifenzähler manuell hochsetzen
+    Zeile <- Zeile + 1
+}
+```
+:::
+::::
+:::
+
+<!-- ####################################################################### -->
+<!-- # Herausforderung 4                                                     -->
+<!-- ####################################################################### -->
+
+### Herausforderung 4
+
+::: {.callout-tip collapse=true}
+# Tipps
+
+:::: {.columns}
+::: {.column width="25%"}
+![](../../Logo/angry2.png)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+<br>
+Ich komme mir wirklich langsam so vor, als würde ich in einer [Zeitschleife](https://de.wikipedia.org/wiki/Und_t%C3%A4glich_gr%C3%BC%C3%9Ft_das_Murmeltier "zR5pL5jV") festhängen. Ob nun [while](../12. Automatisierung/Schleifen Vol. 1.qmd) oder [repeat](../12. Automatisierung/Schleifen Vol. 1.qmd), das ist doch fast dasselbe. Die eine muss ich zum laufen bringen, die andere zum abbrechen.
+:::
+::::
+:::
+
+::: {.callout-note collapse=true}
+# Blaupause
+
+:::: {.columns}
+::: {.column width="25%"}
+![](../../Logo/laugh.png)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+<br>
+Die [repeat-Schleife](../12. Automatisierung/Schleifen Vol. 1.qmd) läuft im Gegensatz zur [while-Schleife](../12. Automatisierung/Schleifen Vol. 1.qmd) mindestens einmal durch. In anderen Programmiersprachen wird diese Art häufiger als until-Schleife bezeichnet. Innerhalb der Schleife muss eine Abbruchbedingung gesetzt werden und explizit ein Abbruch ausgeführt werden. Auch hier muss selbstständig ein Schleifenzähler erstellt und hochgesetzt werden.
+:::
+::::
+:::
+
+::: {.callout-important collapse=true}
+# Lösung
+
+:::: {.columns}
+::: {.column width="25%"}
+
+![](../../Logo/hurray.png)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+```{r, eval = FALSE}
+dfMeinDatensatz <- dummy_data(round_values(runif(1, 1000, 2500)))
+
+################################################################################
+# Durchgängig über den gesamten Datensatz hinweg
+################################################################################
+
+# Erst den Schleifenzähler selber anlegen. Die Anzahl der Zeilen im Datensatz
+# merken wir uns ebenfalls wieder vorab.
+Zeile     <- 1
+MaxZeilen <- nrow(dfMeinDatensatz)
+
+# Anschließend soll die Schleife so lange laufen, wie nicht das Ende des Datensatzes
+# erreicht ist. Die aktuelle Zeilennummer wird wieder dem Datensatz zugewiesen und
+# der Schleifenzähler manuell hochgesetzt.
+repeat{
+    # Die Schleife läuft in jedem Fall einmal bis hierhin. Ist die Bedingung erfüllt,
+    # wird die Schleife explizit abgebrochen.
+    if (Zeile > MaxZeilen){
+        break
+    }
+    
+    # Personennummer zuweisen
+    dfMeinDatensatz[Zeile, "LfdNr"] <- Zeile
+  
+    # Schleifenzähler manuell hochsetzen
+    Zeile <- Zeile + 1
+}
+
+################################################################################
+# Als laufende Personennummer innerhalb jedes Haushalts
+################################################################################
+
+# Zunächst bilden wir unsere Ausgangsvariablen, hier einmal für die laufende
+# Nummer, die wir letztlich zuweisen und einmal unseren Schleifenzähler.
+HHZähler  <- 1
+Zeile     <- 1
+MaxZeilen <- nrow(dfMeinDatensatz)
+
+repeat{
+    # Die Schleife läuft in jedem Fall einmal bis hierhin. Ist die Bedingung erfüllt,
+    # wird die Schleife explizit abgebrochen.
+    if (Zeile > MaxZeilen){
+        break
+    }
+    
+    # Wir fragen nun Zeile für Zeile ab, welche Nummer die jeweilige Person hat.
+    # Wenn wir auf eine Person mit der Personennummer 1 treffen, dann wird der
+    # eigene Zähler auf 1 zurückgesetzt und als laufende Nummer zugewiesen.
+    if (dfMeinDatensatz[Zeile, "person_id"] == 1) {
+        HHZähler <- 1
+    }
+    # Bei allen anderen Personennummern wird der eigene Zähler um 1 hochgesetzt
+    # und als laufende Nummer zugewiesen.
+    else{
+        HHZähler <- HHZähler + 1
+    }
+    
+    # Personennummer zuweisen
+    dfMeinDatensatz[Zeile, "LfdNr"] <- HHZähler
+  
+    # Schleifenzähler manuell hochsetzen
+    Zeile <- Zeile + 1
+}
+```
+:::
+::::
+:::
+
+<!-- ####################################################################### -->
+<!-- # Herausforderung 5                                                    -->
+<!-- ####################################################################### -->
+
+### Herausforderung 5
+
+::: {.callout-tip collapse=true}
+# Tipps
+
+:::: {.columns}
+::: {.column width="25%"}
+![](../../Logo/angry3.png)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+<br>
+Jetzt noch [apply](../12. Automatisierung/Schleifen Vol. 1.qmd), was kann daran schon so kompliziert sein? Bis auf die vielen verschiedenen Varianten... Probieren Sie es mal mit: Schneiders Schere schneidet scharf, scharf schneidet Schneiders Schere.
+:::
+::::
+:::
+
+::: {.callout-note collapse=true}
+# Blaupause
+
+:::: {.columns}
+::: {.column width="25%"}
+![](../../Logo/shocked2.png)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+<br>
+[apply](../12. Automatisierung/Schleifen Vol. 1.qmd) ist irgendwie simpel und dann irgendwie auch nicht. Wir nehmen hier die `sapply` Variante und übergeben dort, wie bei der [for-Schleife](../12. Automatisierung/Schleifen Vol. 1.qmd) die Sequenz von 1 bis zur [Anzahl der Zeilen im Datensatz](Anzahl der Variablen und Fälle.qmd), welche dann durchlaufen werden soll. Innerhalb von `sapply` wird dann eine temporäre Funktion definiert, welche lediglich den einzelnen Wert, den man hinein gibt, wieder herausgibt.
+:::
+::::
+:::
+
+::: {.callout-important collapse=true}
+# Lösung
+
+:::: {.columns}
+::: {.column width="25%"}
+
+![](../../Logo/thumbs up.png)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+```{r, eval = FALSE}
+dfMeinDatensatz <- dummy_data(round_values(runif(1, 1000, 2500)))
+
+################################################################################
+# Durchgängig über den gesamten Datensatz hinweg
+################################################################################
+
+# Die apply Funktionen kommen ohne Schleifenzähler aus. Sie können gut und schnell
+# sequenzielle Auflistungen abarbeiten, sind dafür aber nicht so flexibel, wie
+# die klassischen Schleifen.
+dfMeinDatensatz[["LfdNr"]] <- sapply(seq_len(nrow(dfMeinDatensatz)), function(Zeile){
+    return(Zeile)
+})
+```
+:::
+::::
+:::
+
+<!-- ####################################################################### -->
+<!-- # Herausforderung 6                                                    -->
+<!-- ####################################################################### -->
+
+### Herausforderung 6
+
+::: {.callout-tip collapse=true}
+# Tipps
+
+:::: {.columns}
+::: {.column width="25%"}
+![](../../Logo/relieved2.png)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+<br>
+Letzte Herausforderung, dann ist es geschafft. Da kann ich mir doch bestimmt etwas aus den vorherigen Herausforderungen kopieren, schreibe einfach drüber, dass es eine [Funktion](../12. Automatisierung/Eigene Funktionen.qmd) ist, und fertig. Vielleicht noch mit einer Auswahlmöglichkeit, welche Variante genutzt werden soll.
+:::
+::::
+:::
+
+::: {.callout-note collapse=true}
+# Blaupause
+
+:::: {.columns}
+::: {.column width="25%"}
+![](../../Logo/dreaming.png)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+<br>
+Im Grunde ist es hier so simpel, wie im Tipp. Nehmen Sie z.B. die Lösung aus Herausforderung 1 und 2 und schreiben Sie diese gemeinsam in eine [Funktion](../12. Automatisierung/Eigene Funktionen.qmd). Die Funktion erhält einen [Parameter](../00. Einführung/Funktionsparameter.qmd) für den Datensatz und einen weiteren, der darüber entscheided, welche Variante zum Zuge kommt.
+:::
+::::
+:::
+
+::: {.callout-important collapse=true}
+# Lösung
+
+:::: {.columns}
+::: {.column width="25%"}
+
+![](../../Logo/boss.png)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+```{r, eval = FALSE}
+dfMeinDatensatz <- dummy_data(round_values(runif(1, 1000, 2500)))
+
+################################################################################
+# Funktion, mit der man die ersten beiden Aufgaben automatisiert lösen kann
+################################################################################
+
+# Zunächst wird die Funktion definiert. Die Funktion ist letztlich in der Form
+# recht unflexibel in ihrer Funktionsweise, aber es ist der erste Schritt zu einer
+# Art Automatisierung.
+laufende_nummer <- function(data_frame, hh_nr = FALSE){
+    # Fall 1: Einfaches Durchnummerieren
+    if (!hh_nr){
+        # Man gibt eine Variable als Schleifenzähler an, die von 1 bis zur Anzahl
+        # der Zeilen im Datensatz durchläuft. Nach jedem abgeschlossenen Schleifen-
+        # durchlauf wird der Schleifenzähler um 1 erhöht. In der Schleife machen wir
+        # uns den Zähler zunutze und weisen diesen einfach einer Variable zu.
+        for (Zeile in seq_len(nrow(data_frame))){
+            data_frame[Zeile, "LfdNr"] <- Zeile
+        }
+    }
+    # Fall 2: Haushaltszähler
+    else{
+        # Zunächst bilden wir eine eigene Variable mit dem Wert 1
+        HHZähler <- 1
+        
+        for (Zeile in seq_len(nrow(data_frame))){
+            # Wir fragen nun Zeile für Zeile ab, welche Nummer die jeweilige Person hat.
+            # Wenn wir auf eine Person mit der Personennummer 1 treffen, dann wird der
+            # eigene Zähler auf 1 zurückgesetzt und als laufende Nummer zugewiesen.
+            if (data_frame[Zeile, "person_id"] == 1){
+                HHZähler <- 1
+            }
+            # Bei allen anderen Personennummern wird der eigene Zähler um 1 hochgesetzt
+            # und als laufende Nummer zugewiesen.
+            else{
+                HHZähler <- HHZähler + 1
+            }
+            
+            # Personennummer zuweisen
+            data_frame[Zeile, "HHLfdNr"] <- HHZähler
+        }
+    }
+    
+    # Datensatz zurückgeben
+    data_frame
+}
+
+# Funktion anwenden
+dfMeinDatensatz <- dfMeinDatensatz |> laufende_nummer()
+dfMeinDatensatz <- dfMeinDatensatz |> laufende_nummer(hh_nr = TRUE)
+```
+:::
+::::
+:::
+
+<!-- ####################################################################### -->
+<!-- # Abschluss                                                             -->
+<!-- ####################################################################### -->
+
+## Abschließen
++-------------------+----------+
+| Lektion           | 8dFyqc8j |
++-------------------+----------+
+| Übung             | svAvjZEc |
++-------------------+----------+
+| Herausforderung 1 | Kzwo1t8s |
++-------------------+----------+
+| Herausforderung 2 | r6AhvtkA |
++-------------------+----------+
+| Herausforderung 3 | 0yetWqN2 |
++-------------------+----------+
+| Herausforderung 4 | cnTvgkzL |
++-------------------+----------+
+| Herausforderung 5 | hyMqldhI |
++-------------------+----------+
+| Herausforderung 6 | 7eXTYCJd |
++-------------------+----------+

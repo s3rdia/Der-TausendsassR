@@ -1,0 +1,654 @@
+# Multilabel {.unnumbered}
+
+Vielleicht kennen Sie die Situation, dass Sie z.B. Werte für bestimmte Altersgruppen berechnen wollen, aber auch gerne den Insgesamt Wert hätten. Solche zusammengefassten Größen sind immer wichtig, weil sie in der Regel die Werte darstellen, die sich mit bereits vorhandenen Ergebnissen abgleichen lassen. Wie geht man also vor? Im Datensatz selber kann man schließlich nur die eine oder andere Variante haben, sprich Altersgruppen oder eben insgesamt. In jedem Fall müsste man mindestens zwei separate Auswertungen erstellen, was lästig ist.
+
+Um dies zu vereinfachen und alles in einer Auswertung zu erstellen, können wir sogenannte [Multilabel-Formate](https://s3rdia.github.io/qol/reference/formats.html) erstellen. Diese Formate ermöglichen es, mehrere Ausprägungen in einem Datensatz mehreren Zielkategorien zuzuordnen. Das tolle daran ist: Sie wissen bereits, wie es funktioniert! Schreiben Sie es einfach hin.
+
+<!-- ####################################################################### -->
+<!-- # Theorie                                                               -->
+<!-- ####################################################################### -->
+
+## Theorie
+
+::: {.callout-note}
+# Codeaufbau
+```{r, eval = FALSE}
+# Sie schreiben alles genauso hin, wie in der vorherigen Lektion und geben
+# einfach die Originalwerte mehrfach an. Auch hier bestimmt wieder die Reihenfolge
+# der Zielwerte die dargestellte Reihenfolge im Ergebnis. Wollen Sie "Insgesamt"
+# oben stehen haben, schreiben Sie es oben hin. Wollen Sie es unten stehen haben,
+# schreiben Sie es unten hin.
+<Formatname> <- discrete_format("<Zielwert>" = <Originalwert1>:<Originalwert9>,
+                                "<Zielwert>" = <Originalwert1>,
+                                "<Zielwert>" = <Originalwert2>,
+                                "<Zielwert>" = <Originalwert3>,
+                                "<Zielwert>" = c(<Originalwert1>, <Originalwert3>),
+                                ...
+                                "<Zielwert>" = <Originalwert9>)
+
+<Formatname> <- interval_format("<Zielwert>" = <Originalwert1>:<Originalwert9>,
+                                "<Zielwert>" = <Originalwert1>:<Originalwert2>,
+                                "<Zielwert>" = <Originalwert2>:<Originalwert3>,
+                                "<Zielwert>" = <Originalwert3>:<Originalwert4>,
+                                "<Zielwert>" = <Originalwert1>:<Originalwert4>,
+                                ...
+                                "<Zielwert>" = <Originalwert8>:<Originalwert9>)
+```
+:::
+
+::: {.callout-tip}
+# Beispiel
+```{r, eval = FALSE}
+# Original numerische Werte in Texte umformen
+fmtGeschlecht. <- discrete_format(
+    "Insgesamt" = 1:2,
+    "Männer"    = 1,
+    "Frauen"    = 2)
+
+# Original numerische Werte in andere numerische Werte umformen
+fmtGeschlecht2. <- discrete_format(
+    "4" = 1,
+    "3" = 2,
+    "5" = 1:2)
+
+# Original Texte in andere Texte umformen
+fmtQualifikation. <- discrete_format(
+    "Insgesamt"          = c("low", "middle", "high"),
+    "Geringqualifiziert" = "low",
+    "Qualifiziert"       = "middle",
+    "Hochqualifiziert"   = "high")
+
+# Original Texte in numerische Werte umformen
+fmtQualifikation2. <- discrete_format(
+    "1" = "low",
+    "2" = "middle",
+    "3" = "high",
+    "9" = c("low", "middle", "high"))
+```
+:::
+
+<!-- ####################################################################### -->
+<!-- # Praxis                                                                -->
+<!-- ####################################################################### -->
+
+## Praxis
+
+::: {.callout-warning}
+# Übung
+
+:::: {.columns}
+::: {.column width="25%"}
+![](../../Logo/challenge2.png)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+<br>
+
+Halten wir uns nicht lange mit der Theorie auf sondern gehen direkt ran an den Speck. Erstellen Sie ein Format, ...
+
+* ... mit dem die 16 Bundesländer Deutschlands gelabelt werden können. Zusätzlich soll die Ausprägungen "Deutschland" sowie "Westdeutschland" und "Ostdeutschland" berücksichtigt werden.
+* ... welches das spitze Einkommen in wenig (0 bis unter 1000), mittel (1000 bis unter 2000) und viel (2000 bis unter 99999) einteilt und zusätzlich eine "Insgesamt" Kategorie enthält.
+* ... welches in der Lage ist, aus den NUTS3 Schlüsseln alle regionalen Ebenen auf einmal zu bilden, sprich: Deutschland, Bundesländer, Regierungsbezirke/Statistische Regionen, kreisfreie Städte und Kreise.
+:::
+::::
+:::
+
+::: {.callout-warning collapse=true}
+# Lösung
+
+:::: {.columns}
+::: {.column width="25%"}
+<br>
+
+![](../../Logo/open arms.png)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+```{r, eval = FALSE}
+dfMeinDatensatz <- dummy_data()
+
+################################################################################
+# Bundesländer labeln
+################################################################################
+
+# Eigentlich müsste man erstmal herausfinden, welches Land welches ist. Hier sei
+# einfach gesagt, dass die Länder gemäß ihrem amtlichen Schlüssel sortiert sind.
+fmtLänder. <- discrete_format(
+    "Deutschland"            = 1:16,
+    "Schleswig-Holstein"     = 1,
+    "Hamburg"                = 2,
+    "Niedersachsen"          = 3,
+    "Bremen"                 = 4,
+    "Nordrhein-Westfalen"    = 5,
+    "Hessen"                 = 6,
+    "Rheinland-Pfalz"        = 7,
+    "Baden-Württemberg"      = 8,
+    "Bayern"                 = 9,
+    "Saarland"               = 10,
+    "Westdeutschland"        = 1:10,
+    "Berlin"                 = 11,
+    "Brandenburg"            = 12,
+    "Mecklenburg-Vorpommern" = 13,
+    "Sachsen"                = 14,
+    "Sachsen-Anhalt"         = 15,
+    "Thüringen"              = 16,
+    "Ostdeutschland"         = 11:16)
+
+# Multilabels werden exakt gleich angewendet, wie die normalen Formate
+dfMeinDatensatz |> frequencies(state, formats = list(state = fmtLänder.))
+
+# Formate werden nur temporär für die Tabellenausgabe angewendet, die Originaldaten
+# verbleiben im Ursprungszustand.
+dfMeinDatensatz |> frequencies(state)
+
+################################################################################
+# Spitzes Einkommen
+################################################################################
+
+# Bei Intervallformaten funktioniert die Ergänzung genaus einfach
+fmtEinkommenSpitz. <- interval_format(  
+    "Insgesamt" = 0000:99999,
+    "wenig"     = 0000:1000,  
+    "mittel"    = 1000:2000,  
+    "viel"      = 2000:99999)
+
+# Und auch hier gucken wir uns das Ergebnis an
+dfMeinDatensatz |> frequencies(income, formats = list(income = fmtEinkommenSpitz.))
+
+################################################################################
+# NUTS3 Regionen
+################################################################################
+
+# Vielleicht glauben Sie, dass ich mit dieser Aufgabe scherze, aber weit gefehlt!
+# Wenn Sie dieses Format erstellen, kann Sie so schnell nichts mehr schocken, was
+# das angeht.
+fmtNUTS3. <- discrete_format(
+    "Deutschland"                                        = 01001:16077,
+    " Schleswig-Holstein"                                = 01001:01062,
+    "   Flensburg, Stadt"                                = 01001,
+    "   Kiel, Landeshauptstadt"                          = 01002,
+    "   Lübeck, Hansestadt"                              = 01003,
+    "   Neumünster, Stadt"                               = 01004,
+    "   Dithmarschen, Landkreis"                         = 01051,
+    "   Herzogtum Lauenburg, Landkreis"                  = 01053,
+    "   Nordfriesland, Landkreis"                        = 01054,
+    "   Ostholstein, Landkreis"                          = 01055,
+    "   Pinneberg, Landkreis"                            = 01056,
+    "   Plön, Landkreis"                                 = 01057,
+    "   Rendsburg-Eckernförde, Landkreis"                = 01058,
+    "   Schleswig-Flensburg, Landkreis"                  = 01059,
+    "   Segeberg, Landkreis"                             = 01060,
+    "   Steinburg, Landkreis"                            = 01061,
+    "   Stormarn, Landkreis"                             = 01062,
+    " Hamburg"                                           = 02000,
+    "   Hamburg, Freie und Hansestadt"                   = 02000,
+    " Niedersachsen"                                     = 03101:03462,
+    "   Statistische Region Braunschweig"                = 03101:03158,
+    "     Braunschweig, Stadt"                           = 03101,
+    "     Salzgitter, Stadt"                             = 03102,
+    "     Wolfsburg, Stadt"                              = 03103,
+    "     Gifhorn, Landkreis"                            = 03151,
+    "     Goslar, Landkreis"                             = 03153,
+    "     Göttingen, Landkreis"                          = 03159,
+    "     Helmstedt, Landkreis"                          = 03154,
+    "     Northeim, Landkreis"                           = 03155,
+    "     Peine, Landkreis"                              = 03157,
+    "     Wolfenbüttel, Landkreis"                       = 03158,
+    "   Statistische Region Hannover"                    = 03241:03257,
+    "     Region Hannover"                               = 03241,
+    "     Diepholz, Landkreis"                           = 03251,
+    "     Hameln-Pyrmont, Landkreis"                     = 03252,
+    "     Hildesheim, Landkreis"                         = 03254,
+    "     Holzminden, Landkreis"                         = 03255,
+    "     Nienburg (Weser), Landkreis"                   = 03256,
+    "     Schaumburg, Landkreis"                         = 03257,
+    "   Statistische Region Lüneburg"                    = 03351:03361,
+    "     Celle, Landkreis"                              = 03351,
+    "     Cuxhaven, Landkreis"                           = 03352,
+    "     Harburg, Landkreis"                            = 03353,
+    "     Lüchow-Dannenberg, Landkreis"                  = 03354,
+    "     Lüneburg, Landkreis"                           = 03355,
+    "     Osterholz, Landkreis"                          = 03356,
+    "     Rotenburg (Wümme), Landkreis"                  = 03357,
+    "     Heidekreis, Landkreis"                         = 03358,
+    "     Stade, Landkreis"                              = 03359,
+    "     Uelzen, Landkreis"                             = 03360,
+    "     Verden, Landkreis"                             = 03361,
+    "   Statistische Region Weser-Ems"                   = 03401:03462,
+    "     Delmenhorst, Stadt"                            = 03401,
+    "     Emden, Stadt"                                  = 03402,
+    "     Oldenburg (Oldenb), Stadt"                     = 03403,
+    "     Osnabrück, Stadt"                              = 03404,
+    "     Wilhelmshaven, Stadt"                          = 03405,
+    "     Ammerland, Landkreis"                          = 03451,
+    "     Aurich, Landkreis"                             = 03452,
+    "     Cloppenburg, Landkreis"                        = 03453,
+    "     Emsland, Landkreis"                            = 03454,
+    "     Friesland, Landkreis"                          = 03455,
+    "     Grafschaft Bentheim, Landkreis"                = 03456,
+    "     Leer, Landkreis"                               = 03457,
+    "     Oldenburg, Landkreis"                          = 03458,
+    "     Osnabrück, Landkreis"                          = 03459,
+    "     Vechta, Landkreis"                             = 03460,
+    "     Wesermarsch, Landkreis"                        = 03461,
+    "     Wittmund, Landkreis"                           = 03462,
+    " Bremen"                                            = 04011:04012,
+    "   Bremen, Stadt"                                   = 04011,
+    "   Bremerhaven, Stadt"                              = 04012,
+    " Nordrhein-Westfalen"                               = 05111:05978,
+    "   Regierungsbezirk Düsseldorf"                     = 05111:05166,
+    "     Düsseldorf, Stadt"                             = 05111,
+    "     Duisburg, Stadt"                               = 05112,
+    "     Essen, Stadt"                                  = 05113,
+    "     Krefeld, Stadt"                                = 05114,
+    "     Mönchengladbach, Stadt"                        = 05116,
+    "     Mülheim an der Ruhr, Stadt"                    = 05117,
+    "     Oberhausen, Stadt"                             = 05119,
+    "     Remscheid, Stadt"                              = 05120,
+    "     Solingen, Stadt"                               = 05122,
+    "     Wuppertal, Stadt"                              = 05124,
+    "     Kleve, Kreis"                                  = 05154,
+    "     Mettmann, Kreis"                               = 05158,
+    "     Rhein-Kreis Neuss"                             = 05162,
+    "     Viersen, Kreis"                                = 05166,
+    "     Wesel, Kreis"                                  = 05170,
+    "   Regierungsbezirk Köln"                           = 05314:05382,
+    "     Bonn, Stadt"                                   = 05314,
+    "     Köln, Stadt"                                   = 05315,
+    "     Leverkusen, Stadt"                             = 05316,
+    "     Städteregion Aachen"                           = 05334,
+    "     Düren, Kreis"                                  = 05358,
+    "     Rhein-Erft-Kreis"                              = 05362,
+    "     Euskirchen, Kreis"                             = 05366,
+    "     Heinsberg, Kreis"                              = 05370,
+    "     Oberbergischer Kreis"                          = 05374,
+    "     Rheinisch-Bergischer Kreis"                    = 05378,
+    "     Rhein-Sieg-Kreis"                              = 05382,
+    "   Regierungsbezirk Münster"                        = 05512:05570,
+    "     Bottrop, Stadt"                                = 05512,
+    "     Gelsenkirchen, Stadt"                          = 05513,
+    "     Münster, Stadt"                                = 05515,
+    "     Borken, Kreis"                                 = 05554,
+    "     Coesfeld, Kreis"                               = 05558,
+    "     Recklinghausen, Kreis"                         = 05562,
+    "     Steinfurt, Kreis"                              = 05566,
+    "     Warendorf, Kreis"                              = 05570,
+    "   Regierungsbezirk Detmold"                        = 05711:05774,
+    "     Bielefeld, Stadt"                              = 05711,
+    "     Gütersloh, Kreis"                              = 05754,
+    "     Herford, Kreis"                                = 05758,
+    "     Höxter, Kreis"                                 = 05762,
+    "     Lippe, Kreis"                                  = 05766,
+    "     Minden-Lübbecke, Kreis"                        = 05770,
+    "     Paderborn, Kreis"                              = 05774,
+    "   Regierungsbezirk Arnsberg"                       = 05911:05978,
+    "     Bochum, Stadt"                                 = 05911,
+    "     Dortmund, Stadt"                               = 05913,
+    "     Hagen, Stadt"                                  = 05914,
+    "     Hamm, Stadt"                                   = 05915,
+    "     Herne, Stadt"                                  = 05916,
+    "     Ennepe-Ruhr-Kreis"                             = 05954,
+    "     Hochsauerlandkreis"                            = 05958,
+    "     Märkischer Kreis"                              = 05962,
+    "     Olpe, Kreis"                                   = 05966,
+    "     Siegen-Wittgenstein, Kreis"                    = 05970,
+    "     Soest, Kreis"                                  = 05974,
+    "     Unna, Kreis"                                   = 05978,
+    " Hessen"                                            = 06411:06636,
+    "   Regierungsbezirk Darmstadt"                      = 06411:06440,
+    "     Darmstadt, Stadt"                              = 06411,
+    "     Frankfurt am Main, Stadt"                      = 06412,
+    "     Offenbach am Main, Stadt"                      = 06413,
+    "     Wiesbaden, Landeshauptstadt"                   = 06414,
+    "     Bergstraße, Landkreis"                         = 06431,
+    "     Darmstadt-Dieburg, Landkreis"                  = 06432,
+    "     Groß-Gerau, Landkreis"                         = 06433,
+    "     Hochtaunuskreis"                               = 06434,
+    "     Main-Kinzig-Kreis"                             = 06435,
+    "     Main-Taunus-Kreis"                             = 06436,
+    "     Odenwaldkreis"                                 = 06437,
+    "     Offenbach, Landkreis"                          = 06438,
+    "     Rheingau-Taunus-Kreis"                         = 06439,
+    "     Wetteraukreis"                                 = 06440,
+    "   Regierungsbezirk Gießen"                         = 06531:06535,
+    "     Gießen, Landkreis"                             = 06531,
+    "     Lahn-Dill-Kreis"                               = 06532,
+    "     Limburg-Weilburg, Landkreis"                   = 06533,
+    "     Marburg-Biedenkopf, Landkreis"                 = 06534,
+    "     Vogelsbergkreis"                               = 06535,
+    "   Regierungsbezirk Kassel"                         = 06611:06636,
+    "     Kassel, Stadt"                                 = 06611,
+    "     Fulda, Landkreis"                              = 06631,
+    "     Hersfeld-Rotenburg, Landkreis"                 = 06632,
+    "     Kassel, Landkreis"                             = 06633,
+    "     Schwalm-Eder-Kreis"                            = 06634,
+    "     Waldeck-Frankenberg, Landkreis"                = 06635,
+    "     Werra-Meißner-Kreis"                           = 06636,
+    " Rheinland-Pfalz"                                   = 07111:07340,
+    "   Ehemaliger Regierungsbezirk Koblenz"             = 07111:07143,
+    "     Koblenz, Stadt"                                = 07111,
+    "     Ahrweiler, Landkreis"                          = 07131,
+    "     Altenkirchen (Westerwald), Landkreis"          = 07132,
+    "     Bad Kreuznach, Landkreis"                      = 07133,
+    "     Birkenfeld, Landkreis"                         = 07134,
+    "     Cochem-Zell, Landkreis"                        = 07135,
+    "     Mayen-Koblenz, Landkreis"                      = 07137,
+    "     Neuwied, Landkreis"                            = 07138,
+    "     Rhein-Hunsrück-Kreis"                          = 07140,
+    "     Rhein-Lahn-Kreis"                              = 07141,
+    "     Westerwaldkreis"                               = 07143,
+    "   Ehemaliger Regierungsbezirk Trier"               = 07211:07235,
+    "     Trier, Stadt"                                  = 07211,
+    "     Bernkastel-Wittlich, Landkreis"                = 07231,
+    "     Eifelkreis Bitburg-Prüm"                       = 07232,
+    "     Vulkaneifel, Landkreis"                        = 07233,
+    "     Trier-Saarburg, Landkreis"                     = 07235,
+    "   Ehemaliger Regierungsbezirk Rheinhessen-Pfalz"   = 07311:07340,
+    "     Frankenthal (Pfalz), Stadt"                    = 07311,
+    "     Kaiserslautern, Stadt"                         = 07312,
+    "     Landau in der Pfalz, Stadt"                    = 07313,
+    "     Ludwigshafen am Rhein, Stadt"                  = 07314,
+    "     Mainz, Stadt"                                  = 07315,
+    "     Neustadt an der Weinstraße, Stadt"             = 07316,
+    "     Pirmasens, Stadt"                              = 07317,
+    "     Speyer, Stadt"                                 = 07318,
+    "     Worms, Stadt"                                  = 07319,
+    "     Zweibrücken, Stadt"                            = 07320,
+    "     Alzey-Worms, Landkreis"                        = 07331,
+    "     Bad Dürkheim, Landkreis"                       = 07332,
+    "     Donnersbergkreis"                              = 07333,
+    "     Germersheim, Landkreis"                        = 07334,
+    "     Kaiserslautern, Landkreis"                     = 07335,
+    "     Kusel, Landkreis"                              = 07336,
+    "     Südliche Weinstraße, Landkreis"                = 07337,
+    "     Rhein-Pfalz-Kreis"                             = 07338,
+    "     Mainz-Bingen, Landkreis"                       = 07339,
+    "     Südwestpfalz, Landkreis"                       = 07340,
+    " Baden-Württemberg"                                 = 08111:08437,
+    "   Regierungsbezirk Stuttgart"                      = 08111:08136,
+    "     Stuttgart, Stadtkreis"                         = 08111,
+    "     Böblingen, Landkreis"                          = 08115,
+    "     Esslingen, Landkreis"                          = 08116,
+    "     Göppingen, Landkreis"                          = 08117,
+    "     Ludwigsburg, Landkreis"                        = 08118,
+    "     Rems-Murr-Kreis"                               = 08119,
+    "     Heilbronn, Stadtkreis"                         = 08121,
+    "     Heilbronn, Landkreis"                          = 08125,
+    "     Hohenlohekreis"                                = 08126,
+    "     Schwäbisch Hall, Landkreis"                    = 08127,
+    "     Main-Tauber-Kreis"                             = 08128,
+    "     Heidenheim, Landkreis"                         = 08135,
+    "     Ostalbkreis"                                   = 08136,
+    "   Regierungsbezirk Karlsruhe"                      = 08211:08237,
+    "     Baden-Baden, Stadtkreis"                       = 08211,
+    "     Karlsruhe, Stadtkreis"                         = 08212,
+    "     Karlsruhe, Landkreis"                          = 08215,
+    "     Rastatt, Landkreis"                            = 08216,
+    "     Heidelberg, Stadtkreis"                        = 08221,
+    "     Mannheim, Stadtkreis"                          = 08222,
+    "     Neckar-Odenwald-Kreis"                         = 08225,
+    "     Rhein-Neckar-Kreis"                            = 08226,
+    "     Pforzheim, Stadtkreis"                         = 08231,
+    "     Calw, Landkreis"                               = 08235,
+    "     Enzkreis"                                      = 08236,
+    "     Freudenstadt, Landkreis"                       = 08237,
+    "   Regierungsbezirk Freiburg"                       = 08311:08337,
+    "     Freiburg im Breisgau, Stadtkreis"              = 08311,
+    "     Breisgau-Hochschwarzwald, Landkreis"           = 08315,
+    "     Emmendingen, Landkreis"                        = 08316,
+    "     Ortenaukreis"                                  = 08317,
+    "     Rottweil, Landkreis"                           = 08325,
+    "     Schwarzwald-Baar-Kreis"                        = 08326,
+    "     Tuttlingen, Landkreis"                         = 08327,
+    "     Konstanz, Landkreis"                           = 08335,
+    "     Lörrach, Landkreis"                            = 08336,
+    "     Waldshut, Landkreis"                           = 08337,
+    "   Regierungsbezirk Tübingen"                       = 08411:08437,
+    "     Reutlingen, Landkreis"                         = 08415,
+    "     Tübingen, Landkreis"                           = 08416,
+    "     Zollernalbkreis"                               = 08417,
+    "     Ulm, Stadtkreis"                               = 08421,
+    "     Alb-Donau-Kreis"                               = 08425,
+    "     Biberach, Landkreis"                           = 08426,
+    "     Bodenseekreis"                                 = 08435,
+    "     Ravensburg, Landkreis"                         = 08436,
+    "     Sigmaringen, Landkreis"                        = 08437,
+    " Bayern"                                            = 09161:09780,
+    "   Regierungsbezirk Oberbayern"                     = 09161:09190,
+    "     Ingolstadt, Stadt"                             = 09161,
+    "     München, Landeshauptstadt"                     = 09162,
+    "     Rosenheim, Stadt"                              = 09163,
+    "     Altötting, Landkreis"                          = 09171,
+    "     Berchtesgadener Land, Landkreis"               = 09172,
+    "     Bad Tölz-Wolfratshausen, Landkreis"            = 09173,
+    "     Dachau, Landkreis"                             = 09174,
+    "     Ebersberg, Landkreis"                          = 09175,
+    "     Eichstätt, Landkreis"                          = 09176,
+    "     Erding, Landkreis"                             = 09177,
+    "     Freising, Landkreis"                           = 09178,
+    "     Fürstenfeldbruck, Landkreis"                   = 09179,
+    "     Garmisch-Partenkirchen, Landkreis"             = 09180,
+    "     Landsberg am Lech, Landkreis"                  = 09181,
+    "     Miesbach, Landkreis"                           = 09182,
+    "     Mühldorf a.Inn, Landkreis"                     = 09183,
+    "     München, Landkreis"                            = 09184,
+    "     Neuburg-Schrobenhausen, Landkreis"             = 09185,
+    "     Pfaffenhofen a.d.Ilm, Landkreis"               = 09186,
+    "     Rosenheim, Landkreis"                          = 09187,
+    "     Starnberg, Landkreis"                          = 09188,
+    "     Traunstein, Landkreis"                         = 09189,
+    "     Weilheim-Schongau, Landkreis"                  = 09190,
+    "   Regierungsbezirk Niederbayern"                   = 09261:09279,
+    "     Landshut, Stadt"                               = 09261,
+    "     Passau, Stadt"                                 = 09262,
+    "     Straubing, Stadt"                              = 09263,
+    "     Deggendorf, Landkreis"                         = 09271,
+    "     Freyung-Grafenau, Landkreis"                   = 09272,
+    "     Kelheim, Landkreis"                            = 09273,
+    "     Landshut, Landkreis"                           = 09274,
+    "     Passau, Landkreis"                             = 09275,
+    "     Regen, Landkreis"                              = 09276,
+    "     Rottal-Inn, Landkreis"                         = 09277,
+    "     Straubing-Bogen, Landkreis"                    = 09278,
+    "     Dingolfing-Landau, Landkreis"                  = 09279,
+    "   Regierungsbezirk Oberpfalz"                      = 09361:09377,
+    "     Amberg, Stadt"                                 = 09361,
+    "     Regensburg, Stadt"                             = 09362,
+    "     Weiden i.d.OPf., Stadt"                        = 09363,
+    "     Amberg-Sulzbach, Landkreis"                    = 09371,
+    "     Cham, Landkreis"                               = 09372,
+    "     Neumarkt i.d.OPf., Landkreis"                  = 09373,
+    "     Neustadt a.d.Waldnaab, Landkreis"              = 09374,
+    "     Regensburg, Landkreis"                         = 09375,
+    "     Schwandorf, Landkreis"                         = 09376,
+    "     Tirschenreuth, Landkreis"                      = 09377,
+    "   Regierungsbezirk Oberfranken"                    = 09461:09479,
+    "     Bamberg, Stadt"                                = 09461,
+    "     Bayreuth, Stadt"                               = 09462,
+    "     Coburg, Stadt"                                 = 09463,
+    "     Hof, Stadt"                                    = 09464,
+    "     Bamberg, Landkreis"                            = 09471,
+    "     Bayreuth, Landkreis"                           = 09472,
+    "     Coburg, Landkreis"                             = 09473,
+    "     Forchheim, Landkreis"                          = 09474,
+    "     Hof, Landkreis"                                = 09475,
+    "     Kronach, Landkreis"                            = 09476,
+    "     Kulmbach, Landkreis"                           = 09477,
+    "     Lichtenfels, Landkreis"                        = 09478,
+    "     Wunsiedel i.Fichtelgebirge, Landkreis"         = 09479,
+    "   Regierungsbezirk Mittelfranken"                  = 09561:09577,
+    "     Ansbach, Stadt"                                = 09561,
+    "     Erlangen, Stadt"                               = 09562,
+    "     Fürth, Stadt"                                  = 09563,
+    "     Nürnberg, Stadt"                               = 09564,
+    "     Schwabach, Stadt"                              = 09565,
+    "     Ansbach, Landkreis"                            = 09571,
+    "     Erlangen-Höchstadt, Landkreis"                 = 09572,
+    "     Fürth, Landkreis"                              = 09573,
+    "     Nürnberger Land, Landkreis"                    = 09574,
+    "     Neustadt a.d.Aisch-Bad Windsheim, Landkreis"   = 09575,
+    "     Roth, Landkreis"                               = 09576,
+    "     Weißenburg-Gunzenhausen, Landkreis"            = 09577,
+    "   Regierungsbezirk Unterfranken"                   = 09661:09679,
+    "     Aschaffenburg, Stadt"                          = 09661,
+    "     Schweinfurt, Stadt"                            = 09662,
+    "     Würzburg, Stadt"                               = 09663,
+    "     Aschaffenburg, Landkreis"                      = 09671,
+    "     Bad Kissingen, Landkreis"                      = 09672,
+    "     Rhön-Grabfeld, Landkreis"                      = 09673,
+    "     Haßberge, Landkreis"                           = 09674,
+    "     Kitzingen, Landkreis"                          = 09675,
+    "     Miltenberg, Landkreis"                         = 09676,
+    "     Main-Spessart, Landkreis"                      = 09677,
+    "     Schweinfurt, Landkreis"                        = 09678,
+    "     Würzburg, Landkreis"                           = 09679,
+    "   Regierungsbezirk Schwaben"                       = 09761:09780,
+    "     Augsburg, Stadt"                               = 09761,
+    "     Kaufbeuren, Stadt"                             = 09762,
+    "     Kempten (Allgäu), Stadt"                       = 09763,
+    "     Memmingen, Stadt"                              = 09764,
+    "     Aichach-Friedberg, Landkreis"                  = 09771,
+    "     Augsburg, Landkreis"                           = 09772,
+    "     Dillingen a.d.Donau, Landkreis"                = 09773,
+    "     Günzburg, Landkreis"                           = 09774,
+    "     Neu-Ulm, Landkreis"                            = 09775,
+    "     Lindau (Bodensee), Landkreis"                  = 09776,
+    "     Ostallgäu, Landkreis"                          = 09777,
+    "     Unterallgäu, Landkreis"                        = 09778,
+    "     Donau-Ries, Landkreis"                         = 09779,
+    "     Oberallgäu, Landkreis"                         = 09780,
+    " Saarland"                                          = 10041:10046,
+    "   Regionalverband Saarbrücken"                     = 10041,
+    "   Merzig-Wadern, Landkreis"                        = 10042,
+    "   Neunkirchen, Landkreis"                          = 10043,
+    "   Saarlouis, Landkreis"                            = 10044,
+    "   Saarpfalz-Kreis"                                 = 10045,
+    "   St. Wendel, Landkreis"                           = 10046,
+    " Berlin"                                            = 11000,
+    "   Berlin, Stadt"                                   = 11000,
+    " Brandenburg"                                       = 12051:12073,
+    "   Brandenburg an der Havel, Stadt"                 = 12051,
+    "   Cottbus, Stadt"                                  = 12052,
+    "   Frankfurt (Oder), Stadt"                         = 12053,
+    "   Potsdam, Stadt"                                  = 12054,
+    "   Barnim, Landkreis"                               = 12060,
+    "   Dahme-Spreewald, Landkreis"                      = 12061,
+    "   Elbe-Elster, Landkreis"                          = 12062,
+    "   Havelland, Landkreis"                            = 12063,
+    "   Märkisch-Oderland, Landkreis"                    = 12064,
+    "   Oberhavel, Landkreis"                            = 12065,
+    "   Oberspreewald-Lausitz, Landkreis"                = 12066,
+    "   Oder-Spree, Landkreis"                           = 12067,
+    "   Ostprignitz-Ruppin, Landkreis"                   = 12068,
+    "   Potsdam-Mittelmark, Landkreis"                   = 12069,
+    "   Prignitz, Landkreis"                             = 12070,
+    "   Spree-Neiße, Landkreis"                          = 12071,
+    "   Teltow-Fläming, Landkreis"                       = 12072,
+    "   Uckermark, Landkreis"                            = 12073,
+    " Mecklenburg-Vorpommern"                            = 13003:13076,
+    "   Rostock, Hansestadt"                             = 13003,
+    "   Schwerin, Landeshauptstadt"                      = 13004,
+    "   Mecklenburgische Seenplatte, Landkreis"          = 13071,
+    "   Rostock, Landkreis"                              = 13072,
+    "   Vorpommern-Rügen, Landkreis"                     = 13073,
+    "   Nordwestmecklenburg, Landkreis"                  = 13074,
+    "   Vorpommern-Greifswald, Landkreis"                = 13075,
+    "   Ludwigslust-Parchim, Landkreis"                  = 13076,
+    " Sachsen"                                           = 14511:14730,
+    "   Direktionsbezirk Chemnitz"                       = 14511:14524,
+    "     Chemnitz, Stadt"                               = 14511,
+    "     Erzgebirgskreis"                               = 14521,
+    "     Mittelsachsen, Landkreis"                      = 14522,
+    "     Vogtlandkreis"                                 = 14523,
+    "     Zwickau, Landkreis"                            = 14524,
+    "   Direktionsbezirk Dresden"                        = 14612:14626,
+    "     Dresden, Stadt"                                = 14612,
+    "     Bautzen, Landkreis"                            = 14625,
+    "     Görlitz, Landkreis"                            = 14626,
+    "     Meißen, Landkreis"                             = 14627,
+    "     Sächsische Schweiz-Osterzgebirge, Landkreis"   = 14628,
+    "   Direktionsbezirk Leipzig"                        = 14713:14730,
+    "     Leipzig, Stadt"                                = 14713,
+    "     Leipzig, Landkreis"                            = 14729,
+    "     Nordsachsen, Landkreis"                        = 14730,
+    " Sachsen-Anhalt"                                    = 15001:15091,
+    "   Dessau-Roßlau, Stadt"                            = 15001,
+    "   Halle (Saale), Stadt"                            = 15002,
+    "   Magdeburg, Landeshauptstadt"                     = 15003,
+    "   Altmarkkreis Salzwedel"                          = 15081,
+    "   Anhalt-Bitterfeld, Landkreis"                    = 15082,
+    "   Börde, Landkreis"                                = 15083,
+    "   Burgenlandkreis"                                 = 15084,
+    "   Harz, Landkreis"                                 = 15085,
+    "   Jerichower Land, Landkreis"                      = 15086,
+    "   Mansfeld-Südharz, Landkreis"                     = 15087,
+    "   Saalekreis"                                      = 15088,
+    "   Salzlandkreis"                                   = 15089,
+    "   Stendal, Landkreis"                              = 15090,
+    "   Wittenberg, Landkreis"                           = 15091,
+    " Thüringen"                                         = 16051:16077,
+    "   Erfurt, Stadt"                                   = 16051,
+    "   Gera, Stadt"                                     = 16052,
+    "   Jena, Stadt"                                     = 16053,
+    "   Suhl, Stadt"                                     = 16054,
+    "   Weimar, Stadt"                                   = 16055,
+    "   Eichsfeld, Landkreis"                            = 16061,
+    "   Nordhausen, Landkreis"                           = 16062,
+    "   Wartburgkreis"                                   = 16063,
+    "   Unstrut-Hainich-Kreis"                           = 16064,
+    "   Kyffhäuserkreis"                                 = 16065,
+    "   Schmalkalden-Meiningen, Landkreis"               = 16066,
+    "   Gotha, Landkreis"                                = 16067,
+    "   Sömmerda, Landkreis"                             = 16068,
+    "   Hildburghausen, Landkreis"                       = 16069,
+    "   Ilm-Kreis"                                       = 16070,
+    "   Weimarer Land, Landkreis"                        = 16071,
+    "   Sonneberg, Landkreis"                            = 16072,
+    "   Saalfeld-Rudolstadt, Landkreis"                  = 16073,
+    "   Saale-Holzland-Kreis"                            = 16074,
+    "   Saale-Orla-Kreis"                                = 16075,
+    "   Greiz, Landkreis"                                = 16076,
+    "   Altenburger Land, Landkreis"                     = 16077)
+
+# Und auch hier gucken wir uns das Ergebnis an
+dfMeinDatensatz |> frequencies(NUTS3, formats = list(NUTS3 = fmtNUTS3.))
+```
+:::
+::::
+:::
+
+<!-- ####################################################################### -->
+<!-- # Zusätzlich                                                            -->
+<!-- ####################################################################### -->
+
+::: {.callout-note}
+# Bleiben Sie gedanklich flexibel
+
+:::: {.columns}
+::: {.column width="73%"}
+<br>
+
+R ist ein Programm mit manigfaltigen Fähigkeiten, aber muss man wirklich immer versuchen für alles ein Programm zu schreiben? Ich bin der Meinung: Nö! Manchmal muss man einfach pragmatisch rangehen und sich etwas mit anderen Mitteln zusammenhacken. Was ich beispielsweise für die letzte hier gestellte Aufgabe gemacht habe: Einfach aus dem Internet eine Excel-Aufstellung der Schlüssel herunterladen, Schlüssel und Texte dann in der benötigten Form verketten und in R einfügen, fertig.
+
+Das funktioniert immer dann gut, wenn die Aufgabe nicht wiederkehrend ist und nur einfache Handgriffe erfordert. Ein Schlaumeier würde jetzt sagen, dass das doch aber auch in drei Zeilen Code gelöst ist, aber wenn ich manuell genauso schnell oder gar schneller bin und den Code danach sowieso wegwerfe, wo ist dann der Sinn? Seien Sie daher clever und zeigen manchmal auch der Codeschreiberei den Vogel.
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="25%"}
+![](../../Logo/clever.png)
+:::
+::::
+:::
+
+<!-- ####################################################################### -->
+<!-- # Abschluss                                                             -->
+<!-- ####################################################################### -->
+
+## Abschließen
++-------------------+----------+
+| Lektion           | cH8nhDzS |
++-------------------+----------+
+| Übung             | 44eSBY2y |
++-------------------+----------+

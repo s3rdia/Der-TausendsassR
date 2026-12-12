@@ -1,0 +1,83 @@
+# Leerzeichen entfernen {.unnumbered}
+
+Um Wörter abzutrennen sind Leerzeichen schon eine feine Sachen, aber wenn Sie unsichtbar am Anfang oder Ende eines Textes stehen, dann können Sie einen auch schon mal zur Verzweiflung bringen. Denn: `"Text " != "Text" != " Text"`. Beim Vergleich von Texten kommt es nun mal auf jedes Zeichen an. Genauso problematisch können auch zwei oder mehr aufeinander folgende Leerzeichen sein. Schauen wir uns daher mal eine [Funktion](https://s3rdia.github.io/qol/reference/remove_blanks.html) an, die uns in all diesen Fällen weiterhilft.
+
+<!-- ####################################################################### -->
+<!-- # Theorie                                                               -->
+<!-- ####################################################################### -->
+
+## Theorie
+
+::: {.callout-note}
+# Codeaufbau
+
+```{r, eval = FALSE}
+<Data Frame>[["<Variable>"]] <- <Data Frame> |>
+    remove_blanks(<Variable>,
+                  which = "all"/"leading"/"trailing"/"trim"/"normalize")
+
+# Oder innerhalb von "compute."
+<Data Frame> <- <Data Frame> |>
+    compute.(<Variable> = remove_blanks(<Variable>,
+                                        which = "all"/"leading"/"trailing"/"trim"/"normalize"))
+```
+:::
+
+::: {.callout-tip}
+# Beispiel
+
+```{r, eval = FALSE}
+dfMeinDatensatz <- data.frame(Leer = " This  is  a  test ")
+
+# Für verschiedene Szenarien gibt es verschiedene Möglichkeiten Leerzeichen zu
+# entfernen. Die Standardeinstellung entfernt generell alle Leerzeichen
+dfMeinDatensatz[["all"]]       <- dfMeinDatensatz |> remove_blanks(Leer)
+
+# "leading" entfernt führende Leerzeichen
+dfMeinDatensatz[["leading"]]   <- dfMeinDatensatz |> remove_blanks(Leer, which = "leading")
+
+# "trailing" entfernt Leerzeichen am Ende
+dfMeinDatensatz[["trailing"]]  <- dfMeinDatensatz |> remove_blanks(Leer, which = "trailing")
+
+# "trim" entfernt sowohl führende Leerzeichen, als auch solche am Ende
+dfMeinDatensatz[["trim"]]      <- dfMeinDatensatz |> remove_blanks(Leer, which = "trim")
+
+# "normalize" verhält sich wie "trim" mit dem Zusatz, dass alle mehrfach aufeinander
+# folgenden Leerzeichen zu einem einzigen umgewandelt werden.
+dfMeinDatensatz[["normalize"]] <- dfMeinDatensatz |> remove_blanks(Leer, which = "normalize")
+```
+:::
+
+<!-- ####################################################################### -->
+<!-- # Praxis                                                                -->
+<!-- ####################################################################### -->
+
+## Praxis
+
+::: {.callout-warning}
+# Übung
+
+:::: {.columns}
+::: {.column width="25%"}
+![](../../Logo/challenge2.png)
+:::
+::: {.column width="2%"}
+:::
+::: {.column width="73%"}
+<br>
+
+Das ging auch wieder schnell. Dann mal weg mit den Leerzeichen!
+:::
+::::
+:::
+
+<!-- ####################################################################### -->
+<!-- # Abschluss                                                             -->
+<!-- ####################################################################### -->
+
+## Abschließen
++-------------------+----------+
+| Lektion           | Y5rC9Inl |
++-------------------+----------+
+| Übung             | 6N8praa0 |
++-------------------+----------+
