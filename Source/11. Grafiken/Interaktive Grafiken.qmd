@@ -1,4 +1,4 @@
-# Interatkive Grafiken {.unnumbered}
+# Interaktive Grafiken {.unnumbered}
 
 Kommen wir zu einer der unspektakulärsten Lektionen der gesamten Unterlage. Warum fragen Sie sich? Nun, weil wir im Grunde nur lernen, wie wir einen Schalter von FALSE auf TRUE setzen, mehr ist nicht nötig, um aus einer statischen eine interaktive Grafik zu machen. Die benötigte Option versteckt sich in der [Ausgabefunktion](https://github.com/s3rdia/qol/blob/graphics/docs/reference/graphic_output.md). Schauen wir es uns an.
 
