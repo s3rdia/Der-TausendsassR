@@ -215,9 +215,9 @@ Zu guter Letzt können auch ganze [Rechenoperationen](Rechenoperationen.qmd), wi
 # Codeaufbau
 ```{r, eval = FALSE}
 <Data Frame> <- <Data Frame> |>
-         if.(<Bedingung>, <Variable> = <Rechnung> + - * / ` ^ %% %/% () <Rechnung>, ...) |>
-    else_if.(<Bedingung>, <Variable> = <Rechnung> + - * / ` ^ %% %/% () <Rechnung>, ...) |>
-    else.   (             <Variable> = <Rechnung> + - * / ` ^ %% %/% () <Rechnung>, ...)
+         if.(<Bedingung>, <Variable> = <Rechnung> + - * / ** ^ %% %/% () <Rechnung>, ...) |>
+    else_if.(<Bedingung>, <Variable> = <Rechnung> + - * / ** ^ %% %/% () <Rechnung>, ...) |>
+    else.   (             <Variable> = <Rechnung> + - * / ** ^ %% %/% () <Rechnung>, ...)
 ```
 :::
 

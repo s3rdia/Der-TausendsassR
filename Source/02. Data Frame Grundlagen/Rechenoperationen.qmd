@@ -26,7 +26,7 @@ dfMeinDatensatz[["Variable4"]]  <- dfMeinDatensatz[["Variable1"]]  +  dfMeinDate
 dfMeinDatensatz[["Variable5"]]  <- dfMeinDatensatz[["Variable1"]]  -  dfMeinDatensatz[["Variable2"]]
 dfMeinDatensatz[["Variable6"]]  <- dfMeinDatensatz[["Variable1"]]  *  dfMeinDatensatz[["Variable2"]]
 dfMeinDatensatz[["Variable7"]]  <- dfMeinDatensatz[["Variable1"]]  /  dfMeinDatensatz[["Variable2"]]
-dfMeinDatensatz[["Variable8"]]  <- dfMeinDatensatz[["Variable1"]] `  dfMeinDatensatz[["Variable2"]]
+dfMeinDatensatz[["Variable8"]]  <- dfMeinDatensatz[["Variable1"]] **  dfMeinDatensatz[["Variable2"]]
 dfMeinDatensatz[["Variable9"]]  <- dfMeinDatensatz[["Variable1"]]  ^  dfMeinDatensatz[["Variable2"]]
 dfMeinDatensatz[["Variable10"]] <- dfMeinDatensatz[["Variable1"]] %%  dfMeinDatensatz[["Variable2"]]
 dfMeinDatensatz[["Variable11"]] <- dfMeinDatensatz[["Variable2"]] %/% dfMeinDatensatz[["Variable1"]]
@@ -60,8 +60,8 @@ Die sperrige base R Variante kann auch hier mit der [compute.](https://s3rdia.gi
 # Codeaufbau
 ```{r, eval = FALSE}
 <Data Frame> <- <Data Frame> |>
-    compute.(<Variable> = <Rechnung> + - * / ` ^ %% %/% () <Rechnung>,
-             <Variable> = <Rechnung> + - * / ` ^ %% %/% () <Rechnung>,
+    compute.(<Variable> = <Rechnung> + - * / ** ^ %% %/% () <Rechnung>,
+             <Variable> = <Rechnung> + - * / ** ^ %% %/% () <Rechnung>,
              ...)
 ```
 :::

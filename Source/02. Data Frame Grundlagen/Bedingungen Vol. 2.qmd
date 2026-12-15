@@ -168,10 +168,10 @@ Auch dieser Befehl ist in der Lage ganze [Rechenoperationen](Rechenoperationen.q
 # Codeaufbau
 ```{r, eval = FALSE}
 <Data Frame>[["<Variable>"]] <- <Data Frame> |>
-    ifelse_multi.(' <Bedingung> ' = <Rechnung> + - * / ` ^ %% %/% () <Rechnung>,
-                  ' <Bedingung> ' = <Rechnung> + - * / ` ^ %% %/% () <Rechnung>,
+    ifelse_multi.(' <Bedingung> ' = <Rechnung> + - * / ** ^ %% %/% () <Rechnung>,
+                  ' <Bedingung> ' = <Rechnung> + - * / ** ^ %% %/% () <Rechnung>,
                   ...,
-                  else.           = <Rechnung> + - * / ` ^ %% %/% () <Rechnung>)
+                  else.           = <Rechnung> + - * / ** ^ %% %/% () <Rechnung>)
 ```
 :::
 
