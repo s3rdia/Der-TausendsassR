@@ -30,7 +30,7 @@ Variablen sind beim Programmieren nicht gleich Variablen. Man kann sie anhand vi
 PFAD_MIT_DATEN <- libname("C:/MeinPfad/")
 JAHR           <- 2025
 
-MeinDatensatz[["Jahr"]] <- JAHR
+dfMeinDatensatz[["Jahr"]] <- JAHR
 ```
 
 ### Datensätze
@@ -63,9 +63,9 @@ Dieses Vorgehen ist z.B. bei der Identifizierung von Fehlerquellen hilfreich. Si
 Lesbarkeit und Verständlichkeit des Codes werden schlagartig erhöht, wenn man Merkmale sprechend benennt. So wird z.B. aus:
 
 ```{r, eval = FALSE}
-Daten[["Erwerb"]] <- Daten[["TPERWERBSTYP"]]
+dfMeinDatensatz[["Erwerb"]] <- dfMeinDatensatz[["TPERWERBSTYP"]]
     
-Daten <- Daten |> 
+dfMeinDatensatz <- dfMeinDatensatz |> 
     if.(Erwerb == 3,                                              Erwerb = 4) |> 
     if.(Erwerb == 4 & (EL0200P== 01 | EL0100P== 1 | EL0900P== 1), Erwerb = 3) |> 
     if.(Erwerb == 4 & (EL0200P== 02 | EL0102P %in% c(01,02)),     Erwerb = 5)
@@ -74,9 +74,9 @@ Daten <- Daten |>
 folgendes:
 
 ```{r, eval = FALSE}
-Daten[["Erwerb"]] <- Daten[["OErwerbstyp"]]
+dfMeinDatensatz[["Erwerb"]] <- dfMeinDatensatz[["OErwerbstyp"]]
     
-Daten <- Daten |> 
+dfMeinDatensatz <- dfMeinDatensatz |> 
     if.(Erwerb == 3,                                                                      Erwerb = 4) |> 
     if.(Erwerb == 4 & (OGrundKeineSuche == 01 | OArbeitsuche == 1 | OGerneArbeiten == 1), Erwerb = 3) |> 
     if.(Erwerb == 4 & (OGrundKeineSuche == 02 | OArbeitGefunden %in% c(01,02)),           Erwerb = 5)
