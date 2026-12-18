@@ -51,14 +51,14 @@ dfMeinDatensatz |>
 :::: {.columns}
 ::: {.column width="73%"}
 ```{r, eval = FALSE}
-TestDaten <- dummy_data(1000)
+dfMeinDatensatz <- dummy_data(1000)
 
 fmtGeschlecht. <- discrete_format(
 "Insgesamt" = 1:2,
 "Männer" = 1,
 "Frauen" = 2)
 
-TestDaten |>
+dfMeinDatensatz |>
 if.(state == 5 & age >= 15 & age < 65) |>
 any_table(rows = "sex",
 columns = "year",
@@ -116,12 +116,12 @@ dfMeinDatensatz |>
 :::: {.columns}
 ::: {.column width="73%"}
 ```{r, eval = FALSE}
-TestDaten <- dummy_data(1000)
+dfMeinDatensatz <- dummy_data(1000)
 fmtGeschlecht. <- discrete_format(
     "Insgesamt" = 1:2,
     "Männer"    = 1,
     "Frauen"    = 2)
-TestDaten |>
+dfMeinDatensatz |>
     if.(state == 5 & age >= 15 & age < 65) |>
     any_table(rows       = "sex",
               columns    = "year",
@@ -179,14 +179,14 @@ dfMeinDatensatz |>
 :::: {.columns}
 ::: {.column width="73%"}
 ```{r, eval = FALSE}
-TestDaten <- dummy_data(1000)
+dfMeinDatensatz <- dummy_data(1000)
 
 fmtGeschlecht. <- discrete_format(
     "Insgesamt" = 1:2,
         "Männer"    = 1,
   "Frauen"    = 2)
 
-TestDaten |>
+dfMeinDatensatz |>
     	if.(state == 5 & age >= 15 & age < 65) |>
   any_table(rows        = "sex",
        columns     = "year",
