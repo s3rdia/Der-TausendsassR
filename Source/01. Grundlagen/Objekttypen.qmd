@@ -9,8 +9,8 @@ Die weiteren Kapitel beschäftigen sich ausführlicher mit dem Objetktypen für 
 # data.frame()
 
 ```{r, eval = FALSE}
-MeineDaten <- data.frame(var1 = c(1, 2, 3),
-                         var2 = c("a", "b", "c"))
+dfMeineDaten <- data.frame(var1 = c(1, 2, 3),
+                           var2 = c("a", "b", "c"))
 ```
 :::
 

@@ -117,7 +117,7 @@ Der Pipe Operator ermöglicht es, Funktionen in einer chronologischen Abfolge au
 # Beispiel
 
 ```{r, eval = FALSE}
-MeinDatensatz <- dummy_data() |>
+dfMeinDatensatz <- dummy_data() |>
     if.(age < 18) |> 
     frequencies(state)
 ```

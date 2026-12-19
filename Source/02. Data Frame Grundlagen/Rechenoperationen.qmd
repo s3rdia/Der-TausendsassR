@@ -136,10 +136,10 @@ dfBauernhof[["NTiere"]]      <- dfBauernhof |> row_calculation("freq",   Hühner
 ::: {.column width="73%"}
 <br>
 
-Nehmen Sie den Beispieldatensatz von oben und...
+Nehmen Sie den Beispieldatensatz von oben und ...
 
-1. ...berechnen Sie den Hackfleisch-Quotienten (mit Schweinen und Kühen).
-2. ...berechnen Sie die Summe aller Tiere in der Basis-Variante. Was fällt Ihnen auf?
+1. ... berechnen Sie den Hackfleisch-Quotienten (mit Schweinen und Kühen).
+2. ... berechnen Sie die Summe aller Tiere in der Basis-Variante. Was fällt Ihnen auf?
 
 Erstellen Sie sich auch gerne einen eigenen Beispieldatensatz und rechnen darin herum.
 
@@ -157,13 +157,13 @@ dfBauernhof <- data.frame(Stall    = 1:10,
                           Katzen   = sample(1:10, 10))
 ```
 
-Es darf ausschließlich base R verwendet werden. Berechnen Sie für jede Zeile...
+Es darf ausschließlich base R verwendet werden. Berechnen Sie für jede Zeile ...
 
-1. ...die Anzahl der Tierarten.
-2. ...den Mittelwert, wobei die Hilfsfunktion `mean` nicht erlaubt ist.
-3. ...das Minimum und Maximum, wobei die Hilfsfunktionen `min` und `max` nicht erlaubt sind.
-4. ...den Median, wobei die Hilfsfunktion `median` nicht erlaubt ist.
-5. ...den Modus, wobei die Hilfsfunktion `mode` nicht erlaubt ist.
+1. ... die Anzahl der Tierarten.
+2. ... den Mittelwert, wobei die Hilfsfunktion `mean` nicht erlaubt ist.
+3. ... das Minimum und Maximum, wobei die Hilfsfunktionen `min` und `max` nicht erlaubt sind.
+4. ... den Median, wobei die Hilfsfunktion `median` nicht erlaubt ist.
+5. ... den Modus, wobei die Hilfsfunktion `mode` nicht erlaubt ist.
 :::
 ::::
 :::

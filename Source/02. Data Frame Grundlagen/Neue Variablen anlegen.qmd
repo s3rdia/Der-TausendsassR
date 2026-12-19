@@ -5,7 +5,7 @@ Um in einem Data Frame eine Variable zu erstellen, braucht es erstmal keinen eig
 1. zwei eckigen Klammern `[[` auf, dem neu anzulegenden Variablennamen in Anführungszeichen, und abschließend zwei mal eckige Klammer zu `]]`.
 2. einem Dollar Zeichen `$` und dem neu anzulegenden Variablennamen.
 
-Welche Variante genutzt wird ist Geschmacksache. In dieser Unterlage wird auf Variante 1 zurückgegriffen, da sie den Vorteil bietet, Prozesse an bestimmten Stellen einfacher automatisieren bzw. verallgemeinern zu können, da man Merkmalsnamen einfach als Text ansprechen kann.
+Welche Variante genutzt wird ist Geschmacksache. In dieser Unterlage wird auf Variante 1 zurückgegriffen, da sie den Vorteil bietet, Prozesse an bestimmten Stellen einfacher [automatisieren](../12. Automatisierung/Automatisierung.qmd) bzw. verallgemeinern zu können, da man Merkmalsnamen einfach als Text ansprechen kann.
 
 <!-- ####################################################################### -->
 <!-- # Theorie                                                               -->
