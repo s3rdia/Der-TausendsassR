@@ -1329,7 +1329,7 @@ document.addEventListener("DOMContentLoaded", function() {
 <span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Normalerweise müssten wir uns in jeder Bedingung wiederholen</span></span>
 <span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>dfMeinDatensatz[[<span class="st">"AltersGrFrau"</span>]] <span class="ot">&lt;-</span> dfMeinDatensatz <span class="sc">|&gt;</span></span>
-<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>    <span class="fu">ifelse_multi</span>(<span class="st">' sex == 2 and age &lt; 18       '</span> <span class="ot">=</span> <span class="st">"unter 18"</span>,</span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>    <span class="fu">ifelse_multi</span>(<span class="st">' sex == 2 and       age &lt; 18 '</span> <span class="ot">=</span> <span class="st">"unter 18"</span>,</span>
 <span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>                 <span class="st">' sex == 2 and 18 &lt;= age &lt; 25 '</span> <span class="ot">=</span> <span class="st">"18 bis unter 25"</span>,</span>
 <span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>                 <span class="st">' sex == 2 and 25 &lt;= age &lt; 50 '</span> <span class="ot">=</span> <span class="st">"25 bis unter 50"</span>,</span>
 <span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>                 <span class="st">' sex == 2 and 50 &lt;= age &lt; 65 '</span> <span class="ot">=</span> <span class="st">"50 bis unter 65"</span>,</span>
@@ -1341,7 +1341,7 @@ document.addEventListener("DOMContentLoaded", function() {
 <span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a><span class="co"># Bedingung fallen.</span></span>
 <span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a>dfMeinDatensatz[[<span class="st">"AltersGrFrau2"</span>]] <span class="ot">&lt;-</span> dfMeinDatensatz <span class="sc">|&gt;</span></span>
 <span id="cb6-16"><a href="#cb6-16" aria-hidden="true" tabindex="-1"></a>    <span class="fu">ifelse_multi</span>(<span class="at">do_if =</span> <span class="st">' sex == 2 '</span>,</span>
-<span id="cb6-17"><a href="#cb6-17" aria-hidden="true" tabindex="-1"></a>                     <span class="st">' age &lt; 18       '</span> <span class="ot">=</span> <span class="st">"unter 18"</span>,</span>
+<span id="cb6-17"><a href="#cb6-17" aria-hidden="true" tabindex="-1"></a>                     <span class="st">'       age &lt; 18 '</span> <span class="ot">=</span> <span class="st">"unter 18"</span>,</span>
 <span id="cb6-18"><a href="#cb6-18" aria-hidden="true" tabindex="-1"></a>                     <span class="st">' 18 &lt;= age &lt; 25 '</span> <span class="ot">=</span> <span class="st">"18 bis unter 25"</span>,</span>
 <span id="cb6-19"><a href="#cb6-19" aria-hidden="true" tabindex="-1"></a>                     <span class="st">' 25 &lt;= age &lt; 50 '</span> <span class="ot">=</span> <span class="st">"25 bis unter 50"</span>,</span>
 <span id="cb6-20"><a href="#cb6-20" aria-hidden="true" tabindex="-1"></a>                     <span class="st">' 50 &lt;= age &lt; 65 '</span> <span class="ot">=</span> <span class="st">"50 bis unter 65"</span>,</span>
@@ -1373,14 +1373,14 @@ document.addEventListener("DOMContentLoaded", function() {
 </div><div class="column" style="width:73%;">
 <p><br></p>
 <p>Manchmal muss man sich das Leben gar nicht so kompliziert machen, daher probieren wir uns hier einfach an denselben Aufgaben, wie zuvor:</p>
-<p>Erstellen Sie auf Basis des Spieldatensatzes eine neue Variable…</p>
+<p>Erstellen Sie auf Basis des <a href="../../Source/02. Data Frame Grundlagen/Spieldaten erstellen.html">Spieldatensatzes</a> eine neue Variable, …</p>
 <ul>
-<li>…, in der Einkommensklassen (als numerische Werte) auf Basis des spitzen Einkommens (income) gebildet werden. Die Einkommensklassen sollen den bereits vorhandenen (income_class) entsprechen.</li>
-<li>…, mit der sich die erste Person in jedem Haushalt herausfiltern lässt. Die erste Person soll den Wert 1 erhalten, alle anderen den Wert 0.</li>
-<li>…, mit der sich die erste Person in jedem Haushalt herausfiltern lässt. Die erste Person in den westdeutschen Bundesländern (state &lt; 11) soll den Wert 1 erhalten und in den ostdeutschen (state &gt;= 11) den Wert 2, alle anderen den Wert 0.</li>
-<li>…, mit der sich Personen herausfiltern lassen, die unter 15 Jahre oder 65 und mehr Jahre alt sind.</li>
-<li>…, mit der sich Personen herausfiltern lassen, die unter 15 Jahre oder 65 und mehr Jahre alt sind. Frauen dieser beiden Altersgruppen sollen den Wert 1 und Männer den Wert 2 erhalten.</li>
-<li>…, in der folgende Alterskategorien zusammengefasst werden: unter 18, 18 bis unter 25, 25 bis unter 35, 35 bis unter 55, 55 bis unter 65 sowie 65 und mehr. Für Männer sollen die Kategorien die Werte 1-6 erhalten, für Frauen 7-12.</li>
+<li>… in der Einkommensklassen (als numerische Werte) auf Basis des spitzen Einkommens (income) gebildet werden. Die Einkommensklassen sollen den bereits vorhandenen (income_class) entsprechen.</li>
+<li>… mit der sich die erste Person in jedem Haushalt herausfiltern lässt. Die erste Person soll den Wert 1 erhalten, alle anderen den Wert 0.</li>
+<li>… mit der sich die erste Person in jedem Haushalt herausfiltern lässt. Die erste Person in den westdeutschen Bundesländern (state &lt; 11) soll den Wert 1 erhalten und in den ostdeutschen (state &gt;= 11) den Wert 2, alle anderen den Wert 0.</li>
+<li>… mit der sich Personen herausfiltern lassen, die unter 15 Jahre oder 65 und mehr Jahre alt sind.</li>
+<li>… mit der sich Personen herausfiltern lassen, die unter 15 Jahre oder 65 und mehr Jahre alt sind. Frauen dieser beiden Altersgruppen sollen den Wert 1 und Männer den Wert 2 erhalten.</li>
+<li>… in der folgende Alterskategorien zusammengefasst werden: unter 18, 18 bis unter 25, 25 bis unter 35, 35 bis unter 55, 55 bis unter 65 sowie 65 und mehr. Für Männer sollen die Kategorien die Werte 1-6 erhalten, für Frauen 7-12.</li>
 </ul>
 </div>
 </div>
@@ -1483,7 +1483,7 @@ document.addEventListener("DOMContentLoaded", function() {
 <span id="cb7-75"><a href="#cb7-75" aria-hidden="true" tabindex="-1"></a><span class="co"># an, einmal, ob die Variable die erste Person richtig identifiziert und anschließend</span></span>
 <span id="cb7-76"><a href="#cb7-76" aria-hidden="true" tabindex="-1"></a><span class="co"># ob die unterschiedlichen Schlüssel auch korrekt zu den Bundesländern zugeordnet sind.</span></span>
 <span id="cb7-77"><a href="#cb7-77" aria-hidden="true" tabindex="-1"></a>dfMeinDatensatz <span class="sc">|&gt;</span> <span class="fu">crosstabs</span>(first_person, ErstePerson)</span>
-<span id="cb7-78"><a href="#cb7-78" aria-hidden="true" tabindex="-1"></a>dfMeinDatensatz <span class="sc">|&gt;</span> <span class="fu">crosstabs</span>(state, ErstePerson)</span>
+<span id="cb7-78"><a href="#cb7-78" aria-hidden="true" tabindex="-1"></a>dfMeinDatensatz <span class="sc">|&gt;</span> <span class="fu">crosstabs</span>(state,        ErstePerson)</span>
 <span id="cb7-79"><a href="#cb7-79" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb7-80"><a href="#cb7-80" aria-hidden="true" tabindex="-1"></a><span class="do">################################################################################</span></span>
 <span id="cb7-81"><a href="#cb7-81" aria-hidden="true" tabindex="-1"></a><span class="co"># Personen im Alter von unter 15 oder 65 und mehr Jahren</span></span>
@@ -1497,7 +1497,7 @@ document.addEventListener("DOMContentLoaded", function() {
 <span id="cb7-89"><a href="#cb7-89" aria-hidden="true" tabindex="-1"></a>                   <span class="st">' age == .              '</span> <span class="ot">=</span> <span class="cn">NA</span>,</span>
 <span id="cb7-90"><a href="#cb7-90" aria-hidden="true" tabindex="-1"></a>                   <span class="at">else.                     =</span> <span class="dv">0</span>)</span>
 <span id="cb7-91"><a href="#cb7-91" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-92"><a href="#cb7-92" aria-hidden="true" tabindex="-1"></a><span class="co"># Anschließend wieder das Ergebnis sichten.</span></span>
+<span id="cb7-92"><a href="#cb7-92" aria-hidden="true" tabindex="-1"></a><span class="co"># Anschließend wieder das Ergebnis sichten</span></span>
 <span id="cb7-93"><a href="#cb7-93" aria-hidden="true" tabindex="-1"></a>dfMeinDatensatz <span class="sc">|&gt;</span> <span class="fu">crosstabs</span>(age, Alter)</span>
 <span id="cb7-94"><a href="#cb7-94" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb7-95"><a href="#cb7-95" aria-hidden="true" tabindex="-1"></a><span class="do">################################################################################</span></span>
@@ -1507,7 +1507,7 @@ document.addEventListener("DOMContentLoaded", function() {
 <span id="cb7-99"><a href="#cb7-99" aria-hidden="true" tabindex="-1"></a><span class="co"># In dieser Aufgabe müssen wir UND und ODER gleichzeitig benutzen, was dazu führt,</span></span>
 <span id="cb7-100"><a href="#cb7-100" aria-hidden="true" tabindex="-1"></a><span class="co"># dass wir zwingend Klammern nutzen müssen, damit auch die gewollte Logik ausgeführt</span></span>
 <span id="cb7-101"><a href="#cb7-101" aria-hidden="true" tabindex="-1"></a><span class="co"># wird.</span></span>
-<span id="cb7-102"><a href="#cb7-102" aria-hidden="true" tabindex="-1"></a><span class="co"># Hier wurde direkt noch eine weitere else_if. Bedingung ergänzt, für den Fall,</span></span>
+<span id="cb7-102"><a href="#cb7-102" aria-hidden="true" tabindex="-1"></a><span class="co"># Hier wurde direkt noch eine weitere else if Bedingung ergänzt, für den Fall,</span></span>
 <span id="cb7-103"><a href="#cb7-103" aria-hidden="true" tabindex="-1"></a><span class="co"># dass die Geschlechterangabe nicht vorhanden ist. Diese Fälle würden ansonsten</span></span>
 <span id="cb7-104"><a href="#cb7-104" aria-hidden="true" tabindex="-1"></a><span class="co"># in der 0 landen.</span></span>
 <span id="cb7-105"><a href="#cb7-105" aria-hidden="true" tabindex="-1"></a>dfMeinDatensatz[[<span class="st">"Alter"</span>]] <span class="ot">&lt;-</span> dfMeinDatensatz <span class="sc">|&gt;</span> </span>

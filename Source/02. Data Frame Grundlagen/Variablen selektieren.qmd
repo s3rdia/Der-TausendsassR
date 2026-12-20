@@ -124,7 +124,8 @@ Behalten und entfernen Sie selber Variablen aus unterschiedlichen Datensätzen. 
 
 :::: {.columns}
 ::: {.column width="73%"}
-\
+<br>
+
 Wenn Sie sich fragen, wann man was benutzen sollte, dann ist die klare Antwort: Kommt darauf an.
 
 Oft nutzt man den Weg, mit dem man weniger Schreibarbeit hat, es kann sich aber auch lohnen darüber nachzudenken, mit welchem Weg man sein Programm lesbarer gestaltet. Beispielsweise kann es sinnvoller sein anfänglich mit [keep](https://s3rdia.github.io/qol/reference/keep_dropp.html) zu arbeiten, um besser zu dokumentieren, mit welchen Variablen gearbeitet wird.\

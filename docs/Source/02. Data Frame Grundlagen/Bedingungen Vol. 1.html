@@ -1430,14 +1430,14 @@ Insgesamt signalisiert solch ein Block, dass etwas zusammenhängt. Es werden als
 </div><div class="column" style="width:73%;">
 <p><br></p>
 <p>Probieren wir doch mal aus, was man alles mit Bedingungen machen kann:</p>
-<p>Erstellen Sie auf Basis des Spieldatensatzes eine neue Variable…</p>
+<p>Erstellen Sie auf Basis des Spieldatensatzes eine neue Variable, …</p>
 <ul>
-<li>…, in der folgende Alterskategorien abgebildet werden: unter 18, 18 bis unter 25, 25 bis unter 35, 35 bis unter 55, 55 bis unter 65 sowie 65 und mehr.</li>
-<li>…, in der Einkommensklassen (als numerische Werte) auf Basis des spitzen Einkommens (income) gebildet werden. Die Einkommensklassen sollen den bereits vorhandenen (income_class) entsprechen.</li>
-<li>…, mit der sich die erste Person in jedem Haushalt herausfiltern lässt. Die erste Person soll den Wert 1 erhalten, alle anderen den Wert 0.</li>
-<li>…, mit der sich die erste Person in jedem Haushalt herausfiltern lässt. Die erste Person in den westdeutschen Bundesländern (state &lt; 11) soll den Wert 1 erhalten und in den ostdeutschen (state &gt;= 11) den Wert 2, alle anderen den Wert 0.</li>
-<li>…, mit der sich Personen herausfiltern lassen, die unter 15 Jahre oder 65 und mehr Jahre alt sind.</li>
-<li>…, mit der sich Personen herausfiltern lassen, die unter 15 Jahre oder 65 und mehr Jahre alt sind. Frauen dieser beiden Altersgruppen sollen den Wert 1 und Männer den Wert 2 erhalten.</li>
+<li>… in der folgende Alterskategorien abgebildet werden: unter 18, 18 bis unter 25, 25 bis unter 35, 35 bis unter 55, 55 bis unter 65 sowie 65 und mehr.</li>
+<li>… in der Einkommensklassen (als numerische Werte) auf Basis des spitzen Einkommens (income) gebildet werden. Die Einkommensklassen sollen den bereits vorhandenen (income_class) entsprechen.</li>
+<li>… mit der sich die erste Person in jedem Haushalt herausfiltern lässt. Die erste Person soll den Wert 1 erhalten, alle anderen den Wert 0.</li>
+<li>… mit der sich die erste Person in jedem Haushalt herausfiltern lässt. Die erste Person in den westdeutschen Bundesländern (state &lt; 11) soll den Wert 1 erhalten und in den ostdeutschen (state &gt;= 11) den Wert 2, alle anderen den Wert 0.</li>
+<li>… mit der sich Personen herausfiltern lassen, die unter 15 Jahre oder 65 und mehr Jahre alt sind.</li>
+<li>… mit der sich Personen herausfiltern lassen, die unter 15 Jahre oder 65 und mehr Jahre alt sind. Frauen dieser beiden Altersgruppen sollen den Wert 1 und Männer den Wert 2 erhalten.</li>
 </ul>
 <p>Herausforderungen:</p>
 <ol type="1">
@@ -1500,7 +1500,7 @@ Insgesamt signalisiert solch ein Block, dass etwas zusammenhängt. Es werden als
 <span id="cb13-28"><a href="#cb13-28" aria-hidden="true" tabindex="-1"></a>dfMeinDatensatz <span class="sc">|&gt;</span> <span class="fu">View</span>()</span>
 <span id="cb13-29"><a href="#cb13-29" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb13-30"><a href="#cb13-30" aria-hidden="true" tabindex="-1"></a><span class="co"># Für unseren Fall können wir aber auch über eine einfache Häufigkeit die einzigartigen</span></span>
-<span id="cb13-31"><a href="#cb13-31" aria-hidden="true" tabindex="-1"></a><span class="co"># Werte sichtbar machen</span></span>
+<span id="cb13-31"><a href="#cb13-31" aria-hidden="true" tabindex="-1"></a><span class="co"># Werte sichtbar machen.</span></span>
 <span id="cb13-32"><a href="#cb13-32" aria-hidden="true" tabindex="-1"></a>dfMeinDatensatz <span class="sc">|&gt;</span> <span class="fu">frequencies</span>(income_class)</span>
 <span id="cb13-33"><a href="#cb13-33" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb13-34"><a href="#cb13-34" aria-hidden="true" tabindex="-1"></a><span class="co"># Oder wir lassen uns alternativ die einzigartigen Werte über eine base R Funktion anzeigen.</span></span>
@@ -1584,7 +1584,7 @@ Insgesamt signalisiert solch ein Block, dass etwas zusammenhängt. Es werden als
 <span id="cb13-112"><a href="#cb13-112" aria-hidden="true" tabindex="-1"></a>      <span class="fu">if.</span>(age <span class="sc">&lt;</span> <span class="dv">15</span> <span class="sc">|</span> age <span class="sc">&gt;=</span> <span class="dv">65</span>, <span class="at">Alter =</span> <span class="dv">1</span>) <span class="sc">|&gt;</span> </span>
 <span id="cb13-113"><a href="#cb13-113" aria-hidden="true" tabindex="-1"></a>    <span class="fu">else.</span>(                      <span class="at">Alter =</span> <span class="dv">0</span>)</span>
 <span id="cb13-114"><a href="#cb13-114" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb13-115"><a href="#cb13-115" aria-hidden="true" tabindex="-1"></a><span class="co"># Anschließend wieder das Ergebnis sichten.</span></span>
+<span id="cb13-115"><a href="#cb13-115" aria-hidden="true" tabindex="-1"></a><span class="co"># Anschließend wieder das Ergebnis sichten</span></span>
 <span id="cb13-116"><a href="#cb13-116" aria-hidden="true" tabindex="-1"></a>dfJungUndAlt <span class="sc">|&gt;</span> <span class="fu">crosstabs</span>(age, Alter)</span>
 <span id="cb13-117"><a href="#cb13-117" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb13-118"><a href="#cb13-118" aria-hidden="true" tabindex="-1"></a><span class="do">################################################################################</span></span>
@@ -2013,7 +2013,7 @@ Insgesamt signalisiert solch ein Block, dass etwas zusammenhängt. Es werden als
 </div><div class="column" style="width:2%;">
 
 </div><div class="column" style="width:73%;">
-<p><br> Die Funktion <a href="https://s3rdia.github.io/qol/reference/retain.html">mark_case()</a> ist genau dafür da, die <a href="../../Source/03. Data Frame Fortgeschrittene/Erste und letzte Fälle markieren.html">ersten und letzten Fällezu markieren</a>.</p>
+<p><br> Die Funktion <a href="https://s3rdia.github.io/qol/reference/retain.html">mark_case</a> ist genau dafür da, die <a href="../../Source/03. Data Frame Fortgeschrittene/Erste und letzte Fälle markieren.html">ersten und letzten Fällezu markieren</a>.</p>
 </div>
 </div>
 </div>

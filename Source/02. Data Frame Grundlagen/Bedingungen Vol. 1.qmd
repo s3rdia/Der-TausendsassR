@@ -257,14 +257,14 @@ dfRechnung <- dfMeinDatensatz |>
 
 Probieren wir doch mal aus, was man alles mit Bedingungen machen kann:
 
-Erstellen Sie auf Basis des Spieldatensatzes eine neue Variable...
+Erstellen Sie auf Basis des Spieldatensatzes eine neue Variable, ...
 
-* ..., in der folgende Alterskategorien abgebildet werden: unter 18, 18 bis unter 25, 25 bis unter 35, 35 bis unter 55, 55 bis unter 65 sowie 65 und mehr.
-* ..., in der Einkommensklassen (als numerische Werte) auf Basis des spitzen Einkommens (income) gebildet werden. Die Einkommensklassen sollen den bereits vorhandenen (income_class) entsprechen.
-* ..., mit der sich die erste Person in jedem Haushalt herausfiltern lässt. Die erste Person soll den Wert 1 erhalten, alle anderen den Wert 0.
-* ..., mit der sich die erste Person in jedem Haushalt herausfiltern lässt. Die erste Person in den westdeutschen Bundesländern (state < 11) soll den Wert 1 erhalten und in den ostdeutschen (state >= 11) den Wert 2, alle anderen den Wert 0.
-* ..., mit der sich Personen herausfiltern lassen, die unter 15 Jahre oder 65 und mehr Jahre alt sind.
-* ..., mit der sich Personen herausfiltern lassen, die unter 15 Jahre oder 65 und mehr Jahre alt sind. Frauen dieser beiden Altersgruppen sollen den Wert 1 und Männer den Wert 2 erhalten.
+* ... in der folgende Alterskategorien abgebildet werden: unter 18, 18 bis unter 25, 25 bis unter 35, 35 bis unter 55, 55 bis unter 65 sowie 65 und mehr.
+* ... in der Einkommensklassen (als numerische Werte) auf Basis des spitzen Einkommens (income) gebildet werden. Die Einkommensklassen sollen den bereits vorhandenen (income_class) entsprechen.
+* ... mit der sich die erste Person in jedem Haushalt herausfiltern lässt. Die erste Person soll den Wert 1 erhalten, alle anderen den Wert 0.
+* ... mit der sich die erste Person in jedem Haushalt herausfiltern lässt. Die erste Person in den westdeutschen Bundesländern (state < 11) soll den Wert 1 erhalten und in den ostdeutschen (state >= 11) den Wert 2, alle anderen den Wert 0.
+* ... mit der sich Personen herausfiltern lassen, die unter 15 Jahre oder 65 und mehr Jahre alt sind.
+* ... mit der sich Personen herausfiltern lassen, die unter 15 Jahre oder 65 und mehr Jahre alt sind. Frauen dieser beiden Altersgruppen sollen den Wert 1 und Männer den Wert 2 erhalten.
 
 Herausforderungen:
 
@@ -319,7 +319,7 @@ dfAlterKat |> crosstabs(age, Alter)
 dfMeinDatensatz |> View()
 
 # Für unseren Fall können wir aber auch über eine einfache Häufigkeit die einzigartigen
-# Werte sichtbar machen
+# Werte sichtbar machen.
 dfMeinDatensatz |> frequencies(income_class)
 
 # Oder wir lassen uns alternativ die einzigartigen Werte über eine base R Funktion anzeigen.
@@ -403,7 +403,7 @@ dfJungUndAlt <- dfMeinDatensatz |>
       if.(age < 15 | age >= 65, Alter = 1) |> 
     else.(                      Alter = 0)
 
-# Anschließend wieder das Ergebnis sichten.
+# Anschließend wieder das Ergebnis sichten
 dfJungUndAlt |> crosstabs(age, Alter)
 
 ################################################################################
@@ -747,7 +747,7 @@ Irgendwie müsste man doch Fälle markieren können. Der erste und letzte Fall s
 :::
 ::: {.column width="73%"}
 <br>
-Die Funktion [mark_case()](https://s3rdia.github.io/qol/reference/retain.html) ist genau dafür da, die [ersten und letzten Fällezu markieren](../03. Data Frame Fortgeschrittene/Erste und letzte Fälle markieren.qmd).
+Die Funktion [mark_case](https://s3rdia.github.io/qol/reference/retain.html) ist genau dafür da, die [ersten und letzten Fällezu markieren](../03. Data Frame Fortgeschrittene/Erste und letzte Fälle markieren.qmd).
 :::
 ::::
 :::

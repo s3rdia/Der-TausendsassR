@@ -1,6 +1,6 @@
 # Spieldaten erstellen {.unnumbered}
 
-Um nicht immer wieder selber [Spieldatensätze](https://s3rdia.github.io/qol/reference/dummy_data.html) erstellen oder Originaldaten einlesen zu müssen, kann man auch einen Spieldatensatz per Funktion erzeugen. Dabei kann man einstellen, wie viele Fälle generiert werden sollen. Man erhält ein paar Variablen, wie z.B. Haushaltsnummern, Regionen, Alter, Geschlecht, Einkommen, Hochrechnungsfaktoren und noch weitere.
+Um nicht immer wieder selber [Spieldatensätze](https://s3rdia.github.io/qol/reference/dummy_data.html) erstellen oder [Originaldaten einlesen](../09. Daten einlesen und exportieren/Daten importieren.qmd) zu müssen, kann man auch einen Spieldatensatz per Funktion erzeugen. Dabei kann man einstellen, wie viele Fälle generiert werden sollen. Man erhält ein paar Variablen, wie z.B. Haushaltsnummern, Regionen, Alter, Geschlecht, Einkommen, Hochrechnungsfaktoren und noch weitere.
 
 Der Datensatz weist in den unterschiedlichen Merkmalen verschiedene [Verteilungsmuster](../07. Einfache Tabellen/Verteilungen.qmd) auf. Auch unterschiedliche Variablenkombinationen führen zu unterschiedlichen Verteilungen. Wie man sich selber mit einfachen Mitteln einen besseren Überblick über die Daten verschaffen kann, wird in den Kapiteln zu [einfachen Häufigkeiten](../07. Einfache Tabellen/Einfache Häufigkeiten1.qmd) und [Kreuztabellen](../07. Einfache Tabellen/Kreuztabellen1.qmd) gezeigt. [Komplexere Tabelle](../08. Individuelle Tabellen/Individuelle Tabellen.qmd) werden dann noch mal in einem eigenständigen Kapitel behandelt.
 

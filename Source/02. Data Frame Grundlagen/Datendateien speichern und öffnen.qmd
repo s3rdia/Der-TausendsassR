@@ -40,7 +40,7 @@ dfMeinDatensatz <- dummy_data(100)
 
 # Datei abspeichern. Wir nehmen hier den temporären Pfad zur Hilfe, damit die
 # Beispiele stets lauffähig sind. Setzen Sie hier aber gerne in Anführungszeichen
-# einen beliebigen, Ihnen zur Verfügung stehenden Pfad ein.
+# einen beliebigen, Ihnen zur Verfügung stehenden Pfad ein (z.B. "C:/MeineDaten/Unterordner").
 dfMeinDatensatz |> save_file(path  = tempdir(),
                              file  = "DummyDaten.fst",
                              where = age < 18)
