@@ -56,11 +56,11 @@ vekGanzZufällig <- round_values(vekZufall)
 
 Zufallszahlen schön und gut, aber wie kommen die jetzt in einen Datensatz rein? Hier sind Sie gefragt. Öffnen sie den [Spieldatensatz](../02. Data Frame Grundlagen/Spieldaten erstellen.qmd) und generieren Sie eine ...
 
-* ...Zufallsvariable von 0 bis 1, die für jeden Fall denselben Wert aufweist.
-* ...Zufallsvariable von 0 bis 1, die für jeden Fall einen anderen Zufallswert aufweist.
-* ...ganzzahlige Zufallsvariable von 1 bis 9, die für jeden Fall einen anderen Zufallswert aufweist.
-* ...Zufallsvariable von -10 bis +10, die für jeden Fall in einem Haushalt identisch ist.
-* ...ganzzahlige Zufallsvariable von 1 bis 16, die für jeden Fall in einem Bundesland identisch ist.
+* ... Zufallsvariable von 0 bis 1, die für jeden Fall denselben Wert aufweist.
+* ... Zufallsvariable von 0 bis 1, die für jeden Fall einen anderen Zufallswert aufweist.
+* ... ganzzahlige Zufallsvariable von 1 bis 9, die für jeden Fall einen anderen Zufallswert aufweist.
+* ... Zufallsvariable von -10 bis +10, die für jeden Fall in einem Haushalt identisch ist.
+* ... ganzzahlige Zufallsvariable von 1 bis 16, die für jeden Fall in einem Bundesland identisch ist.
 :::
 ::::
 :::

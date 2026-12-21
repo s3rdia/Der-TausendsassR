@@ -13,7 +13,8 @@ Der Export von Daten ist recht schnell erklärt: Man nehme einen Datensatz, gebe
 
 ```{r, eval = FALSE}
 <Data Frame> |> export_data(outfile   = "<Dateipfad>",
-                            var_names = <TRUE/FALSE>)
+                            var_names = <TRUE/FALSE>,
+                            header    = c("<Text>", "<Text>", ...))
 ```
 :::
 
@@ -27,7 +28,7 @@ dfMeinDatensatz <- dummy_data(100)
 # die entsprechende Dateiendung an.
 # Hinweis: Zum Testen werden alle Dateien im temporären Pfad gespeichert. Normalerweise
 #          würden Sie natürlich eines Ihrer echten Verzeichnisse angeben. Probieren
-#          Sie es ruhig mal aus.
+#          Sie es ruhig mal aus (z.B. "C:/MeineDaten/Unterordner").
 dfMeinDatensatz |> export_data(file.path(tempdir(), "MeineDaten.csv"))
 
 # Bei Excel-Dateien funktioniert es genauso
@@ -37,6 +38,17 @@ dfMeinDatensatz |> export_data(file.path(tempdir(), "MeineDaten.xlsx"))
 # dieses Verhalten einfach deaktivieren.
 dfMeinDatensatz |> export_data(file.path(tempdir(), "MeineDaten.csv"),
                                var_names = FALSE)
+
+# Beim Export von CSV-Dateien können wir zusätzlich noch einen indivduellen Kopf
+# hinzufügen für die gesamte Datei hinzufügen. Dies kann ein einzelner String oder
+# ein ganzer Vektor sein, der dann zu einem mehrzeiligen Kopf zusammengesetzt wird.
+dfMeinDatensatz |> export_data(file.path(tempdir(), "MeineDaten.csv"),
+                               header = "Mit Kopf")
+
+dfMeinDatensatz |> export_data(file.path(tempdir(), "MeineDaten.csv"),
+                               header = c("Mit Kopf",
+                                          "und;gleich;mehreren;Zeilen",
+                                          "wie;Sie;es;gerade;benötigen")
 ```
 :::
 

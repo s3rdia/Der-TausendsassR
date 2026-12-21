@@ -43,7 +43,7 @@ export_multi(lstMeineDaten, tempdir(),
 
 # Nun prüfen wir mit libname, ob unser Export-Pfad existiert. Tragen Sie übrigens
 # gerne oben und unten statt "tempdir()" einen Pfad ein, auf den Sie leichter zugreifen
-# können.
+# können (z.B. "C:/MeineDaten/Unterordner").
 PfadTemp <- libname(tempdir())
 
 # Wurde der Pfad gefunden, erhalten wir eine entsprechende Meldung. Jetzt erfassen

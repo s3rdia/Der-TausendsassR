@@ -93,9 +93,9 @@ for (Variable in vekVariablen){
 ::: {.column width="73%"}
 <br>
 
-Dann nehmen Sie mal den Spieldatensatz zur Hand und versuchen sich an folgenden Aufgaben. Es gilt für jede Aufgabe folgende Bedingung: Es darf kein Variablenname ausgeschrieben werden.
+Dann nehmen Sie mal den [Spieldatensatz](../02. Data Frame Grundlagen/Spieldaten erstellen.qmd) zur Hand und versuchen sich an folgenden Aufgaben. Es gilt für jede Aufgabe folgende Bedingung: Es darf kein Variablenname ausgeschrieben werden.
 
-Speichern Sie die Variablennamen des Spieldatensatzes in einen Vektor und ...
+Speichern Sie die Variablennamen des [Spieldatensatzes](../02. Data Frame Grundlagen/Spieldaten erstellen.qmd) in einen Vektor und ...
 
 1. ... belassen Sie anschließend nur die Variablen in dem Vektor, die auf "id" enden.
 2. ... belassen Sie anschließend nur die Variablen in dem Vektor, die einen Unterstrich enthalten. Werfen Sie auf dieser Basis alle Variablen aus dem Datensatz, die keinen Unterstrich enthalten. Der Datensatz soll nicht überschrieben werden sondern in ein neues Objekt gespeichert werden.

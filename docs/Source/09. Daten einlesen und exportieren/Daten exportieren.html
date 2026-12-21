@@ -1095,7 +1095,8 @@ document.addEventListener("DOMContentLoaded", function() {
 <div class="callout-body-container callout-body">
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="sc">&lt;</span>Data Frame<span class="sc">&gt;</span> <span class="er">|&gt;</span> <span class="fu">export_data</span>(<span class="at">outfile   =</span> <span class="st">"&lt;Dateipfad&gt;"</span>,</span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>                            <span class="at">var_names =</span> <span class="sc">&lt;</span><span class="cn">TRUE</span><span class="sc">/</span><span class="cn">FALSE</span><span class="sc">&gt;</span>)</span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>                            <span class="at">var_names =</span> <span class="sc">&lt;</span><span class="cn">TRUE</span><span class="sc">/</span><span class="cn">FALSE</span><span class="sc">&gt;</span>,</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>                            <span class="at">header    =</span> <span class="fu">c</span>(<span class="st">"&lt;Text&gt;"</span>, <span class="st">"&lt;Text&gt;"</span>, ...))</span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </div>
 </div>
@@ -1116,7 +1117,7 @@ document.addEventListener("DOMContentLoaded", function() {
 <span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="co"># die entsprechende Dateiendung an.</span></span>
 <span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="co"># Hinweis: Zum Testen werden alle Dateien im temporären Pfad gespeichert. Normalerweise</span></span>
 <span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="co">#          würden Sie natürlich eines Ihrer echten Verzeichnisse angeben. Probieren</span></span>
-<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="co">#          Sie es ruhig mal aus.</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="co">#          Sie es ruhig mal aus (z.B. "C:/MeineDaten/Unterordner").</span></span>
 <span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>dfMeinDatensatz <span class="sc">|&gt;</span> <span class="fu">export_data</span>(<span class="fu">file.path</span>(<span class="fu">tempdir</span>(), <span class="st">"MeineDaten.csv"</span>))</span>
 <span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a><span class="co"># Bei Excel-Dateien funktioniert es genauso</span></span>
@@ -1125,7 +1126,18 @@ document.addEventListener("DOMContentLoaded", function() {
 <span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a><span class="co"># Für den Fall, dass wir die Variablennamen nicht mit ausgeben wollen, können wir</span></span>
 <span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a><span class="co"># dieses Verhalten einfach deaktivieren.</span></span>
 <span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>dfMeinDatensatz <span class="sc">|&gt;</span> <span class="fu">export_data</span>(<span class="fu">file.path</span>(<span class="fu">tempdir</span>(), <span class="st">"MeineDaten.csv"</span>),</span>
-<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>                               <span class="at">var_names =</span> <span class="cn">FALSE</span>)</span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>                               <span class="at">var_names =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a><span class="co"># Beim Export von CSV-Dateien können wir zusätzlich noch einen indivduellen Kopf</span></span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a><span class="co"># hinzufügen für die gesamte Datei hinzufügen. Dies kann ein einzelner String oder</span></span>
+<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a><span class="co"># ein ganzer Vektor sein, der dann zu einem mehrzeiligen Kopf zusammengesetzt wird.</span></span>
+<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a>dfMeinDatensatz <span class="sc">|&gt;</span> <span class="fu">export_data</span>(<span class="fu">file.path</span>(<span class="fu">tempdir</span>(), <span class="st">"MeineDaten.csv"</span>),</span>
+<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a>                               <span class="at">header =</span> <span class="st">"Mit Kopf"</span>)</span>
+<span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1"></a>dfMeinDatensatz <span class="sc">|&gt;</span> <span class="fu">export_data</span>(<span class="fu">file.path</span>(<span class="fu">tempdir</span>(), <span class="st">"MeineDaten.csv"</span>),</span>
+<span id="cb2-25"><a href="#cb2-25" aria-hidden="true" tabindex="-1"></a>                               <span class="at">header =</span> <span class="fu">c</span>(<span class="st">"Mit Kopf"</span>,</span>
+<span id="cb2-26"><a href="#cb2-26" aria-hidden="true" tabindex="-1"></a>                                          <span class="st">"und;gleich;mehreren;Zeilen"</span>,</span>
+<span id="cb2-27"><a href="#cb2-27" aria-hidden="true" tabindex="-1"></a>                                          <span class="st">"wie;Sie;es;gerade;benötigen"</span>)</span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </div>
 </div>

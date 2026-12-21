@@ -57,12 +57,12 @@ Vielleicht ist Ihnen aufgefallen, dass im ersten Beispiel oben die verbundenen N
 
 ```{r, eval = FALSE}
 <Data Frame>[["<Variable>"]] <- <Data Frame> |> concat(...,
-                                                       padding_char  = "<Zeichen>",
+                                                       padding_char   = "<Zeichen>",
                                                        padding_length = c(<Zahl>, <Zahl>, ...))
 
 # Oder innerhalb von "compute."
 <Data Frame> <- <Data Frame> |> compute.(<Variable> = concat(...,
-                                                             padding_char  = "<Zeichen>",
+                                                             padding_char   = "<Zeichen>",
                                                              padding_length = c(<Zahl>, <Zahl>, ...)))
 ```
 :::
