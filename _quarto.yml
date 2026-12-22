@@ -1,0 +1,185 @@
+project:
+  type: book
+  output-dir: docs
+
+book:
+  title: "Der TausendsassR"
+  
+  page-navigation: true
+  sidebar:
+    collapse-level: 1
+  
+  repo-url: https://github.com/s3rdia/Der-TausendsassR
+  output-file: "Der TausendsassR"
+  
+  chapters:
+    - index.qmd
+    - Source/99. Sonstiges/Vorspiel.qmd
+    
+    - part: Source/00. Einführung/Einführung.qmd
+      chapters:
+        - Source/00. Einführung/Das wichtigste zuerst.qmd
+        - Source/00. Einführung/Von Buchstaben und Sätzen.qmd
+        - Source/00. Einführung/Probleme lösbar machen.qmd
+        - Source/00. Einführung/Wissenswertes.qmd
+        - Source/00. Einführung/Open Source Charakter.qmd
+        - Source/00. Einführung/Credo.qmd
+        - Source/00. Einführung/Projekte strukturieren.qmd
+        - Source/00. Einführung/Lesbarkeit des Codes erhöhen.qmd
+        - Source/00. Einführung/Namenskonventionen.qmd
+        - Source/00. Einführung/Numerische Werte.qmd
+        - Source/00. Einführung/Funktionsparameter.qmd
+        
+    - part: Source/01. Grundlagen/Grundlagen.qmd
+      chapters:
+        - Source/01. Grundlagen/Pakete installieren und laden.qmd
+        - Source/01. Grundlagen/Ich will ein Spiel spielen.qmd
+        - Source/01. Grundlagen/Hilfe.qmd
+        - Source/01. Grundlagen/Objekttypen.qmd
+        - Source/01. Grundlagen/Operatoren.qmd
+        - Source/01. Grundlagen/Kommentare.qmd
+        
+    - part: Source/02. Data Frame Grundlagen/Data Frame Grundlagen.qmd
+      chapters:
+        - Source/02. Data Frame Grundlagen/Leeren Data Frame anlegen.qmd
+        - Source/02. Data Frame Grundlagen/Mehrere Beobachtungen anlegen.qmd
+        - Source/02. Data Frame Grundlagen/Neue Variablen anlegen.qmd
+        - Source/02. Data Frame Grundlagen/Rechenoperationen.qmd
+        - Source/02. Data Frame Grundlagen/Variablentypen umwandeln.qmd
+        - Source/02. Data Frame Grundlagen/Spieldaten erstellen.qmd
+        - Source/02. Data Frame Grundlagen/Variablennamen anzeigen.qmd
+        - Source/02. Data Frame Grundlagen/Variablen selektieren.qmd
+        - Source/02. Data Frame Grundlagen/Variablen umbenennen.qmd
+        - Source/02. Data Frame Grundlagen/Werte runden.qmd
+        - Source/02. Data Frame Grundlagen/Bedingungen Vol. 1.qmd
+        - Source/02. Data Frame Grundlagen/Bedingungen Vol. 2.qmd
+        - Source/02. Data Frame Grundlagen/Daten filtern.qmd
+        - Source/02. Data Frame Grundlagen/Datendateien speichern und öffnen.qmd
+        
+    - part: Source/03. Data Frame Fortgeschrittene/Data Frame Fortgeschrittene.qmd
+      chapters:
+        - Source/03. Data Frame Fortgeschrittene/Anzahl der Variablen und Fälle.qmd
+        - Source/03. Data Frame Fortgeschrittene/Laufende Nummer.qmd
+        - Source/03. Data Frame Fortgeschrittene/Variablen sortieren.qmd
+        - Source/03. Data Frame Fortgeschrittene/Werte merken.qmd
+        - Source/03. Data Frame Fortgeschrittene/Erste und letzte Fälle markieren.qmd
+        - Source/03. Data Frame Fortgeschrittene/Zufallszahlen.qmd
+        - Source/03. Data Frame Fortgeschrittene/Variablenname als Text.qmd
+        - Source/03. Data Frame Fortgeschrittene/Bedingungen Vol. 3.qmd
+        
+    - part: Source/10. Textvariablen/Textvariablen.qmd
+      chapters:
+        - Source/10. Textvariablen/Anzahl der Zeichen.qmd
+        - Source/10. Textvariablen/Groß- und Kleinschreibung.qmd
+        - Source/10. Textvariablen/Leerzeichen entfernen.qmd
+        - Source/10. Textvariablen/In Zeichenkette suchen.qmd
+        - Source/10. Textvariablen/Suchen und ersetzen.qmd
+        - Source/10. Textvariablen/Mehrere Variablen als String verbinden.qmd
+        - Source/10. Textvariablen/Teile von Zeichenketten.qmd
+        
+    - part: Source/09. Daten einlesen und exportieren/Daten einlesen und exportieren.qmd
+      chapters:
+        - Source/09. Daten einlesen und exportieren/Daten exportieren.qmd
+        - Source/09. Daten einlesen und exportieren/Export mit Stil.qmd
+        - Source/09. Daten einlesen und exportieren/Pfade und Dateien erfassen.qmd
+        - Source/09. Daten einlesen und exportieren/Daten importieren.qmd
+        
+    - part: Source/04. Formate/Formate.qmd
+      chapters:
+        - Source/04. Formate/Formate anlegen.qmd
+        - Source/04. Formate/Multilabel.qmd
+        - Source/04. Formate/Schlüsselbegriffe.qmd
+        - Source/04. Formate/Rekodierung.qmd
+        
+    - part: Source/05. Daten verarbeiten/Daten verarbeiten.qmd
+      chapters:
+        - Source/05. Daten verarbeiten/Fälle sortieren.qmd
+        - Source/05. Daten verarbeiten/Daten aggregieren Vol. 1.qmd
+        - Source/05. Daten verarbeiten/Daten aggregieren Vol. 2.qmd
+        - Source/05. Daten verarbeiten/Daten transponieren.qmd
+        
+    - part: Source/06. Daten verknüpfen und trennen/Daten verknüpfen und trennen.qmd
+      chapters:
+        - Source/06. Daten verknüpfen und trennen/Daten stapeln.qmd
+        - Source/06. Daten verknüpfen und trennen/Daten verknüpfen.qmd
+        - Source/06. Daten verknüpfen und trennen/Daten in mehrere Dateien aufteilen.qmd
+        
+    - part: Source/07. Einfache Tabellen/Einfache Tabellen.qmd
+      chapters:
+        - Source/07. Einfache Tabellen/Verteilungen.qmd
+        - Source/07. Einfache Tabellen/Einfache Häufigkeiten1.qmd
+        - Source/07. Einfache Tabellen/Kreuztabellen1.qmd
+        - Source/07. Einfache Tabellen/Excel Ausgabe1.qmd
+        
+    - part: Source/08. Individuelle Tabellen/Individuelle Tabellen.qmd
+      chapters:
+        - Source/08. Individuelle Tabellen/Einfache Häufigkeiten2.qmd
+        - Source/08. Individuelle Tabellen/Kreuztabellen2.qmd
+        - Source/08. Individuelle Tabellen/Prozentuierung Vol. 1.qmd
+        - Source/08. Individuelle Tabellen/Prozentuierung Vol. 2.qmd
+        - Source/08. Individuelle Tabellen/Individuelle Berechnungen.qmd
+        - Source/08. Individuelle Tabellen/Mehr Übersichtlichkeit.qmd
+        - Source/08. Individuelle Tabellen/Heatmaps.qmd
+        - Source/08. Individuelle Tabellen/Excel Ausgabe2.qmd
+        
+    - part: Source/11. Grafiken/Grafiken.qmd
+      chapters:
+        - Source/11. Grafiken/Diagramme erstellen.qmd
+        - Source/11. Grafiken/Optische Anpassungen.qmd
+        - Source/11. Grafiken/Eigenes Farbschema erstellen.qmd
+        - Source/11. Grafiken/Textfelder und Formen.qmd
+        - Source/11. Grafiken/Interaktive Grafiken.qmd
+        
+    - part: Source/12. Automatisierung/Automatisierung.qmd
+      chapters:
+        - Source/12. Automatisierung/Makrovariablen.qmd
+        - Source/12. Automatisierung/Globale Konstanten.qmd
+        - Source/12. Automatisierung/Arbeitsspeicher leeren.qmd
+        - Source/12. Automatisierung/Bedingungen Vol. 4.qmd
+        - Source/12. Automatisierung/Schleifen Vol. 1.qmd
+        - Source/12. Automatisierung/Schleifen Vol. 2.qmd
+        - Source/12. Automatisierung/Schleifen Vol. 3.qmd
+        - Source/12. Automatisierung/Eigene Funktionen.qmd
+        - Source/12. Automatisierung/Master Datei.qmd
+        
+    - part: Source/13. Der Vorhang/Der Vorhang.qmd
+      chapters:
+        - Source/13. Der Vorhang/Der Vorhang2.qmd
+
+format:
+  html:
+    lang: de
+    respect-user-color-scheme: true
+    callout-icon: false
+    theme:
+      light: flatly
+      dark: darkly
+    highlight-style: a11y
+    css: style.css
+    grid:
+      sidebar-width: 330px
+      body-width: 1000px
+    include-in-header:
+      text: |
+        <style>
+        p { text-align: justify; }
+        </style>
+        <script>
+        document.addEventListener("DOMContentLoaded", function() {
+          const main = document.querySelector("main.content");
+          if (!main) return;
+          const paragraphs = main.querySelectorAll("p");
+          for (const p of paragraphs) {
+            // Skip paragraphs inside the title block, image captions, or callouts
+            if (p.closest("#title-block-header, .quarto-title-block, figcaption, .callout")) continue;
+            // Skip paragraphs that contain only images and no real text
+            if (p.textContent.trim().length > 0) {
+              p.classList.add("dropcap");
+              break; // Stop after styling the very first text paragraph
+            }
+          }
+        });
+        </script>
+
+editor: source
+
