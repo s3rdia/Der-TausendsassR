@@ -135,7 +135,7 @@ fmtEinkommen. <- interval_format(
 Okay, grooven wir uns ein wenig ein. Erstellen Sie ein Format, ...
 
 * ... mit dem die 16 Bundesländer Deutschlands gelabelt werden können.
-* ... mit dem die im Spieldatensatz vorhandenen Einkommensklassen in numerische Werte umgeschlüsselt werden können.
+* ... mit dem die im [Spieldatensatz](../02. Data Frame Grundlagen/Spieldaten erstellen.qmd) vorhandenen Einkommensklassen in numerische Werte umgeschlüsselt werden können.
 * ... welches die Körpergröße in klein (0 bis unter 100), mittel (100 bis unter 180) und groß (180 bis unter 300) einteilt.
 * ... welches das spitze Einkommen in wenig (0 bis unter 1000), mittel (1000 bis unter 2000) und viel (2000 bis unter 99999) einteilt.
 :::
@@ -163,16 +163,18 @@ dfMeinDatensatz <- dummy_data()
 
 # Eigentlich müsste man erstmal herausfinden, welches Land welches ist. Hier sei
 # einfach gesagt, dass die Länder gemäß ihrem amtlichen Schlüssel sortiert sind.
+# Die führende 0 bei den Werten rechts ist übrigens nicht notwendig, kann aber
+# helfen, um die tatsächliche Anzahl der Stellen zu verdeutlichen.
 fmtLänder. <- discrete_format(
-    "Schleswig-Holstein"     = 1,
-    "Hamburg"                = 2,
-    "Niedersachsen"          = 3,
-    "Bremen"                 = 4,
-    "Nordrhein-Westfalen"    = 5,
-    "Hessen"                 = 6,
-    "Rheinland-Pfalz"        = 7,
-    "Baden-Württemberg"      = 8,
-    "Bayern"                 = 9,
+    "Schleswig-Holstein"     = 01,
+    "Hamburg"                = 02,
+    "Niedersachsen"          = 03,
+    "Bremen"                 = 04,
+    "Nordrhein-Westfalen"    = 05,
+    "Hessen"                 = 06,
+    "Rheinland-Pfalz"        = 07,
+    "Baden-Württemberg"      = 08,
+    "Bayern"                 = 09,
     "Saarland"               = 10,
     "Berlin"                 = 11,
     "Brandenburg"            = 12,

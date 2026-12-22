@@ -78,7 +78,7 @@ dfMeinDatensatz <- dfMeinDatensatz |>
 fmtEinkommen. <- interval_format(
     "00. kein Einkommen"      = 0,
     "01. unter 500"           = c(0.000001, 500),
-    "02.  500 bis unter 1000" =  500:1000,
+    "02.  500 bis unter 1000" = 0500:1000,
     "03. 1000 bis unter 1500" = 1000:1500,
     "04. 1500 bis unter 2000" = 1500:2000,
     "05. 2000 bis unter 2500" = 2000:2500,
@@ -187,7 +187,7 @@ dfRekodiertMulti <- dfMeinDatensatz |> recode_multi(sex = fmtGeschlechtMulti.)
 Rekodieren wir ein wenig. Erstellen Sie eine neue Variable, die ...
 
 * ... die 16 Bundesländer Deutschlands gelabelt ausgibt.
-* ... die im Spieldatensatz vorhandenen Einkommensklassen in numerische Werte umschlüsselt.
+* ... die im [Spieldatensatz](../02. Data Frame Grundlagen/Spieldaten erstellen.qmd) vorhandenen Einkommensklassen in numerische Werte umschlüsselt.
 * ... die Körpergröße in klein (0 bis unter 100), mittel (100 bis unter 180) und groß (180 bis unter 300) umschlüsselt.
 * ... das spitze Einkommen in wenig (0 bis unter 1000), mittel (1000 bis unter 2000) und viel (2000 bis unter 99999) rekodiert.
 * ... die 16 Bundesländer Deutschlands labelt und zugleich die Ausprägungen "Deutschland", "Westdeutschland" und "Ostdeutschland" erzeugt.
@@ -228,15 +228,15 @@ dfMeinDatensatz <- dummy_data()
 # Eigentlich müsste man erstmal herausfinden, welches Land welches ist. Hier sei
 # einfach gesagt, dass die Länder gemäß ihrem amtlichen Schlüssel sortiert sind.
 fmtLänder. <- discrete_format(
-    "Schleswig-Holstein"     = 1,
-    "Hamburg"                = 2,
-    "Niedersachsen"          = 3,
-    "Bremen"                 = 4,
-    "Nordrhein-Westfalen"    = 5,
-    "Hessen"                 = 6,
-    "Rheinland-Pfalz"        = 7,
-    "Baden-Württemberg"      = 8,
-    "Bayern"                 = 9,
+    "Schleswig-Holstein"     = 01,
+    "Hamburg"                = 02,
+    "Niedersachsen"          = 03,
+    "Bremen"                 = 04,
+    "Nordrhein-Westfalen"    = 05,
+    "Hessen"                 = 06,
+    "Rheinland-Pfalz"        = 07,
+    "Baden-Württemberg"      = 08,
+    "Bayern"                 = 09,
     "Saarland"               = 10,
     "Berlin"                 = 11,
     "Brandenburg"            = 12,
@@ -319,18 +319,18 @@ dfMeinDatensatz |> frequencies(EinkommenSpitz)
 # Im Vergleich zum bereits erstellten Format zum Labeln der einzelnen Länder,
 # ergänzen wir hier lediglich die übergeordneten Ausprägungen.
 fmtLänderMulti. <- discrete_format(
-    "Deutschland"            = 1:16,
-    "Schleswig-Holstein"     = 1,
-    "Hamburg"                = 2,
-    "Niedersachsen"          = 3,
-    "Bremen"                 = 4,
-    "Nordrhein-Westfalen"    = 5,
-    "Hessen"                 = 6,
-    "Rheinland-Pfalz"        = 7,
-    "Baden-Württemberg"      = 8,
-    "Bayern"                 = 9,
+    "Deutschland"            = 01:16,
+    "Schleswig-Holstein"     = 01,
+    "Hamburg"                = 02,
+    "Niedersachsen"          = 03,
+    "Bremen"                 = 04,
+    "Nordrhein-Westfalen"    = 05,
+    "Hessen"                 = 06,
+    "Rheinland-Pfalz"        = 07,
+    "Baden-Württemberg"      = 08,
+    "Bayern"                 = 09,
     "Saarland"               = 10,
-    "Westdeutschland"        = 1:10,
+    "Westdeutschland"        = 01:10,
     "Berlin"                 = 11,
     "Brandenburg"            = 12,
     "Mecklenburg-Vorpommern" = 13,
@@ -471,15 +471,15 @@ dfMeinDatensatz <- dummy_data()
 
 # Erstellen wir uns zunächst mehrere Formate. Eines für die einzelnen Länder.
 fmtLänder. <- discrete_format(
-    "Schleswig-Holstein"     = 1,
-    "Hamburg"                = 2,
-    "Niedersachsen"          = 3,
-    "Bremen"                 = 4,
-    "Nordrhein-Westfalen"    = 5,
-    "Hessen"                 = 6,
-    "Rheinland-Pfalz"        = 7,
-    "Baden-Württemberg"      = 8,
-    "Bayern"                 = 9,
+    "Schleswig-Holstein"     = 01,
+    "Hamburg"                = 02,
+    "Niedersachsen"          = 03,
+    "Bremen"                 = 04,
+    "Nordrhein-Westfalen"    = 05,
+    "Hessen"                 = 06,
+    "Rheinland-Pfalz"        = 07,
+    "Baden-Württemberg"      = 08,
+    "Bayern"                 = 09,
     "Saarland"               = 10,
     "Berlin"                 = 11,
     "Brandenburg"            = 12,
@@ -490,11 +490,11 @@ fmtLänder. <- discrete_format(
 
 # Eins für Ost- und Westdeutschland
 fmtOstWest. <- discrete_format(
-    "Westdeutschland" = 1:10,
+    "Westdeutschland" = 01:10,
     "Ostdeutschland"  = 11:16)
 
 # Und eins für Deutschland insgesamt
-fmtLänderMulti. <- discrete_format("Deutschland" = 1:16)
+fmtLänderMulti. <- discrete_format("Deutschland" = 01:16)
 
 # Dann legen wir uns Duplikete des Hauptdatensatzes an
 dfLand    <- dfMeinDatensatz
@@ -661,9 +661,8 @@ dfLand    <- dfMeinDatensatz
 dfOstWest <- dfMeinDatensatz
 dfBund    <- dfMeinDatensatz
 
-# Zunächst rekodieren wir die einzelnen numerischen Schlüssel der Länder in die
-# richtigen Namen in einem großen ifelse-Block und speichern das Ergebnis in einem
-# neuen Datensatz.
+# Dann rekodieren wir die einzelnen numerischen Schlüssel der Länder in die richtigen
+# Namen in einem großen ifelse-Block und speichern das Ergebnis in einem neuen Datensatz.
 dfLand[["Region"]] <- dfMeinDatensatz |> 
     ifelse_multi(' state ==  1 ' = "Schleswig-Holstein",
                  ' state ==  2 ' = "Hamburg",
@@ -753,18 +752,18 @@ dfMeinDatensatz <- dummy_data()
 
 # Für diese Herausforderung benötigen wir nur ein Multilabel Format
 fmtLänderMulti. <- discrete_format(
-    "Deutschland"            = 1:16,
-    "Schleswig-Holstein"     = 1,
-    "Hamburg"                = 2,
-    "Niedersachsen"          = 3,
-    "Bremen"                 = 4,
-    "Nordrhein-Westfalen"    = 5,
-    "Hessen"                 = 6,
-    "Rheinland-Pfalz"        = 7,
-    "Baden-Württemberg"      = 8,
-    "Bayern"                 = 9,
+    "Deutschland"            = 01:16,
+    "Schleswig-Holstein"     = 01,
+    "Hamburg"                = 02,
+    "Niedersachsen"          = 03,
+    "Bremen"                 = 04,
+    "Nordrhein-Westfalen"    = 05,
+    "Hessen"                 = 06,
+    "Rheinland-Pfalz"        = 07,
+    "Baden-Württemberg"      = 08,
+    "Bayern"                 = 09,
     "Saarland"               = 10,
-    "Westdeutschland"        = 1:10,
+    "Westdeutschland"        = 01:10,
     "Berlin"                 = 11,
     "Brandenburg"            = 12,
     "Mecklenburg-Vorpommern" = 13,
@@ -840,18 +839,18 @@ Am Ende lieber trennen, die Übersicht wird es Ihnen danken. Aber man kann durch
 # der split_by Funktion. In diesem Sinne verschachteln wir Funktionen.
 dfMeinDatensatz <- dummy_data() |>
     split_by(state, formats = list(state = discrete_format(
-                                        "Deutschland"            = 1:16,
-                                        "Schleswig-Holstein"     = 1,
-                                        "Hamburg"                = 2,
-                                        "Niedersachsen"          = 3,
-                                        "Bremen"                 = 4,
-                                        "Nordrhein-Westfalen"    = 5,
-                                        "Hessen"                 = 6,
-                                        "Rheinland-Pfalz"        = 7,
-                                        "Baden-Württemberg"      = 8,
-                                        "Bayern"                 = 9,
+                                        "Deutschland"            = 01:16,
+                                        "Schleswig-Holstein"     = 01,
+                                        "Hamburg"                = 02,
+                                        "Niedersachsen"          = 03,
+                                        "Bremen"                 = 04,
+                                        "Nordrhein-Westfalen"    = 05,
+                                        "Hessen"                 = 06,
+                                        "Rheinland-Pfalz"        = 07,
+                                        "Baden-Württemberg"      = 08,
+                                        "Bayern"                 = 09,
                                         "Saarland"               = 10,
-                                        "Westdeutschland"        = 1:10,
+                                        "Westdeutschland"        = 01:10,
                                         "Berlin"                 = 11,
                                         "Brandenburg"            = 12,
                                         "Mecklenburg-Vorpommern" = 13,
