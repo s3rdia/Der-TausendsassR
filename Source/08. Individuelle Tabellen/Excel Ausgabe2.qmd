@@ -54,8 +54,8 @@ fmtAlter. <- discrete_format(
     "65 und mehr"     = 65:100)
 
 fmtLand. <- discrete_format(
-    "Insgesamt" = 1:16,
-    "West"      = 1:10,
+    "Insgesamt" = 01:16,
+    "West"      = 01:10,
     "Ost"       = 11:16)
 
 # Wir nutzen für dieses Beispiel die globale Schreibweise. Die Idee ist, dass wir
@@ -311,12 +311,12 @@ fmtAlter. <- discrete_format(
     "65 und mehr"     = 65:100)
 
 fmtLand. <- discrete_format(
-    "Insgesamt" = 1:16,
-    "West"      = 1:10,
+    "Insgesamt" = 01:16,
+    "West"      = 01:10,
     "Ost"       = 11:16)
 
 fmtLand2. <- discrete_format(
-    "West" = 1:10,
+    "West" = 01:10,
     "Ost"  = 11:16)
   
 ################################################################################

@@ -1145,8 +1145,8 @@ document.addEventListener("DOMContentLoaded", function() {
 <span id="cb2-33"><a href="#cb2-33" aria-hidden="true" tabindex="-1"></a>    <span class="st">"65 und mehr"</span>     <span class="ot">=</span> <span class="dv">65</span><span class="sc">:</span><span class="dv">100</span>)</span>
 <span id="cb2-34"><a href="#cb2-34" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb2-35"><a href="#cb2-35" aria-hidden="true" tabindex="-1"></a>fmtLand. <span class="ot">&lt;-</span> <span class="fu">discrete_format</span>(</span>
-<span id="cb2-36"><a href="#cb2-36" aria-hidden="true" tabindex="-1"></a>    <span class="st">"!Insgesamt"</span> <span class="ot">=</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">16</span>,</span>
-<span id="cb2-37"><a href="#cb2-37" aria-hidden="true" tabindex="-1"></a>    <span class="st">"West"</span>       <span class="ot">=</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">10</span>,</span>
+<span id="cb2-36"><a href="#cb2-36" aria-hidden="true" tabindex="-1"></a>    <span class="st">"!Insgesamt"</span> <span class="ot">=</span> <span class="dv">01</span><span class="sc">:</span><span class="dv">16</span>,</span>
+<span id="cb2-37"><a href="#cb2-37" aria-hidden="true" tabindex="-1"></a>    <span class="st">"West"</span>       <span class="ot">=</span> <span class="dv">01</span><span class="sc">:</span><span class="dv">10</span>,</span>
 <span id="cb2-38"><a href="#cb2-38" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Ost"</span>        <span class="ot">=</span> <span class="dv">11</span><span class="sc">:</span><span class="dv">16</span>)</span>
 <span id="cb2-39"><a href="#cb2-39" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb2-40"><a href="#cb2-40" aria-hidden="true" tabindex="-1"></a><span class="co"># Klarer wird der Effekt anhand eines konkreten Beispiels. Zur Prozentberechnung</span></span>
@@ -1175,15 +1175,14 @@ document.addEventListener("DOMContentLoaded", function() {
 <span id="cb2-63"><a href="#cb2-63" aria-hidden="true" tabindex="-1"></a><span class="co"># Sie werden feststellen, dass die Spalten nicht zusammen sortiert wurden, wie es</span></span>
 <span id="cb2-64"><a href="#cb2-64" aria-hidden="true" tabindex="-1"></a><span class="co"># in den Zeilen der Fall war. In diesem Fall müssen wir manuell eine andere</span></span>
 <span id="cb2-65"><a href="#cb2-65" aria-hidden="true" tabindex="-1"></a><span class="co"># Sortierreihenfolge angeben. Hierzu ändern wir den "order_by" Parameter auf "blocks".</span></span>
-<span id="cb2-66"><a href="#cb2-66" aria-hidden="true" tabindex="-1"></a><span class="co"># Mehr dazu sehen wir noch in der Lektion zu "Mehr Übersichtlichkeit".</span></span>
-<span id="cb2-67"><a href="#cb2-67" aria-hidden="true" tabindex="-1"></a>dfMeinDatensatz <span class="sc">|&gt;</span> <span class="fu">any_table</span>(<span class="at">rows      =</span> <span class="st">"education"</span>,</span>
-<span id="cb2-68"><a href="#cb2-68" aria-hidden="true" tabindex="-1"></a>                             <span class="at">columns   =</span> <span class="st">"sex + (age, state)"</span>,</span>
-<span id="cb2-69"><a href="#cb2-69" aria-hidden="true" tabindex="-1"></a>                             <span class="at">pct_block =</span> <span class="st">"columns"</span>,</span>
-<span id="cb2-70"><a href="#cb2-70" aria-hidden="true" tabindex="-1"></a>                             <span class="at">order_by  =</span> <span class="st">"blocks"</span>,</span>
-<span id="cb2-71"><a href="#cb2-71" aria-hidden="true" tabindex="-1"></a>                             <span class="at">formats   =</span> <span class="fu">list</span>(<span class="at">state     =</span> fmtLand.,</span>
-<span id="cb2-72"><a href="#cb2-72" aria-hidden="true" tabindex="-1"></a>                                              <span class="at">age       =</span> fmtAlter.,</span>
-<span id="cb2-73"><a href="#cb2-73" aria-hidden="true" tabindex="-1"></a>                                              <span class="at">sex       =</span> fmtGeschlecht.,</span>
-<span id="cb2-74"><a href="#cb2-74" aria-hidden="true" tabindex="-1"></a>                                              <span class="at">education =</span> fmtQualifikation.))</span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb2-66"><a href="#cb2-66" aria-hidden="true" tabindex="-1"></a>dfMeinDatensatz <span class="sc">|&gt;</span> <span class="fu">any_table</span>(<span class="at">rows      =</span> <span class="st">"education"</span>,</span>
+<span id="cb2-67"><a href="#cb2-67" aria-hidden="true" tabindex="-1"></a>                             <span class="at">columns   =</span> <span class="st">"sex + (age, state)"</span>,</span>
+<span id="cb2-68"><a href="#cb2-68" aria-hidden="true" tabindex="-1"></a>                             <span class="at">pct_block =</span> <span class="st">"columns"</span>,</span>
+<span id="cb2-69"><a href="#cb2-69" aria-hidden="true" tabindex="-1"></a>                             <span class="at">order_by  =</span> <span class="st">"blocks"</span>,</span>
+<span id="cb2-70"><a href="#cb2-70" aria-hidden="true" tabindex="-1"></a>                             <span class="at">formats   =</span> <span class="fu">list</span>(<span class="at">state     =</span> fmtLand.,</span>
+<span id="cb2-71"><a href="#cb2-71" aria-hidden="true" tabindex="-1"></a>                                              <span class="at">age       =</span> fmtAlter.,</span>
+<span id="cb2-72"><a href="#cb2-72" aria-hidden="true" tabindex="-1"></a>                                              <span class="at">sex       =</span> fmtGeschlecht.,</span>
+<span id="cb2-73"><a href="#cb2-73" aria-hidden="true" tabindex="-1"></a>                                              <span class="at">education =</span> fmtQualifikation.))</span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </div>
 </div>

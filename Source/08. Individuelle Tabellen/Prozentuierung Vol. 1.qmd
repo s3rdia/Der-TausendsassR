@@ -40,8 +40,8 @@ fmtAlter. <- discrete_format(
     "65 und mehr"     = 65:100)
 
 fmtLand. <- discrete_format(
-    "Insgesamt" = 1:16,
-    "West"      = 1:10,
+    "Insgesamt" = 01:16,
+    "West"      = 01:10,
     "Ost"       = 11:16)
 
 # Die Berechnungsmethode "pct_group" haben wir uns bereits angesehen. Schauen wir
@@ -142,8 +142,8 @@ fmtAlter. <- discrete_format(
     "65 und mehr"     = 65:100)
 
 fmtLand. <- discrete_format(
-    "Insgesamt" = 1:16,
-    "West"      = 1:10,
+    "Insgesamt" = 01:16,
+    "West"      = 01:10,
     "Ost"       = 11:16)
 
 # Probieren wir es wieder Schritt für Schritt aus. Wir lassen zunächst den "statistics"
@@ -183,7 +183,7 @@ dfMeinDatensatz |> any_table("age + sex",
                                                sex = fmtGeschlecht.),
                              na.rm      = TRUE)
 
-# Probieren wir das auch noch mal mit drei Variablen. Zunächst erstmal einzeln
+# Probieren wir das auch noch mal mit drei Variablen. Zunächst erstmal einzeln.
 dfMeinDatensatz |> any_table(rows      = "state + age",
                              columns   = "sex",
                              pct_group = state,
@@ -271,8 +271,8 @@ fmtAlter. <- discrete_format(
     "65 und mehr"     = 65:100)
 
 fmtLand. <- discrete_format(
-    "Insgesamt" = 1:16,
-    "West"      = 1:10,
+    "Insgesamt" = 01:16,
+    "West"      = 01:10,
     "Ost"       = 11:16)
 
 # Setzen wir zunächst drei Merkmale untereinander und bilden die Spaltenprozente.
@@ -402,8 +402,8 @@ fmtAlter. <- discrete_format(
     "65 und mehr"     = 65:100)
 
 fmtLand. <- discrete_format(
-    "Insgesamt" = 1:16,
-    "West"      = 1:10,
+    "Insgesamt" = 01:16,
+    "West"      = 01:10,
     "Ost"       = 11:16)
 
 ################################################################################

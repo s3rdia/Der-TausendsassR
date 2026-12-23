@@ -60,8 +60,8 @@ fmtAlter. <- discrete_format(
     "65 und mehr" = 65:100)
 
 fmtLand. <- discrete_format(
-    "Insgesamt" = 1:16,
-    "West"      = 1:10,
+    "Insgesamt" = 01:16,
+    "West"      = 01:10,
     "Ost"       = 11:16)
 
 # Nehmen wir uns zunächst die Variablenlabel vor. Dies sind die Beschriftungen,
@@ -192,8 +192,8 @@ fmtQualifikation. <- discrete_format(
     "Hoch"      = "high")
 
 fmtLand. <- discrete_format(
-    "Insgesamt" = 1:16,
-    "West"      = 1:10,
+    "Insgesamt" = 01:16,
+    "West"      = 01:10,
     "Ost"       = 11:16)
 
 # Wir nutzen im "var_labels" Parameter die Schlüsselbegriffe "block1" bis "blockn",

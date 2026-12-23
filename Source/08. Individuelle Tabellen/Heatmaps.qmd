@@ -41,7 +41,7 @@ fmtAlter. <- discrete_format(
     "65 und mehr"     = 65:100)
 
 fmtLand. <- discrete_format(
-    "West"      = 1:10,
+    "West"      = 01:10,
     "Ost"       = 11:16)
 
 set_labels(age   = "",

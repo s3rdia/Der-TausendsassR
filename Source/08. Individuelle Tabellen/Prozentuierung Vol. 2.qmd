@@ -56,8 +56,8 @@ fmtAlter. <- discrete_format(
     "65 und mehr"     = 65:100)
 
 fmtLand. <- discrete_format(
-    "!Insgesamt" = 1:16,
-    "West"       = 1:10,
+    "!Insgesamt" = 01:16,
+    "West"       = 01:10,
     "Ost"        = 11:16)
 
 # Klarer wird der Effekt anhand eines konkreten Beispiels. Zur Prozentberechnung
@@ -86,7 +86,6 @@ dfMeinDatensatz |> any_table(rows      = "education",
 # Sie werden feststellen, dass die Spalten nicht zusammen sortiert wurden, wie es
 # in den Zeilen der Fall war. In diesem Fall müssen wir manuell eine andere
 # Sortierreihenfolge angeben. Hierzu ändern wir den "order_by" Parameter auf "blocks".
-# Mehr dazu sehen wir noch in der Lektion zu "Mehr Übersichtlichkeit".
 dfMeinDatensatz |> any_table(rows      = "education",
                              columns   = "sex + (age, state)",
                              pct_block = "columns",
