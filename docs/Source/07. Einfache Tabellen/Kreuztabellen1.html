@@ -1303,7 +1303,7 @@ document.addEventListener("DOMContentLoaded", function() {
 <span id="cb8-30"><a href="#cb8-30" aria-hidden="true" tabindex="-1"></a>    <span class="st">"65 und mehr"</span>     <span class="ot">=</span> <span class="dv">65</span><span class="sc">:</span><span class="dv">100</span>)</span>
 <span id="cb8-31"><a href="#cb8-31" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb8-32"><a href="#cb8-32" aria-hidden="true" tabindex="-1"></a>dfMeinDatensatz <span class="sc">|&gt;</span> <span class="fu">crosstabs</span>(age, state,</span>
-<span id="cb8-33"><a href="#cb8-33" aria-hidden="true" tabindex="-1"></a>                             <span class="at">by =</span> sex,</span>
+<span id="cb8-33"><a href="#cb8-33" aria-hidden="true" tabindex="-1"></a>                             <span class="at">by      =</span> sex,</span>
 <span id="cb8-34"><a href="#cb8-34" aria-hidden="true" tabindex="-1"></a>                             <span class="at">formats =</span> <span class="fu">list</span>(<span class="at">sex   =</span> fmtGeschlecht.,</span>
 <span id="cb8-35"><a href="#cb8-35" aria-hidden="true" tabindex="-1"></a>                                            <span class="at">state =</span> fmtLand.,</span>
 <span id="cb8-36"><a href="#cb8-36" aria-hidden="true" tabindex="-1"></a>                                            <span class="at">age   =</span> fmtAlter.))</span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
@@ -1350,7 +1350,7 @@ document.addEventListener("DOMContentLoaded", function() {
 <span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a><span class="co"># diese wie folgt anschauen.</span></span>
 <span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(<span class="fu">names</span>(lstKreuzung))</span>
 <span id="cb10-12"><a href="#cb10-12" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb10-13"><a href="#cb10-13" aria-hidden="true" tabindex="-1"></a><span class="co"># Einen kurzen Überblick, über die abgefangenen Daten, können wir uns z.B. so verschaffen</span></span>
+<span id="cb10-13"><a href="#cb10-13" aria-hidden="true" tabindex="-1"></a><span class="co"># Einen kurzen Überblick, über die abgefangenen Daten, können wir uns so verschaffen</span></span>
 <span id="cb10-14"><a href="#cb10-14" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(lstKreuzung[[<span class="st">"table"</span>]])</span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </div>
@@ -1384,7 +1384,7 @@ document.addEventListener("DOMContentLoaded", function() {
 <li>Erstellen Sie eine <a href="https://s3rdia.github.io/qol/reference/crosstabs.html">Kreuztabelle</a> mit Bundesländern in den Zeilen und Altersgruppen in den Spalten. Was sagen Zeilen- und Spaltenprozente aus? Und warum sind Spaltenprozente hier eher uninteressant?</li>
 <li>Bilden Sie ein Merkmal in dem Personen mit einem Einkommen von unter 2.500 zu allen anderen abgegrenzt werden. Kreuzen Sie dieses Merkmal mit den vorhandenen Einkommensklassen. Was fällt Ihnen auf?</li>
 <li>Bilden Sie Altersgruppen und kreuzen diese mit den Einzelaltersjahren. Was sehen Sie?</li>
-<li>Bilden Sie die Einkommensklassen aus dem Spieldatensatz per <a href="../../Source/04. Formate/Formate.html">Format</a> nach. Wenden Sie das <a href="../../Source/04. Formate/Formate.html">Format</a> auf die Einkommensvariable an und kreuzen diese mit den bereits im Datensatz vorhandenen Einkommensklassen. Welches <a href="../../Source/07. Einfache Tabellen/Verteilungen.html">Muster</a> erkennen Sie und wie ist es zu interpretieren?</li>
+<li>Bilden Sie die Einkommensklassen aus dem <a href="../../Source/02. Data Frame Grundlagen/Spieldaten erstellen.html">Spieldatensatz</a> per <a href="../../Source/04. Formate/Formate.html">Format</a> nach. Wenden Sie das <a href="../../Source/04. Formate/Formate.html">Format</a> auf die Einkommensvariable an und kreuzen diese mit den bereits im Datensatz vorhandenen Einkommensklassen. Welches <a href="../../Source/07. Einfache Tabellen/Verteilungen.html">Muster</a> erkennen Sie und wie ist es zu interpretieren?</li>
 </ul>
 </div>
 </div>

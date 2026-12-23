@@ -176,7 +176,7 @@ fmtAlter. <- discrete_format(
     "65 und mehr"     = 65:100)
 
 dfMeinDatensatz |> crosstabs(age, state,
-                             by = sex,
+                             by      = sex,
                              formats = list(sex   = fmtGeschlecht.,
                                             state = fmtLand.,
                                             age   = fmtAlter.))
@@ -211,7 +211,7 @@ lstKreuzung <- dfMeinDatensatz |> crosstabs(state, sex)
 # diese wie folgt anschauen.
 print(names(lstKreuzung))
 
-# Einen kurzen Überblick, über die abgefangenen Daten, können wir uns z.B. so verschaffen
+# Einen kurzen Überblick, über die abgefangenen Daten, können wir uns so verschaffen
 print(lstKreuzung[["table"]])
 ```
 :::
@@ -241,7 +241,7 @@ Gegeben ist der Datensatz `dummy_data(insert_na = FALSE)` und die folgenden Erge
 * Erstellen Sie eine [Kreuztabelle](https://s3rdia.github.io/qol/reference/crosstabs.html) mit Bundesländern in den Zeilen und Altersgruppen in den Spalten. Was sagen Zeilen- und Spaltenprozente aus? Und warum sind Spaltenprozente hier eher uninteressant?
 * Bilden Sie ein Merkmal in dem Personen mit einem Einkommen von unter 2.500 zu allen anderen abgegrenzt werden. Kreuzen Sie dieses Merkmal mit den vorhandenen Einkommensklassen. Was fällt Ihnen auf?
 * Bilden Sie Altersgruppen und kreuzen diese mit den Einzelaltersjahren. Was sehen Sie?
-* Bilden Sie die Einkommensklassen aus dem Spieldatensatz per [Format](../04. Formate/Formate.qmd) nach. Wenden Sie das [Format](../04. Formate/Formate.qmd) auf die Einkommensvariable an und kreuzen diese mit den bereits im Datensatz vorhandenen Einkommensklassen. Welches [Muster](Verteilungen.qmd) erkennen Sie und wie ist es zu interpretieren?
+* Bilden Sie die Einkommensklassen aus dem [Spieldatensatz](../02. Data Frame Grundlagen/Spieldaten erstellen.qmd) per [Format](../04. Formate/Formate.qmd) nach. Wenden Sie das [Format](../04. Formate/Formate.qmd) auf die Einkommensvariable an und kreuzen diese mit den bereits im Datensatz vorhandenen Einkommensklassen. Welches [Muster](Verteilungen.qmd) erkennen Sie und wie ist es zu interpretieren?
 :::
 ::::
 :::

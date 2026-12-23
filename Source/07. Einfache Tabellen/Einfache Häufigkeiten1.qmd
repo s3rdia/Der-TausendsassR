@@ -44,7 +44,7 @@ dfMeinDatensatz |> frequencies(education, state, age, means = TRUE)
 ```
 :::
 
-Wenn wir nun nicht einfach z.B. die Altersverteilung insgesamt betrachten wollen, sondern getrennt nach dem Geschlecht, müssten wir eigentlich zunächst unsere [Daten filtern](../02. Data Frame Grundlagen/Daten filtern.qmd) und getrennte [Häufigkeiten](https://s3rdia.github.io/qol/reference/frequencies.html) ausweisen. Da das lästig ist, nutzen wir einfach den `by` Parameter. Dieser teilt eine Häufigkeit automatisch nach den Ausprägungen der angegebenen Variablen auf.
+Wenn wir nun nicht einfach die Altersverteilung insgesamt betrachten wollen, sondern getrennt nach dem Geschlecht, müssten wir eigentlich zunächst unsere [Daten filtern](../02. Data Frame Grundlagen/Daten filtern.qmd) und getrennte [Häufigkeiten](https://s3rdia.github.io/qol/reference/frequencies.html) ausweisen. Da das lästig ist, nutzen wir einfach den `by` Parameter. Dieser teilt eine Häufigkeit automatisch nach den Ausprägungen der angegebenen Variablen auf.
 
 ::: {.callout-note}
 # Codeaufbau
@@ -232,7 +232,7 @@ lstHäufigkeit <- dfMeinDatensatz |> frequencies(sex, means = TRUE)
 # diese wie folgt anschauen.
 print(names(lstHäufigkeit))
 
-# Einen kurzen Überblick, über die abgefangenen Daten, können wir uns z.B. so verschaffen
+# Einen kurzen Überblick, über die abgefangenen Daten, können wir uns so verschaffen
 print(lstHäufigkeit[["mean"]])
 print(lstHäufigkeit[["freq"]])
 ```
@@ -258,15 +258,15 @@ print(lstHäufigkeit[["freq"]])
 
 Erstellen Sie fleißig [Häufigkeiten](Einfache Häufigkeiten1.qmd) und kombinieren Sie die unterschiedlichen Parameter miteinander. Dies ist auch ein sehr guter Zeitpunkt, um das geballte Wissen aus den vorherigen Lektionen anzuwenden:
 
-* Bilden Sie beispielsweise neue Variablen und zählen diese aus.
-* Wenden Sie einfache Formate oder Multilabel an.
-* Achten Sie auf die Unterschiede, wenn man numerische oder alphanumerische Merkmale auszählt.
-* Filtern Sie Daten und geben unterschiedliche [Häufigkeiten](Einfache Häufigkeiten1.qmd) aus.
+* Bilden Sie beispielsweise [neue Variablen](../02. Data Frame Grundlagen/Neue Variablen anlegen.qmd) und zählen diese aus.
+* Wenden Sie [einfache Formate](../04. Formate/Formate anlegen.qmd) oder [Multilabel](../04. Formate/Multilabel.qmd) an.
+* Achten Sie auf die Unterschiede, wenn man [numerische oder alphanumerische](../02. Data Frame Grundlagen/Variablentypen umwandeln.qmd) Merkmale auszählt.
+* [Filtern](../02. Data Frame Grundlagen/Daten filtern.qmd) Sie Daten und geben unterschiedliche [Häufigkeiten](Einfache Häufigkeiten1.qmd) aus.
 * Speichern Sie bei allen Varianten auch mal das Ergebnis in ein Objekt und schauen sich die Ergebnisdaten an.
 
 Probieren Sie an dieser Stelle einfach mal viel herum, um ein Gefühl dafür zu bekommen, wie die ganzen verschiedenen Mechaniken, die wir bereits kennengelernt haben, hier wieder zusammenfließen.
 
-Nutzen Sie auch die Gelegenheit Ihre eigenen Daten genauer unter die Lupe zu nehmen. Welche Muster erkennen Sie dort?
+Nutzen Sie auch die Gelegenheit Ihre eigenen Daten genauer unter die Lupe zu nehmen. Welche [Muster](Verteilungen.qmd) erkennen Sie dort?
 :::
 ::::
 :::

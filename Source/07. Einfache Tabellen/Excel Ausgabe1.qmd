@@ -116,7 +116,7 @@ lstStil <- excel_output_style(font              = "Times New Roman",
                               table_font_size   = 5)
 
 # Man kann dieses Listenobjekt nachträglich auch noch verändern, wenn es nötig ist.
-# Dies kann z.B. der Fall sein, wenn man denselben Stil auf mehrere Tabellen anwenden
+# Dies kann der Fall sein, wenn man denselben Stil auf mehrere Tabellen anwenden
 # will, aber die Spaltenbreiten individuell gesetzt werden müssen. In dem Fall
 # kann man dann einfach das Listenobjekt nachträglich modifizieren.
 lstStil <- lstStil |> modify_output_style(background_color = "00FF00")
