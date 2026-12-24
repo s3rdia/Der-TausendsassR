@@ -33,7 +33,7 @@
 dfMeinDatensatz <- dummy_data(insert_na = FALSE)
 
 fmtAlter. <- discrete_format(
-    "unter 18"        = 0:17,
+    "unter 18"        = 00:17,
     "18 bis unter 65" = 18:64,
     "65 und mehr"     = 65:100)
 
@@ -122,12 +122,12 @@ Um den Diagrammtyp zu ändern, brauchen wir lediglich die Funktion auszutauschen
 dfMeinDatensatz <- dummy_data(insert_na = FALSE)
 
 fmtAlter. <- discrete_format(
-    "unter 18"        = 0:17,
+    "unter 18"        = 00:17,
     "18 bis unter 65" = 18:64,
     "65 und mehr"     = 65:100)
 
 fmtAlter2. <-discrete_format(
-    "unter 18"        = 0:17,
+    "unter 18"        = 00:17,
     "18 bis unter 25" = 18:24,
     "25 bis unter 55" = 25:54,
     "55 bis unter 65" = 55:64,
@@ -173,12 +173,12 @@ Wenn wir wollen, können wir nicht nur ein Merkmal auf der Textachse oder innerh
 dfMeinDatensatz <- dummy_data(insert_na = FALSE)
 
 fmtAlter. <- discrete_format(
-    "unter 18"        = 0:17,
+    "unter 18"        = 00:17,
     "18 bis unter 65" = 18:64,
     "65 und mehr"     = 65:100)
 
 fmtLand. <-discrete_format(
-    "West" = 0:10,
+    "West" = 00:10,
     "Ost"  = 11:16)
 
 fmtGeschlecht. <- discrete_format(
@@ -233,12 +233,12 @@ Neben der Darstellung mehrerer Merkmale nebeneinander, können wir auch mehrere 
 dfMeinDatensatz <- dummy_data(insert_na = FALSE)
 
 fmtAlter. <- discrete_format(
-    "unter 18"        = 0:17,
+    "unter 18"        = 00:17,
     "18 bis unter 65" = 18:64,
     "65 und mehr"     = 65:100)
 
 fmtLand. <-discrete_format(
-    "West" = 0:10,
+    "West" = 00:10,
     "Ost"  = 11:16)
 
 fmtGeschlecht. <- discrete_format(
@@ -294,7 +294,7 @@ set_footnotes(NULL)
 dfMeinDatensatz <- dummy_data(insert_na = FALSE)
 
 fmtAlter. <- discrete_format(
-    "unter 18"        = 0:17,
+    "unter 18"        = 00:17,
     "18 bis unter 65" = 18:64,
     "65 und mehr"     = 65:100)
 
@@ -303,18 +303,18 @@ fmtGeschlecht. <- discrete_format(
     "Frauen" = 2)
 
 fmtLänder. <- discrete_format(
-    "Deutschland"            = 1:16,
-    "Schleswig-Holstein"     = 1,
-    "Hamburg"                = 2,
-    "Niedersachsen"          = 3,
-    "Bremen"                 = 4,
-    "Nordrhein-Westfalen"    = 5,
-    "Hessen"                 = 6,
-    "Rheinland-Pfalz"        = 7,
-    "Baden-Württemberg"      = 8,
-    "Bayern"                 = 9,
+    "Deutschland"            = 01:16,
+    "Schleswig-Holstein"     = 01,
+    "Hamburg"                = 02,
+    "Niedersachsen"          = 03,
+    "Bremen"                 = 04,
+    "Nordrhein-Westfalen"    = 05,
+    "Hessen"                 = 06,
+    "Rheinland-Pfalz"        = 07,
+    "Baden-Württemberg"      = 08,
+    "Bayern"                 = 09,
     "Saarland"               = 10,
-    "West"                   = 1:10,
+    "West"                   = 01:10,
     "Berlin"                 = 11,
     "Brandenburg"            = 12,
     "Mecklenburg-Vorpommern" = 13,

@@ -1112,7 +1112,7 @@ document.addEventListener("DOMContentLoaded", function() {
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>dfMeinDatensatz <span class="ot">&lt;-</span> <span class="fu">dummy_data</span>(<span class="at">insert_na =</span> <span class="cn">FALSE</span>)</span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>fmtAlter. <span class="ot">&lt;-</span> <span class="fu">discrete_format</span>(</span>
-<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>    <span class="st">"under 18"</span>       <span class="ot">=</span> <span class="dv">0</span><span class="sc">:</span><span class="dv">17</span>,</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>    <span class="st">"under 18"</span>       <span class="ot">=</span> <span class="dv">00</span><span class="sc">:</span><span class="dv">17</span>,</span>
 <span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>    <span class="st">"18 to under 65"</span> <span class="ot">=</span> <span class="dv">18</span><span class="sc">:</span><span class="dv">64</span>,</span>
 <span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>    <span class="st">"65 and older"</span>   <span class="ot">=</span> <span class="dv">65</span><span class="sc">:</span><span class="dv">100</span>)</span>
 <span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a></span>
@@ -1121,18 +1121,18 @@ document.addEventListener("DOMContentLoaded", function() {
 <span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Female"</span> <span class="ot">=</span> <span class="dv">2</span>)</span>
 <span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>fmtLänder. <span class="ot">&lt;-</span> <span class="fu">discrete_format</span>(</span>
-<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Deutschland"</span>            <span class="ot">=</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">16</span>,</span>
-<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Schleswig-Holstein"</span>     <span class="ot">=</span> <span class="dv">1</span>,</span>
-<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Hamburg"</span>                <span class="ot">=</span> <span class="dv">2</span>,</span>
-<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Niedersachsen"</span>          <span class="ot">=</span> <span class="dv">3</span>,</span>
-<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Bremen"</span>                 <span class="ot">=</span> <span class="dv">4</span>,</span>
-<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Nordrhein-Westfalen"</span>    <span class="ot">=</span> <span class="dv">5</span>,</span>
-<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Hessen"</span>                 <span class="ot">=</span> <span class="dv">6</span>,</span>
-<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Rheinland-Pfalz"</span>        <span class="ot">=</span> <span class="dv">7</span>,</span>
-<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Baden-Württemberg"</span>      <span class="ot">=</span> <span class="dv">8</span>,</span>
-<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Bayern"</span>                 <span class="ot">=</span> <span class="dv">9</span>,</span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Deutschland"</span>            <span class="ot">=</span> <span class="dv">01</span><span class="sc">:</span><span class="dv">16</span>,</span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Schleswig-Holstein"</span>     <span class="ot">=</span> <span class="dv">01</span>,</span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Hamburg"</span>                <span class="ot">=</span> <span class="dv">02</span>,</span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Niedersachsen"</span>          <span class="ot">=</span> <span class="dv">03</span>,</span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Bremen"</span>                 <span class="ot">=</span> <span class="dv">04</span>,</span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Nordrhein-Westfalen"</span>    <span class="ot">=</span> <span class="dv">05</span>,</span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Hessen"</span>                 <span class="ot">=</span> <span class="dv">06</span>,</span>
+<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Rheinland-Pfalz"</span>        <span class="ot">=</span> <span class="dv">07</span>,</span>
+<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Baden-Württemberg"</span>      <span class="ot">=</span> <span class="dv">08</span>,</span>
+<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Bayern"</span>                 <span class="ot">=</span> <span class="dv">09</span>,</span>
 <span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Saarland"</span>               <span class="ot">=</span> <span class="dv">10</span>,</span>
-<span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1"></a>    <span class="st">"West"</span>                   <span class="ot">=</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">10</span>,</span>
+<span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1"></a>    <span class="st">"West"</span>                   <span class="ot">=</span> <span class="dv">01</span><span class="sc">:</span><span class="dv">10</span>,</span>
 <span id="cb2-25"><a href="#cb2-25" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Berlin"</span>                 <span class="ot">=</span> <span class="dv">11</span>,</span>
 <span id="cb2-26"><a href="#cb2-26" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Brandenburg"</span>            <span class="ot">=</span> <span class="dv">12</span>,</span>
 <span id="cb2-27"><a href="#cb2-27" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Mecklenburg-Vorpommern"</span> <span class="ot">=</span> <span class="dv">13</span>,</span>

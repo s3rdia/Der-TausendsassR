@@ -23,7 +23,7 @@ Kommen wir zu einer der unspektakulärsten Lektionen der gesamten Unterlage. War
 dfMeinDatensatz <- dummy_data(insert_na = FALSE)
 
 fmtAlter. <- discrete_format(
-    "under 18"       = 0:17,
+    "under 18"       = 00:17,
     "18 to under 65" = 18:64,
     "65 and older"   = 65:100)
 
@@ -32,18 +32,18 @@ fmtGeschlecht. <- discrete_format(
     "Female" = 2)
 
 fmtLänder. <- discrete_format(
-    "Deutschland"            = 1:16,
-    "Schleswig-Holstein"     = 1,
-    "Hamburg"                = 2,
-    "Niedersachsen"          = 3,
-    "Bremen"                 = 4,
-    "Nordrhein-Westfalen"    = 5,
-    "Hessen"                 = 6,
-    "Rheinland-Pfalz"        = 7,
-    "Baden-Württemberg"      = 8,
-    "Bayern"                 = 9,
+    "Deutschland"            = 01:16,
+    "Schleswig-Holstein"     = 01,
+    "Hamburg"                = 02,
+    "Niedersachsen"          = 03,
+    "Bremen"                 = 04,
+    "Nordrhein-Westfalen"    = 05,
+    "Hessen"                 = 06,
+    "Rheinland-Pfalz"        = 07,
+    "Baden-Württemberg"      = 08,
+    "Bayern"                 = 09,
     "Saarland"               = 10,
-    "West"                   = 1:10,
+    "West"                   = 01:10,
     "Berlin"                 = 11,
     "Brandenburg"            = 12,
     "Mecklenburg-Vorpommern" = 13,

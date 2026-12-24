@@ -1122,7 +1122,7 @@ document.addEventListener("DOMContentLoaded", function() {
 <span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>dfMeinDatensatz <span class="ot">&lt;-</span> <span class="fu">dummy_data</span>(<span class="at">insert_na =</span> <span class="cn">FALSE</span>)</span>
 <span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>fmtAlter. <span class="ot">&lt;-</span> <span class="fu">discrete_format</span>(</span>
-<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>    <span class="st">"unter 18"</span>        <span class="ot">=</span> <span class="dv">0</span><span class="sc">:</span><span class="dv">17</span>,</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>    <span class="st">"unter 18"</span>        <span class="ot">=</span> <span class="dv">00</span><span class="sc">:</span><span class="dv">17</span>,</span>
 <span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>    <span class="st">"18 bis unter 65"</span> <span class="ot">=</span> <span class="dv">18</span><span class="sc">:</span><span class="dv">64</span>,</span>
 <span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>    <span class="st">"65 und mehr"</span>     <span class="ot">=</span> <span class="dv">65</span><span class="sc">:</span><span class="dv">100</span>)</span>
 <span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a></span>
@@ -1224,12 +1224,12 @@ document.addEventListener("DOMContentLoaded", function() {
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>dfMeinDatensatz <span class="ot">&lt;-</span> <span class="fu">dummy_data</span>(<span class="at">insert_na =</span> <span class="cn">FALSE</span>)</span>
 <span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>fmtAlter. <span class="ot">&lt;-</span> <span class="fu">discrete_format</span>(</span>
-<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>    <span class="st">"unter 18"</span>        <span class="ot">=</span> <span class="dv">0</span><span class="sc">:</span><span class="dv">17</span>,</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>    <span class="st">"unter 18"</span>        <span class="ot">=</span> <span class="dv">00</span><span class="sc">:</span><span class="dv">17</span>,</span>
 <span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>    <span class="st">"18 bis unter 65"</span> <span class="ot">=</span> <span class="dv">18</span><span class="sc">:</span><span class="dv">64</span>,</span>
 <span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>    <span class="st">"65 und mehr"</span>     <span class="ot">=</span> <span class="dv">65</span><span class="sc">:</span><span class="dv">100</span>)</span>
 <span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>fmtAlter2. <span class="ot">&lt;-</span><span class="fu">discrete_format</span>(</span>
-<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>    <span class="st">"unter 18"</span>        <span class="ot">=</span> <span class="dv">0</span><span class="sc">:</span><span class="dv">17</span>,</span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>    <span class="st">"unter 18"</span>        <span class="ot">=</span> <span class="dv">00</span><span class="sc">:</span><span class="dv">17</span>,</span>
 <span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>    <span class="st">"18 bis unter 25"</span> <span class="ot">=</span> <span class="dv">18</span><span class="sc">:</span><span class="dv">24</span>,</span>
 <span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>    <span class="st">"25 bis unter 55"</span> <span class="ot">=</span> <span class="dv">25</span><span class="sc">:</span><span class="dv">54</span>,</span>
 <span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>    <span class="st">"55 bis unter 65"</span> <span class="ot">=</span> <span class="dv">55</span><span class="sc">:</span><span class="dv">64</span>,</span>
@@ -1288,12 +1288,12 @@ document.addEventListener("DOMContentLoaded", function() {
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>dfMeinDatensatz <span class="ot">&lt;-</span> <span class="fu">dummy_data</span>(<span class="at">insert_na =</span> <span class="cn">FALSE</span>)</span>
 <span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>fmtAlter. <span class="ot">&lt;-</span> <span class="fu">discrete_format</span>(</span>
-<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>    <span class="st">"unter 18"</span>        <span class="ot">=</span> <span class="dv">0</span><span class="sc">:</span><span class="dv">17</span>,</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>    <span class="st">"unter 18"</span>        <span class="ot">=</span> <span class="dv">00</span><span class="sc">:</span><span class="dv">17</span>,</span>
 <span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>    <span class="st">"18 bis unter 65"</span> <span class="ot">=</span> <span class="dv">18</span><span class="sc">:</span><span class="dv">64</span>,</span>
 <span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>    <span class="st">"65 und mehr"</span>     <span class="ot">=</span> <span class="dv">65</span><span class="sc">:</span><span class="dv">100</span>)</span>
 <span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>fmtLand. <span class="ot">&lt;-</span><span class="fu">discrete_format</span>(</span>
-<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>    <span class="st">"West"</span> <span class="ot">=</span> <span class="dv">0</span><span class="sc">:</span><span class="dv">10</span>,</span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>    <span class="st">"West"</span> <span class="ot">=</span> <span class="dv">00</span><span class="sc">:</span><span class="dv">10</span>,</span>
 <span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Ost"</span>  <span class="ot">=</span> <span class="dv">11</span><span class="sc">:</span><span class="dv">16</span>)</span>
 <span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a>fmtGeschlecht. <span class="ot">&lt;-</span> <span class="fu">discrete_format</span>(</span>
@@ -1361,12 +1361,12 @@ document.addEventListener("DOMContentLoaded", function() {
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>dfMeinDatensatz <span class="ot">&lt;-</span> <span class="fu">dummy_data</span>(<span class="at">insert_na =</span> <span class="cn">FALSE</span>)</span>
 <span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>fmtAlter. <span class="ot">&lt;-</span> <span class="fu">discrete_format</span>(</span>
-<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>    <span class="st">"unter 18"</span>        <span class="ot">=</span> <span class="dv">0</span><span class="sc">:</span><span class="dv">17</span>,</span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>    <span class="st">"unter 18"</span>        <span class="ot">=</span> <span class="dv">00</span><span class="sc">:</span><span class="dv">17</span>,</span>
 <span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>    <span class="st">"18 bis unter 65"</span> <span class="ot">=</span> <span class="dv">18</span><span class="sc">:</span><span class="dv">64</span>,</span>
 <span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>    <span class="st">"65 und mehr"</span>     <span class="ot">=</span> <span class="dv">65</span><span class="sc">:</span><span class="dv">100</span>)</span>
 <span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>fmtLand. <span class="ot">&lt;-</span><span class="fu">discrete_format</span>(</span>
-<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a>    <span class="st">"West"</span> <span class="ot">=</span> <span class="dv">0</span><span class="sc">:</span><span class="dv">10</span>,</span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a>    <span class="st">"West"</span> <span class="ot">=</span> <span class="dv">00</span><span class="sc">:</span><span class="dv">10</span>,</span>
 <span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Ost"</span>  <span class="ot">=</span> <span class="dv">11</span><span class="sc">:</span><span class="dv">16</span>)</span>
 <span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a>fmtGeschlecht. <span class="ot">&lt;-</span> <span class="fu">discrete_format</span>(</span>
@@ -1435,7 +1435,7 @@ document.addEventListener("DOMContentLoaded", function() {
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>dfMeinDatensatz <span class="ot">&lt;-</span> <span class="fu">dummy_data</span>(<span class="at">insert_na =</span> <span class="cn">FALSE</span>)</span>
 <span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>fmtAlter. <span class="ot">&lt;-</span> <span class="fu">discrete_format</span>(</span>
-<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>    <span class="st">"unter 18"</span>        <span class="ot">=</span> <span class="dv">0</span><span class="sc">:</span><span class="dv">17</span>,</span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>    <span class="st">"unter 18"</span>        <span class="ot">=</span> <span class="dv">00</span><span class="sc">:</span><span class="dv">17</span>,</span>
 <span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>    <span class="st">"18 bis unter 65"</span> <span class="ot">=</span> <span class="dv">18</span><span class="sc">:</span><span class="dv">64</span>,</span>
 <span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>    <span class="st">"65 und mehr"</span>     <span class="ot">=</span> <span class="dv">65</span><span class="sc">:</span><span class="dv">100</span>)</span>
 <span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a></span>
@@ -1444,18 +1444,18 @@ document.addEventListener("DOMContentLoaded", function() {
 <span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Frauen"</span> <span class="ot">=</span> <span class="dv">2</span>)</span>
 <span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb10-12"><a href="#cb10-12" aria-hidden="true" tabindex="-1"></a>fmtLänder. <span class="ot">&lt;-</span> <span class="fu">discrete_format</span>(</span>
-<span id="cb10-13"><a href="#cb10-13" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Deutschland"</span>            <span class="ot">=</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">16</span>,</span>
-<span id="cb10-14"><a href="#cb10-14" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Schleswig-Holstein"</span>     <span class="ot">=</span> <span class="dv">1</span>,</span>
-<span id="cb10-15"><a href="#cb10-15" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Hamburg"</span>                <span class="ot">=</span> <span class="dv">2</span>,</span>
-<span id="cb10-16"><a href="#cb10-16" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Niedersachsen"</span>          <span class="ot">=</span> <span class="dv">3</span>,</span>
-<span id="cb10-17"><a href="#cb10-17" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Bremen"</span>                 <span class="ot">=</span> <span class="dv">4</span>,</span>
-<span id="cb10-18"><a href="#cb10-18" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Nordrhein-Westfalen"</span>    <span class="ot">=</span> <span class="dv">5</span>,</span>
-<span id="cb10-19"><a href="#cb10-19" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Hessen"</span>                 <span class="ot">=</span> <span class="dv">6</span>,</span>
-<span id="cb10-20"><a href="#cb10-20" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Rheinland-Pfalz"</span>        <span class="ot">=</span> <span class="dv">7</span>,</span>
-<span id="cb10-21"><a href="#cb10-21" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Baden-Württemberg"</span>      <span class="ot">=</span> <span class="dv">8</span>,</span>
-<span id="cb10-22"><a href="#cb10-22" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Bayern"</span>                 <span class="ot">=</span> <span class="dv">9</span>,</span>
+<span id="cb10-13"><a href="#cb10-13" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Deutschland"</span>            <span class="ot">=</span> <span class="dv">01</span><span class="sc">:</span><span class="dv">16</span>,</span>
+<span id="cb10-14"><a href="#cb10-14" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Schleswig-Holstein"</span>     <span class="ot">=</span> <span class="dv">01</span>,</span>
+<span id="cb10-15"><a href="#cb10-15" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Hamburg"</span>                <span class="ot">=</span> <span class="dv">02</span>,</span>
+<span id="cb10-16"><a href="#cb10-16" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Niedersachsen"</span>          <span class="ot">=</span> <span class="dv">03</span>,</span>
+<span id="cb10-17"><a href="#cb10-17" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Bremen"</span>                 <span class="ot">=</span> <span class="dv">04</span>,</span>
+<span id="cb10-18"><a href="#cb10-18" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Nordrhein-Westfalen"</span>    <span class="ot">=</span> <span class="dv">05</span>,</span>
+<span id="cb10-19"><a href="#cb10-19" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Hessen"</span>                 <span class="ot">=</span> <span class="dv">06</span>,</span>
+<span id="cb10-20"><a href="#cb10-20" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Rheinland-Pfalz"</span>        <span class="ot">=</span> <span class="dv">07</span>,</span>
+<span id="cb10-21"><a href="#cb10-21" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Baden-Württemberg"</span>      <span class="ot">=</span> <span class="dv">08</span>,</span>
+<span id="cb10-22"><a href="#cb10-22" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Bayern"</span>                 <span class="ot">=</span> <span class="dv">09</span>,</span>
 <span id="cb10-23"><a href="#cb10-23" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Saarland"</span>               <span class="ot">=</span> <span class="dv">10</span>,</span>
-<span id="cb10-24"><a href="#cb10-24" aria-hidden="true" tabindex="-1"></a>    <span class="st">"West"</span>                   <span class="ot">=</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">10</span>,</span>
+<span id="cb10-24"><a href="#cb10-24" aria-hidden="true" tabindex="-1"></a>    <span class="st">"West"</span>                   <span class="ot">=</span> <span class="dv">01</span><span class="sc">:</span><span class="dv">10</span>,</span>
 <span id="cb10-25"><a href="#cb10-25" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Berlin"</span>                 <span class="ot">=</span> <span class="dv">11</span>,</span>
 <span id="cb10-26"><a href="#cb10-26" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Brandenburg"</span>            <span class="ot">=</span> <span class="dv">12</span>,</span>
 <span id="cb10-27"><a href="#cb10-27" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Mecklenburg-Vorpommern"</span> <span class="ot">=</span> <span class="dv">13</span>,</span>

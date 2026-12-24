@@ -36,7 +36,7 @@ add_textbox(text  = "<Text>",
 dfMeinDatensatz <- dummy_data(insert_na = FALSE)
 
 fmtAlter. <- discrete_format(
-    "unter 18"        = 0:17,
+    "unter 18"        = 00:17,
     "18 bis unter 65" = 18:64,
     "65 und mehr"     = 65:100)
 
@@ -107,7 +107,7 @@ add_line(x_vector, y_vector, ...)
 dfMeinDatensatz <- dummy_data(insert_na = FALSE)
 
 fmtAlter. <- discrete_format(
-    "unter 18"        = 0:17,
+    "unter 18"        = 00:17,
     "18 bis unter 65" = 18:64,
     "65 und mehr"     = 65:100)
 
