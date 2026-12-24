@@ -219,6 +219,7 @@ lstNachrichten <- get_message_stack()
 Wollten Sie schon immer mal ein wenig mehr Farbe in Ihr RStudio bringen? Dann können Sie es mit [build_rstheme](https://s3rdia.github.io/qol/reference/build_rstheme.html) ganz einfach tun. Wenn Sie mal ein eigens erstelltes Theme in Aktion sehen wollen, führen Sie folgenden Code aus und fügen es dann in RStudio über `Tools -> Global Options -> Appearance -> Add` hinzu.
 
 ```{r, eval = FALSE}
+# Geben Sie hier einen Pfad an, den Sie leicht erreichen können, z.B. „C:/MeineDaten/Unterordner“
 build_rstheme(tempdir())
 
 # Schauen Sie sich ansonsten all die verstellbaren Möglichkeiten an und erstellen

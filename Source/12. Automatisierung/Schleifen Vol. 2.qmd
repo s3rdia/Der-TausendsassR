@@ -201,7 +201,7 @@ Herausforderung:
 
 Lösen Sie folgende Aufgaben ohne den Einsatz von Schleifen und in nur einer(!) Codezeile:
 
-1. Erstellen Sie 1000 leere Datensätze und speichern diese in eine Liste. Zum Erstellen eines Datensatzes darf nur der Befehl `data.frame()` genutzt werden und das auch nur einmal.
+1. Erstellen Sie 1.000 leere Datensätze und speichern diese in eine Liste. Zum Erstellen eines Datensatzes darf nur der Befehl `data.frame()` genutzt werden und das auch nur einmal.
 2. Addieren Sie solange Zahlen auf (+1, +2, +3, +4, ...), bis der Schwellwert von 9.000 überschritten ist und geben die Zahl, die den Schwellwert überschritten hat, in der Konsole aus.
 :::
 ::::
@@ -359,7 +359,7 @@ for (Zeile in 1:nrow(dfMeinDatensatz)){
 :::
 ::: {.column width="73%"}
 <br>
-Ähm... Sind Sie auch so verwirrt wie ich? 1000 Datensätze in einer Codezeile? Wie soll ich denn die Generierung so oft wiederholen?
+Ähm... Sind Sie auch so verwirrt wie ich? 1.000 Datensätze in einer Codezeile? Wie soll ich denn die Generierung so oft wiederholen?
 :::
 ::::
 :::

@@ -25,7 +25,7 @@ build_master(dir         = "<Projektpfad>",
 ```{r, eval = FALSE}
 # Wir legen zunächst eine Teststruktur an, um das Ergebnis des Befehls auch in
 # Aktion zu sehen. Geben Sie als Speicherpfad gerne einen Ordner an, den Sie
-# leicht einsehen können.
+# leicht einsehen können (z.B. "C:/MeineDaten/Unterordner").
 PFAD           <- tempdir()
 ANZAHL_ORDNER  <- 3
 ANZAHL_SKRIPTS <- 3
