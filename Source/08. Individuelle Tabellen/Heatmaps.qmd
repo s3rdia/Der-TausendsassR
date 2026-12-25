@@ -29,8 +29,8 @@ Wie wir unsere [Tabellen übersichtlicher gestalten](Mehr Übersichtlichkeit.qmd
 dfMeinDatensatz <- dummy_data()
 
 fmtGeschlecht. <- discrete_format(
-    "Männer"    = 1,
-    "Frauen"    = 2)
+    "Männer" = 1,
+    "Frauen" = 2)
 
 fmtAlter. <- discrete_format(
     "unter 18"        = 00:17,
@@ -41,8 +41,8 @@ fmtAlter. <- discrete_format(
     "65 und mehr"     = 65:100)
 
 fmtLand. <- discrete_format(
-    "West"      = 01:10,
-    "Ost"       = 11:16)
+    "West" = 01:10,
+    "Ost"  = 11:16)
 
 set_labels(age   = "",
            sex   = "",
@@ -143,6 +143,113 @@ dfMeinDatensatz |>
               formats    = list(state = fmtLand.,
                                 age   = fmtAlter.,
                                 sex   = fmtGeschlecht.),
+              na.rm      = TRUE)
+
+# Und wieder zurücksetzen
+reset_style_options()
+set_labels(NULL)
+```
+:::
+
+Neben kompletten Heatmaps können auch einfachere bedingte Formatierungen über die Tabellenfelder gelegt werden. So besteht die Möglichkeit einzelne Werte oder ganze Wertebereiche hervorzuheben.
+
+::: {.callout-note}
+# Codeaufbau
+
+```{r, eval = FALSE}
+<Data Frame> |>
+    any_table(...,
+              style = excel_output_style(...
+                                         conditional_formatting = list("<Hex Color>" = "<Value>",
+                                                                       "<Hex Color>" = c("<Value>", "<Value>", ...),
+                                                                       "<Hex Color>" = "between:<Value>,<Value>",
+                                                                       "<Hex Color>" = "< <= = != > >= <Value>")))
+```
+:::
+
+::: {.callout-tip}
+# Beispiel
+
+```{r, eval = FALSE}
+dfMeinDatensatz <- dummy_data()
+
+fmtGeschlecht. <- discrete_format(
+    "Insgesamt" = 1,
+    "Männer"    = 1,
+    "Frauen"    = 2)
+
+fmtAlter. <- discrete_format(
+    "Insgesamt"       = 00:100,
+    "unter 18"        = 00:17,
+    "18 bis unter 25" = 18:24,
+    "25 bis unter 35" = 25:34,
+    "35 bis unter 55" = 35:54,
+    "55 bis unter 65" = 55:64,
+    "65 und mehr"     = 65:100)
+
+fmtLand. <- discrete_format(
+    "Insgesamt" = 01:16,
+    "West"      = 01:10,
+    "Ost"       = 11:16)
+
+set_labels(age   = "",
+           sex   = "",
+           state = "",
+           year  = "")
+
+# Wir markieren zunächst mal einen bestimmten Wert. Nehmen wir die 100% als unseren
+# festen Partner und geben dieser Zahl eine Farbe.
+dfMeinDatensatz |>
+    any_table(rows      = "state + age",
+              columns   = "sex",
+              pct_group = "age",
+              formats   = list(sex   = fmtGeschlecht.,
+                               age   = fmtAlter.,
+                               state = fmtLand.),
+              style     = excel_output_style(conditional_formatting = list("FF00FF" = "100")),
+              na.rm     = TRUE)
+
+# Wollen wir einen bestimmten Bereich genau zwischen zwei Zahlen treffen, können
+# wir in der Liste für die bedingten Formatierungen den Schlüsselbegriff "between"
+# nutzen. Hiernach geben wir die beiden Grenzwerte an, zwischen denen alles eingefärbt
+# wird (einschließlich der Grenzen).
+dfMeinDatensatz |>
+    any_table(rows      = "state + age",
+              columns   = "sex",
+              pct_group = "age",
+              formats   = list(sex   = fmtGeschlecht.,
+                               age   = fmtAlter.,
+                               state = fmtLand.),
+              style     = excel_output_style(conditional_formatting = list("FF00FF" = "between:0,10")),
+              na.rm     = TRUE)
+
+# Es gibt Situationen, in denen man nicht beide Grenzen genau benennen kann. In
+# so einem Fall kann es nützlich sein, wenn z.B. sagen kann, man möchte alles
+# einfärben, was über oder unter einem bestimmten Wert liegt. Hier können wir uns
+# einer Formelschreibweise bedienen und die Zeichen >, <, = und != nutzen.
+dfMeinDatensatz |>
+    any_table(rows      = "state + age",
+              columns   = "sex",
+              pct_group = "age",
+              formats   = list(sex   = fmtGeschlecht.,
+                               age   = fmtAlter.,
+                               state = fmtLand.),
+              style     = excel_output_style(conditional_formatting = list("FF00FF" = "<10",
+                                                                           "FF0000" = "between:10,20",
+                                                                           "00FF00" = "100",
+                                                                           "0000FF" = ">20")),
+              na.rm     = TRUE)
+
+# Global funktioniert das Ganze natürlich auch
+set_style_options(conditional_formatting = list("00FF00" = "!=100"))
+
+dfMeinDatensatz |>
+    any_table(rows      = "state + age",
+              columns   = "sex",
+              pct_group = "age",
+              formats   = list(sex   = fmtGeschlecht.,
+                               age   = fmtAlter.,
+                               state = fmtLand.),
               na.rm      = TRUE)
 
 # Und wieder zurücksetzen
